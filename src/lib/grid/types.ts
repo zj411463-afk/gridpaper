@@ -1,0 +1,124 @@
+export type GridCategory = 'math' | 'draw' | 'write' | 'craft' | 'plan';
+
+export type PaperId = 'letter' | 'a4' | 'legal' | 'a3';
+export type Orientation = 'p' | 'l';
+
+export interface PaperSpec {
+  id: PaperId;
+  name: string;
+  label: string;
+  widthMm: number;
+  heightMm: number;
+}
+
+export interface GridConfig {
+  styleId: string;
+  sizeMm: number;
+  paper: PaperId;
+  orient: Orientation;
+  color: string;
+  weight: number;
+  major: boolean;
+  header: boolean;
+  marginMm?: number;
+}
+
+export type DrawCommand =
+  | {
+      kind: 'line';
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      width: number;
+      color: string;
+      dashMm?: number;
+      opacity?: number;
+      clip?: boolean;
+    }
+  | {
+      kind: 'rect';
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      stroke?: string;
+      strokeWidth?: number;
+      fill?: string;
+      opacity?: number;
+      rx?: number;
+      clip?: boolean;
+    }
+  | {
+      kind: 'circle';
+      cx: number;
+      cy: number;
+      r: number;
+      fill?: string;
+      stroke?: string;
+      strokeWidth?: number;
+      clip?: boolean;
+    }
+  | {
+      kind: 'polygon';
+      points: [number, number][];
+      stroke: string;
+      strokeWidth: number;
+      fill?: string;
+      clip?: boolean;
+    }
+  | {
+      kind: 'triangle';
+      points: [[number, number], [number, number], [number, number]];
+      fill: string;
+      clip?: boolean;
+    }
+  | {
+      kind: 'text';
+      x: number;
+      y: number;
+      text: string;
+      size: number;
+      color: string;
+      anchor?: 'start' | 'middle' | 'end';
+      italic?: boolean;
+    };
+
+export interface GridScene {
+  widthMm: number;
+  heightMm: number;
+  clipBox: { x: number; y: number; w: number; h: number };
+  commands: DrawCommand[];
+  info: string;
+}
+
+export interface StyleDefinition {
+  id: string;
+  slug: string;
+  name: string;
+  shortDesc: string;
+  cat: GridCategory;
+  defaultColor?: string;
+  defaultSizeMm?: number;
+  defaultPaper?: PaperId;
+  seoTitle: string;
+  seoDescription: string;
+  uses: string[];
+  faq: { q: string; a: string }[];
+}
+
+export interface PresetPageDefinition {
+  slug: string;
+  h1: string;
+  lead: string;
+  seoTitle: string;
+  seoDescription: string;
+  breadcrumb: string;
+  config: Partial<GridConfig>;
+  gridLabel: string;
+  uses: string[];
+  aboutTitle: string;
+  aboutParagraphs: string[];
+  faq: { q: string; a: string }[];
+  relatedSlugs: string[];
+}

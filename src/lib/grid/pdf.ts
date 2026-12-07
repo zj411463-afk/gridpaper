@@ -1,0 +1,184 @@
+import {
+  PDFDocument,
+  StandardFonts,
+  clip,
+  closePath,
+  endPath,
+  fill,
+  lineTo,
+  moveTo,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  setFillingColor,
+} from 'pdf-lib';
+import type { DrawCommand, GridScene } from './types';
+
+// Exact conversion from millimetres to PDF points (1 inch = 72 pt = 25.4 mm)
+export const MM_TO_PT = 72 / 25.4;
+
+function hexToRgb(hex: string) {
+  const clean = hex.startsWith('#') ? hex.slice(1) : hex;
+  const n = parseInt(clean, 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  return rgb(r, g, b);
+}
+
+export async function generateVectorPdfBytes(scene: GridScene, title = 'GridPaper'): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.setTitle(title);
+  doc.setCreator('GridPaper (Vector PDF Generator)');
+  doc.setProducer('pdf-lib');
+
+  const pageW = scene.widthMm * MM_TO_PT;
+  const pageH = scene.heightMm * MM_TO_PT;
+  const page = doc.addPage([pageW, pageH]);
+
+  const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
+  const fontItalic = await doc.embedFont(StandardFonts.HelveticaOblique);
+
+  const toPt = (mm: number) => mm * MM_TO_PT;
+  const toY = (mm: number) => pageH - mm * MM_TO_PT;
+
+  const drawCmd = (cmd: DrawCommand) => {
+    switch (cmd.kind) {
+      case 'line': {
+        page.drawLine({
+          start: { x: toPt(cmd.x1), y: toY(cmd.y1) },
+          end: { x: toPt(cmd.x2), y: toY(cmd.y2) },
+          thickness: toPt(cmd.width),
+          color: hexToRgb(cmd.color),
+          opacity: cmd.opacity,
+          dashArray: cmd.dashMm ? [toPt(cmd.dashMm), toPt(cmd.dashMm)] : undefined,
+        });
+        break;
+      }
+      case 'rect': {
+        const opts: Parameters<typeof page.drawRectangle>[0] = {
+          x: toPt(cmd.x),
+          y: toY(cmd.y + cmd.h),
+          width: toPt(cmd.w),
+          height: toPt(cmd.h),
+        };
+        if (cmd.fill) {
+          opts.color = hexToRgb(cmd.fill);
+          if (cmd.opacity !== undefined) opts.opacity = cmd.opacity;
+        }
+        if (cmd.stroke) {
+          opts.borderColor = hexToRgb(cmd.stroke);
+          opts.borderWidth = toPt(cmd.strokeWidth ?? 0.2);
+          if (cmd.opacity !== undefined) opts.borderOpacity = cmd.opacity;
+        }
+        page.drawRectangle(opts);
+        break;
+      }
+      case 'circle': {
+        const opts: Parameters<typeof page.drawCircle>[0] = {
+          x: toPt(cmd.cx),
+          y: toY(cmd.cy),
+          size: toPt(cmd.r),
+        };
+        if (cmd.fill) opts.color = hexToRgb(cmd.fill);
+        if (cmd.stroke) {
+          opts.borderColor = hexToRgb(cmd.stroke);
+          opts.borderWidth = toPt(cmd.strokeWidth ?? 0.2);
+        }
+        page.drawCircle(opts);
+        break;
+      }
+      case 'polygon': {
+        const pts = cmd.points;
+        for (let i = 0; i < pts.length; i++) {
+          const [x1, y1] = pts[i];
+          const [x2, y2] = pts[(i + 1) % pts.length];
+          page.drawLine({
+            start: { x: toPt(x1), y: toY(y1) },
+            end: { x: toPt(x2), y: toY(y2) },
+            thickness: toPt(cmd.strokeWidth),
+            color: hexToRgb(cmd.stroke),
+          });
+        }
+        break;
+      }
+      case 'triangle': {
+        const [[x1, y1], [x2, y2], [x3, y3]] = cmd.points;
+        page.pushOperators(
+          pushGraphicsState(),
+          setFillingColor(hexToRgb(cmd.fill)),
+          moveTo(toPt(x1), toY(y1)),
+          lineTo(toPt(x2), toY(y2)),
+          lineTo(toPt(x3), toY(y3)),
+          closePath(),
+          fill(),
+          popGraphicsState(),
+        );
+        break;
+      }
+      case 'text': {
+        const font = cmd.italic ? fontItalic : fontRegular;
+        const sizePt = toPt(cmd.size);
+        let xPt = toPt(cmd.x);
+        if (cmd.anchor === 'middle') {
+          xPt -= font.widthOfTextAtSize(cmd.text, sizePt) / 2;
+        } else if (cmd.anchor === 'end') {
+          xPt -= font.widthOfTextAtSize(cmd.text, sizePt);
+        }
+        page.drawText(cmd.text, {
+          x: xPt,
+          y: toY(cmd.y),
+          size: sizePt,
+          font,
+          color: hexToRgb(cmd.color),
+        });
+        break;
+      }
+    }
+  };
+
+  const unclipped: DrawCommand[] = [];
+  const clipped: DrawCommand[] = [];
+
+  for (const cmd of scene.commands) {
+    if ('clip' in cmd && cmd.clip) clipped.push(cmd);
+    else unclipped.push(cmd);
+  }
+
+  for (const cmd of unclipped) drawCmd(cmd);
+
+  if (clipped.length > 0) {
+    const cx = toPt(scene.clipBox.x);
+    const cy = toY(scene.clipBox.y + scene.clipBox.h);
+    const cw = toPt(scene.clipBox.w);
+    const ch = toPt(scene.clipBox.h);
+
+    page.pushOperators(
+      pushGraphicsState(),
+      moveTo(cx, cy),
+      lineTo(cx, cy + ch),
+      lineTo(cx + cw, cy + ch),
+      lineTo(cx + cw, cy),
+      closePath(),
+      clip(),
+      endPath(),
+    );
+
+    for (const cmd of clipped) drawCmd(cmd);
+
+    page.pushOperators(popGraphicsState());
+  }
+
+  return doc.save();
+}
+
+export function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

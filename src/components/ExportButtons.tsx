@@ -1,0 +1,142 @@
+'use client';
+
+import { useState } from 'react';
+import { Download, FileImage, Printer } from 'lucide-react';
+import {
+  exportSceneToPng,
+  generateVectorPdfBytes,
+  renderSceneToSvgDocument,
+  triggerBlobDownload,
+  type GridConfig,
+  type GridScene,
+} from '@/lib/grid';
+
+interface ExportButtonsProps {
+  scene: GridScene;
+  config: GridConfig;
+  fileStem: string;
+  title: string;
+  stacked?: boolean;
+}
+
+export function ExportButtons({ scene, config, fileStem, title, stacked = false }: ExportButtonsProps) {
+  const [busy, setBusy] = useState<'pdf' | 'png' | 'svg' | null>(null);
+
+  const safeStem = `${fileStem}-${config.paper}-${config.orient}`.replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
+
+  const handlePdf = async () => {
+    setBusy('pdf');
+    try {
+      const bytes = await generateVectorPdfBytes(scene, title);
+      const copy = new Uint8Array(bytes.byteLength);
+      copy.set(bytes);
+      triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), `${safeStem}.pdf`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handlePng = async () => {
+    setBusy('png');
+    try {
+      await exportSceneToPng(scene, `${safeStem}.png`, 200);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleSvg = () => {
+    setBusy('svg');
+    try {
+      const svg = renderSceneToSvgDocument(scene);
+      triggerBlobDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${safeStem}.svg`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  if (stacked) {
+    return (
+      <div className="space-y-3">
+        <button
+          type="button"
+          onClick={handlePdf}
+          disabled={busy !== null}
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-[15.5px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(37,99,235,0.65)] transition hover:bg-blue-700 disabled:opacity-70"
+        >
+          <Download className="h-4 w-4" />
+          {busy === 'pdf' ? 'Building PDF…' : 'Download Vector PDF'}
+        </button>
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={handlePng}
+            disabled={busy !== null}
+            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <FileImage className="h-3.5 w-3.5 text-slate-500" />
+            {busy === 'png' ? '…' : 'PNG'}
+          </button>
+          <button
+            type="button"
+            onClick={handleSvg}
+            disabled={busy !== null}
+            className="flex cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            SVG
+          </button>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <Printer className="h-3.5 w-3.5 text-slate-500" />
+            Print
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2.5">
+      <button
+        type="button"
+        onClick={handlePdf}
+        disabled={busy !== null}
+        className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-blue-600 px-6 py-3 text-[15px] font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-70"
+      >
+        <Download className="h-4 w-4" />
+        {busy === 'pdf' ? 'Building PDF…' : 'Download PDF'}
+      </button>
+      <button
+        type="button"
+        onClick={handlePng}
+        disabled={busy !== null}
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-3 text-[14px] font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+      >
+        {busy === 'png' ? 'Exporting…' : 'PNG'}
+      </button>
+      <button
+        type="button"
+        onClick={handleSvg}
+        disabled={busy !== null}
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-3 text-[14px] font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+      >
+        SVG
+      </button>
+      <button
+        type="button"
+        onClick={handlePrint}
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-3 text-[14px] font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+      >
+        <Printer className="h-4 w-4 text-slate-500" />
+        Print
+      </button>
+    </div>
+  );
+}
