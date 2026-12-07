@@ -55,26 +55,30 @@ for (const preset of p0Pages) {
   );
 }
 
-// Generate 50 mm & 1 in Print Calibration Sheets
-const calConfigs = [
-  { name: 'print-calibration-50mm-letter.pdf', paper: 'letter', sizeMm: 6.35, title: 'GridPaper Print Calibration Sheet (US Letter 1/4 in)' },
-  { name: 'print-calibration-50mm-a4.pdf', paper: 'a4', sizeMm: 10, title: 'GridPaper Print Calibration Sheet (A4 1 cm)' },
+// Generate 50 mm & 1 in Print Calibration Sheets + Coordinate/Dot variant static PDFs
+const extraPdfs = [
+  { name: 'print-calibration-50mm-letter.pdf', styleId: 'square', paper: 'letter', sizeMm: 6.35, calibration: true, title: 'GridPaper Print Calibration Sheet (US Letter 1/4 in)' },
+  { name: 'print-calibration-50mm-a4.pdf', styleId: 'square', paper: 'a4', sizeMm: 10, calibration: true, title: 'GridPaper Print Calibration Sheet (A4 1 cm)' },
+  { name: 'coordinate-plane-blank-letter.pdf', styleId: 'coord4blank', paper: 'letter', sizeMm: 6.35, calibration: false, title: 'Coordinate Plane Blank X & Y Axis (US Letter)' },
+  { name: 'coordinate-plane-1st-quadrant-letter.pdf', styleId: 'coord1', paper: 'letter', sizeMm: 6.35, calibration: false, title: '1st Quadrant Coordinate Plane (US Letter)' },
+  { name: 'coordinate-plane-6-per-page-letter.pdf', styleId: 'coordmulti', paper: 'letter', sizeMm: 6.35, calibration: false, title: '6 Coordinate Planes Per Page (US Letter)' },
+  { name: 'dot-grid-paper-quarter-inch-letter.pdf', styleId: 'dot', paper: 'letter', sizeMm: 6.35, color: '#B6C2D2', major: false, calibration: false, title: '1/4 Inch Dot Grid Paper (US Letter)' },
 ];
 
-for (const cal of calConfigs) {
+for (const item of extraPdfs) {
   const scene = buildGridScene({
-    styleId: 'square',
-    sizeMm: cal.sizeMm,
-    paper: cal.paper,
+    styleId: item.styleId,
+    sizeMm: item.sizeMm,
+    paper: item.paper,
     orient: 'p',
-    color: '#93C5FD',
+    color: item.color ?? '#93C5FD',
     weight: 0.85,
-    major: true,
+    major: item.major ?? true,
     header: false,
-    calibration: true,
+    calibration: item.calibration,
   });
-  const bytes = await generateVectorPdfBytes(scene, cal.title);
-  writeFileSync(path.join(pdfDir, cal.name), bytes);
+  const bytes = await generateVectorPdfBytes(scene, item.title);
+  writeFileSync(path.join(pdfDir, item.name), bytes);
 }
 
-console.log(`Generated ${p0Pages.length * 2 + calConfigs.length} static PDFs and ${p0Pages.length} preview HTML sheets.`);
+console.log(`Generated ${p0Pages.length * 2 + extraPdfs.length} static PDFs and ${p0Pages.length} preview HTML sheets.`);

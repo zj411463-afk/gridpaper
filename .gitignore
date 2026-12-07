@@ -9,6 +9,8 @@ next-env.d.ts
 # local preview & temp
 mockup/
 .tmp-test/
+seo-logs/
+data/gsc/*.csv
 .DS_Store
 *.tsbuildinfo
 .env*.local

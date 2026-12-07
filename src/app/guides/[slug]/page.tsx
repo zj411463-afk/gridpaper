@@ -68,30 +68,85 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
 
         <div className="mt-10 space-y-4">
           {guide.slug === 'how-to-print-graph-paper-at-actual-size' ? (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-6">
-              <div>
-                <h3 className="text-[16px] font-bold text-slate-900">50 mm &amp; 1 Inch Print Calibration Sheet</h3>
-                <p className="text-[14px] text-slate-600">
-                  Print with a physical 50 mm &amp; 1 in ruler bar at the bottom to verify 100% scale with a ruler.
-                </p>
+            <>
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5">
+                <h3 className="text-[16px] font-bold text-slate-900">Quick Printer Setting Checklist by App</h3>
+                <table className="mt-3 w-full border-collapse text-left text-[13.5px]">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-4 font-semibold">Browser / Viewer</th>
+                      <th className="py-2 pr-4 font-semibold">Recommended Scale Setting</th>
+                      <th className="py-2 font-semibold">Turn Off</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tr>
+                      <td className="py-2 pr-4 font-semibold">Chrome / Edge</td>
+                      <td className="py-2 pr-4">More settings → Scale → Custom: 100</td>
+                      <td className="py-2">Default / Fit to printable area</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 pr-4 font-semibold">macOS Preview</td>
+                      <td className="py-2 pr-4">Scale: 100%</td>
+                      <td className="py-2">Scale to Fit</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 pr-4 font-semibold">Adobe Acrobat Reader</td>
+                      <td className="py-2 pr-4">Page Sizing: Actual size</td>
+                      <td className="py-2">Fit / Shrink oversized pages</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
-              <div className="flex flex-wrap gap-2.5">
-                <a
-                  href="/pdfs/print-calibration-50mm-letter.pdf"
-                  download
-                  className="rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-[14px] font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-600"
-                >
-                  Letter Calibration PDF
-                </a>
-                <a
-                  href="/pdfs/print-calibration-50mm-a4.pdf"
-                  download
-                  className="rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-[14px] font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-600"
-                >
-                  A4 Calibration PDF
-                </a>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+                <div>
+                  <h3 className="text-[16px] font-bold text-slate-900">50 mm &amp; 1 Inch Print Calibration Sheet</h3>
+                  <p className="text-[14px] text-slate-600">
+                    Print with a physical 50 mm &amp; 1 in ruler bar at the bottom to verify 100% scale with a ruler.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  <a
+                    href="/pdfs/print-calibration-50mm-letter.pdf"
+                    download
+                    className="rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-[14px] font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-600"
+                  >
+                    Letter Calibration PDF
+                  </a>
+                  <a
+                    href="/pdfs/print-calibration-50mm-a4.pdf"
+                    download
+                    className="rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-[14px] font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-600"
+                  >
+                    A4 Calibration PDF
+                  </a>
+                </div>
               </div>
-            </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                <h3 className="text-[15px] font-bold text-slate-900">Popular Ready-to-Print Templates</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[
+                    ['1/4 Inch Graph Paper', '/quarter-inch-graph-paper'],
+                    ['1/2 Inch Graph Paper', '/half-inch-graph-paper'],
+                    ['1 Inch Graph Paper', '/one-inch-graph-paper'],
+                    ['1 cm Graph Paper', '/centimeter-graph-paper'],
+                    ['Coordinate Plane', '/coordinate-plane'],
+                    ['Dot Grid Paper', '/dot-grid-paper'],
+                    ['Isometric Graph Paper', '/isometric-graph-paper'],
+                  ].map(([label, href]) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-[13px] font-medium text-slate-700 hover:border-blue-600 hover:bg-blue-50 hover:text-blue-600"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </>
           ) : null}
 
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-6">

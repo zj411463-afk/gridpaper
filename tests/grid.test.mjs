@@ -139,4 +139,8 @@ test('all prebuilt static P0 PDFs and preview PNGs exist with exact page sizes',
   }
   assert.ok(existsSync(path.join(root, 'public/pdfs/print-calibration-50mm-letter.pdf')));
   assert.ok(existsSync(path.join(root, 'public/pdfs/print-calibration-50mm-a4.pdf')));
+  assert.ok(existsSync(path.join(root, 'public/pdfs/coordinate-plane-blank-letter.pdf')));
+  assert.ok(existsSync(path.join(root, 'public/pdfs/coordinate-plane-1st-quadrant-letter.pdf')));
+  assert.ok(existsSync(path.join(root, 'public/pdfs/coordinate-plane-6-per-page-letter.pdf')));
+  assert.ok(existsSync(path.join(root, 'public/pdfs/dot-grid-paper-quarter-inch-letter.pdf')));
 });

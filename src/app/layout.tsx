@@ -6,15 +6,19 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Free Printable Graph Paper (31 Styles, Vector PDF) — GridPaper',
+    default: 'Free Printable Graph Paper (PDF) — Grid Paper Templates | GridPaper',
     template: '%s',
   },
   description:
-    'Free online graph paper generator with 31 printable styles: square, 1/4 inch, 1 cm, isometric, dot grid, coordinate plane, lined, music, calligraphy, and tables. Instant vector PDF download.',
+    'Download free printable graph paper & grid paper PDFs (8.5×11 US Letter & A4). Blank 1/4 inch, 1/2 inch, 1 inch, 1 cm, dot grid, isometric & coordinate plane templates at true 100% scale.',
   keywords: [
     'graph paper printable',
     'printable graph paper',
-    'free graph paper pdf',
+    'grid paper printable',
+    'free printable graph paper',
+    'graph paper pdf',
+    'blank graph paper',
+    '8.5 x 11 graph paper printable',
     '1/4 inch graph paper',
     '1cm graph paper',
     'isometric graph paper',
@@ -24,9 +28,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'GridPaper',
-    title: 'Free Printable Graph Paper (31 Styles, Vector PDF) — GridPaper',
+    title: 'Free Printable Graph Paper (PDF) — Grid Paper Templates | GridPaper',
     description:
-      'Customize grid size, paper and color — download a true-to-scale vector PDF in one click. No sign-up.',
+      'Download blank 8.5×11 Letter or A4 graph paper PDFs in one click, or customize 31 grid styles at true physical scale.',
   },
 };
 

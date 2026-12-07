@@ -183,44 +183,78 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             stacked
           />
 
-          {preset.staticPdfLetter && preset.staticPdfA4 ? (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px]">
-              <div className="flex items-center gap-2.5">
+          {(preset.extraStaticPdfs && preset.extraStaticPdfs.length > 0) ||
+          (preset.staticPdfLetter && preset.staticPdfA4) ? (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px]">
+              <div className="flex items-start gap-2.5">
                 {preset.previewImage ? (
                   <img
                     src={preset.previewImage}
                     alt={preset.previewAlt ?? `${preset.breadcrumb} preview`}
                     width={34}
                     height={44}
-                    className="rounded border border-slate-200 bg-white object-cover"
+                    className="mt-0.5 shrink-0 rounded border border-slate-200 bg-white object-cover"
                   />
                 ) : (
-                  <FileText className="h-4 w-4 text-slate-500" />
+                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                 )}
-                <div>
+                <div className="min-w-0">
                   <span className="block font-semibold text-slate-700">Direct PDF (no JS)</span>
-                  <div className="flex items-center gap-2 text-blue-600">
-                    <a
-                      href={preset.staticPdfLetter}
-                      download
-                      onClick={() =>
-                        trackEvent('download_pdf', { style_id: styleId, paper: 'letter', size_mm: sizeMm, source: 'static_link' })
-                      }
-                      className="font-semibold hover:underline"
-                    >
-                      US Letter
-                    </a>
-                    <span className="text-slate-300">·</span>
-                    <a
-                      href={preset.staticPdfA4}
-                      download
-                      onClick={() =>
-                        trackEvent('download_pdf', { style_id: styleId, paper: 'a4', size_mm: sizeMm, source: 'static_link' })
-                      }
-                      className="font-semibold hover:underline"
-                    >
-                      A4
-                    </a>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-blue-600">
+                    {preset.extraStaticPdfs && preset.extraStaticPdfs.length > 0 ? (
+                      preset.extraStaticPdfs.map((item) => (
+                        <a
+                          key={item.href}
+                          href={item.href}
+                          download
+                          onClick={() =>
+                            trackEvent('download_pdf', {
+                              style_id: item.styleId ?? styleId,
+                              paper: item.href.includes('-a4') ? 'a4' : 'letter',
+                              size_mm: sizeMm,
+                              source: 'static_link',
+                            })
+                          }
+                          className="font-semibold hover:underline"
+                        >
+                          {item.label}
+                        </a>
+                      ))
+                    ) : (
+                      <>
+                        <a
+                          href={preset.staticPdfLetter}
+                          download
+                          onClick={() =>
+                            trackEvent('download_pdf', {
+                              style_id: styleId,
+                              paper: 'letter',
+                              size_mm: sizeMm,
+                              source: 'static_link',
+                            })
+                          }
+                          className="font-semibold hover:underline"
+                        >
+                          US Letter
+                        </a>
+                        <span className="text-slate-300">·</span>
+                        <a
+                          href={preset.staticPdfA4}
+                          download
+                          onClick={() =>
+                            trackEvent('download_pdf', {
+                              style_id: styleId,
+                              paper: 'a4',
+                              size_mm: sizeMm,
+                              source: 'static_link',
+                            })
+                          }
+                          className="font-semibold hover:underline"
+                        >
+                          A4
+                        </a>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

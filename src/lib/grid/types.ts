@@ -129,6 +129,7 @@ export interface PresetPageDefinition {
   spacingChoices?: { label: string; mm: number }[];
   staticPdfLetter?: string;
   staticPdfA4?: string;
+  extraStaticPdfs?: { label: string; href: string; styleId?: string }[];
   previewImage?: string;
   previewAlt?: string;
   uses: string[];

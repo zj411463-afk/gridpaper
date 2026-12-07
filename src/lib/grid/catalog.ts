@@ -43,15 +43,31 @@ export const STYLES: StyleDefinition[] = [
     id: 'coord4',
     slug: 'coordinate-plane',
     name: 'Coordinate Plane',
-    shortDesc: '4-quadrant X/Y axes with arrows & labels',
+    shortDesc: '4-quadrant X and Y axes with arrows, numbers, or blank axes',
     cat: 'math',
     defaultSizeMm: 6.35,
-    seoTitle: 'Free Printable Coordinate Plane Graph Paper (PDF)',
-    seoDescription: 'Printable 4-quadrant coordinate plane PDF with X and Y axes, numbered or blank grids, 1st-quadrant sheets, and 6-per-page classroom templates.',
-    uses: ['Algebra & linear equations', 'Plotting ordered pairs', 'Middle & high school math', 'Function graphing'],
+    seoTitle: 'Printable Coordinate Plane Graph Paper with X & Y Axis (Numbered PDF)',
+    seoDescription:
+      'Free printable coordinate plane graph paper with X and Y axis, numbered or blank 4-quadrant grids, 1st quadrant, and 6-per-page classroom PDFs.',
+    uses: [
+      'Algebra & linear equations (X and Y axis)',
+      'Numbered 4-quadrant plotting worksheets',
+      'Blank unnumbered coordinate plane quizzes',
+      '6-grids-per-page math homework sheets',
+    ],
     faq: [
-      { q: 'Can I print numbered, unnumbered, or 1st-quadrant axes?', a: 'Yes. Switch between 4-Quadrant Numbered, 4-Quadrant Blank, 1st Quadrant, and 6-per-page classroom grids right above the download button.' },
-      { q: 'Does the 1/4 inch coordinate grid mark every inch?', a: 'Yes. Major grid lines and axis labels align with every 4 squares (1 inch) at 1/4 inch spacing.' },
+      {
+        q: 'Can I download graph paper with X and Y axis and numbers, or blank axes?',
+        a: 'Yes. Pick 4 Quadrants (Numbered) for pre-labeled X/Y coordinates, 4 Quadrants (Blank Axes) for custom scales, 1st Quadrant for positive plots, or 6 Grids / Page for classroom warm-ups.',
+      },
+      {
+        q: 'Does the 1/4 inch coordinate grid mark every inch?',
+        a: 'Yes. Bold major grid lines and numbered axis labels align cleanly with every 4 squares (1 inch) on US Letter.',
+      },
+      {
+        q: 'Are four-quadrant and 1st-quadrant PDFs ready without customizing?',
+        a: 'Yes. Direct static PDF links for all four coordinate layouts are available right in the download card.',
+      },
     ],
   },
   {
@@ -128,31 +144,55 @@ export const STYLES: StyleDefinition[] = [
     id: 'dot',
     slug: 'dot-grid-paper',
     name: 'Dot Grid',
-    shortDesc: 'Minimal bullet-journal dot matrix',
+    shortDesc: 'Minimal 5 mm & 1/4 in bullet-journal dot matrix',
     cat: 'draw',
     defaultColor: '#B6C2D2',
     defaultSizeMm: 5,
-    seoTitle: 'Free Printable Dot Grid Paper (5mm & 1/4 in PDF)',
-    seoDescription: 'Clean printable dot grid paper for bullet journaling, UI wireframes, and architectural notes. Download 5 mm or 1/4 in Letter and A4 PDFs.',
-    uses: ['Bullet journaling (BuJo)', 'UI & product wireframing', 'Clean meeting notes', 'Hand lettering layouts'],
+    seoTitle: 'Free Printable Dot Grid Paper (5mm & 1/4 in Bullet Journal PDF)',
+    seoDescription:
+      'Clean printable dot grid paper for bullet journaling, UI wireframes, and notes. Download free 5 mm or 1/4 inch dotted grid PDFs for 8.5×11 Letter and A4.',
+    uses: [
+      'Bullet journaling (BuJo) & daily planners',
+      'UI, web & product wireframing',
+      'Clean meeting & lecture notes',
+      'Hand lettering & calligraphy spacing',
+    ],
     faq: [
-      { q: 'What is the standard bullet journal dot spacing?', a: '5 mm on A4 or US Letter is the most common bullet journal dot spacing; 1/4 inch is popular for US math and sketching.' },
-      { q: 'Are the dots printed lightly so handwriting stands out?', a: 'Yes. Cool gray dots print cleanly without overpowering ink or pencil sketches.' },
+      {
+        q: 'What is the standard bullet journal dot grid spacing?',
+        a: '5 mm on A4 or 8.5×11 US Letter is the standard bullet journal dot spacing; 1/4 inch (6.35 mm) gives slightly wider room for math and US binders.',
+      },
+      {
+        q: 'Are the dots light enough to write over cleanly?',
+        a: 'Yes. Cool gray dots print lightly so ink, highlighter, and pencil sketches remain clear.',
+      },
     ],
   },
   {
     id: 'iso',
     slug: 'isometric-graph-paper',
     name: 'Isometric',
-    shortDesc: '30° / 90° / 150° equilateral triangle grid',
+    shortDesc: '30° / 90° / 150° equilateral triangle 3D grid',
     cat: 'draw',
     defaultSizeMm: 6.35,
-    seoTitle: 'Free Printable Isometric Graph Paper (PDF)',
-    seoDescription: '3D equilateral triangle grid paper at 30°, 90°, and 150° for technical drawing, engineering sketches, and isometric art. Instant Letter & A4 PDF.',
-    uses: ['3D sketches & product design', 'Architecture & piping drawings', 'Isometric game & pixel art', 'Geometry classes & STEM'],
+    seoTitle: 'Free Printable Isometric Graph Paper (30° 3D Triangle PDF)',
+    seoDescription:
+      'Printable isometric graph paper with 30°, 90°, and 150° equilateral triangle grid in 1/4 inch, 5 mm, and 1 cm spacing. Instant Letter & A4 vector PDF.',
+    uses: [
+      '3D product sketches & isometric cubes',
+      'Architecture, mechanical & piping layouts',
+      'Isometric game levels & pixel art',
+      'STEM geometry & volume lessons',
+    ],
     faq: [
-      { q: 'How is isometric grid spacing defined?', a: 'Vertical lines sit at 90 degrees and diagonal axes intersect at 30 and 150 degrees, with equal edge lengths along all three axes.' },
-      { q: 'What spacing should I choose for isometric paper?', a: '1/4 inch or 5 mm gives fine control for engineering and product design; 1 cm is easier for kids and classroom volume lessons.' },
+      {
+        q: 'How is isometric graph paper grid spacing defined?',
+        a: 'Vertical lines run at 90 degrees and diagonal axes sit at 30° and 150°, forming equilateral triangles with equal unit edge lengths along all three 3D axes.',
+      },
+      {
+        q: 'What spacing should I choose for isometric paper?',
+        a: '1/4 inch (6.35 mm) or 5 mm gives fine control for engineering and product design; 1 cm is easier for kids and classroom volume lessons.',
+      },
     ],
   },
   {
@@ -462,9 +502,10 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     slug: 'quarter-inch-graph-paper',
     tier: 'P0',
     h1: 'Free Printable 1/4 Inch Graph Paper (PDF)',
-    lead: 'Standard quad-ruled 4-squares-per-inch graph paper (6.35 mm) with bold 1-inch major grid lines every 4 squares.',
-    seoTitle: 'Free Printable 1/4 Inch Graph Paper (PDF) — GridPaper',
-    seoDescription: 'Download free 1/4 inch (quarter inch / quad ruled) printable graph paper PDF. True 6.35 mm vector lines with bold 1-inch major grids every 4 squares.',
+    lead: 'Standard 0.25 in (6.35 mm) quad-ruled grid paper with bold 1-inch lines every 4 squares. Prints 30 × 40 squares on 8.5 × 11 US Letter.',
+    seoTitle: 'Free Printable 1/4 Inch Graph Paper (8.5×11 PDF) — GridPaper',
+    seoDescription:
+      'Download free printable 1/4 inch (0.25 in / 4×4 quad ruled) graph paper PDF for 8.5×11 Letter and A4. True 6.35 mm scale with 1-inch bold lines every 4 squares.',
     breadcrumb: '1/4 Inch Graph Paper',
     config: { styleId: 'square', sizeMm: 6.35, paper: 'letter', color: '#93C5FD', major: true },
     gridLabel: '1/4 inch (6.35 mm · 4×4 per inch)',
@@ -477,17 +518,22 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     staticPdfLetter: '/pdfs/quarter-inch-graph-paper-letter.pdf',
     staticPdfA4: '/pdfs/quarter-inch-graph-paper-a4.pdf',
     previewImage: '/previews/quarter-inch-graph-paper.png',
-    previewAlt: 'Free printable 1/4 inch quad-ruled graph paper US Letter preview with 1-inch major lines every 4 squares',
-    uses: ['Elementary & middle school math', 'Algebra & geometry plotting', 'Quilting & craft blueprints', 'Room & furniture floor plans'],
-    aboutTitle: 'Why 1/4 inch is the standard US graph paper size',
+    previewAlt: 'Free printable 1/4 inch quad-ruled graph paper 8.5x11 US Letter preview with 1-inch major lines every 4 squares',
+    uses: [
+      'Middle & high school algebra homework',
+      '4×4 quad-ruled geometry & area plots',
+      'Quilting, woodworking & craft templates',
+      'Scaled room & furniture floor plans',
+    ],
+    aboutTitle: 'Why 1/4 inch (4×4) is the standard graph paper size',
     aboutParagraphs: [
-      'Quarter-inch (4×4) quad-ruled paper gives 4 squares per linear inch (6.35 mm per square). With standard 0.5-inch margins on US Letter (8.5 × 11 in), the printable grid covers 7.5 × 10 inches — an exact 30 × 40 squares.',
-      'Major grid lines thicken automatically every 4 squares (= 1 inch), so counting inches and plotting coordinates stays fast. Print at 100% / Actual Size to keep every 4 squares equal to 1.00 inch.',
+      'Quarter-inch (0.25 in / 6.35 mm) quad-ruled grid paper fits 4 squares per linear inch (16 squares per square inch). On 8.5 × 11 US Letter with 0.5-inch margins, the grid measures an exact 7.5 × 10 inches — 30 × 40 full squares.',
+      'Major lines automatically thicken every 4 squares (= 1.00 inch) so counting inches and plotting coordinates is effortless. On A4 (210 × 297 mm, 10 mm margins), it lays out 29 × 43 squares.',
     ],
     faq: [
-      { q: 'How many squares per inch is 1/4 inch graph paper?', a: 'Exactly 4 squares per linear inch (16 squares per square inch), also called 4×4 quad-ruled paper.' },
-      { q: 'How many squares fit on a US Letter sheet?', a: 'With 0.5-inch margins, US Letter fits an exact 30 × 40 squares (7.5 × 10 inches).' },
-      { q: 'How often do the bold major lines repeat?', a: 'Every 4 squares, marking exact 1-inch intervals across the page.' },
+      { q: 'How many squares per inch is 1/4 in graph paper?', a: 'Exactly 4 squares per linear inch (16 squares per square inch), commonly known as 4×4 quad-ruled paper.' },
+      { q: 'How many squares fit on an 8.5 × 11 US Letter sheet?', a: 'With 0.5-inch margins, 8.5 × 11 Letter fits an exact 30 × 40 grid (7.5 × 10 inches).' },
+      { q: 'How often do the bold major lines repeat?', a: 'Every 4 squares, marking exact 1-inch intervals across both axes.' },
     ],
     relatedSlugs: ['half-inch-graph-paper', 'one-inch-graph-paper', 'centimeter-graph-paper', 'coordinate-plane'],
   },
@@ -495,9 +541,10 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     slug: 'half-inch-graph-paper',
     tier: 'P0',
     h1: 'Free Printable 1/2 Inch Graph Paper (PDF)',
-    lead: 'Large half-inch square grid paper (12.7 mm) with bold 1-inch lines every 2 squares. Built for elementary math, crafts, and bold sketches.',
-    seoTitle: 'Free Printable 1/2 Inch Graph Paper (PDF) — GridPaper',
-    seoDescription: 'Download free 1/2 inch printable graph paper PDF. Exact 12.7 mm squares (2×2 per inch) for kids math, floor plans, and large craft patterns.',
+    lead: 'Large 0.5 in (12.7 mm) square grid paper with bold 1-inch lines every 2 squares. Fits 15 × 20 squares on 8.5 × 11 US Letter.',
+    seoTitle: 'Free Printable 1/2 Inch Graph Paper (Large Grid PDF) — GridPaper',
+    seoDescription:
+      'Download free printable 1/2 inch (0.5 in / 12.7 mm) large square graph paper PDF for 8.5×11 Letter and A4. Built for elementary math, fractions, and crafts.',
     breadcrumb: '1/2 Inch Graph Paper',
     config: { styleId: 'square', sizeMm: 12.7, paper: 'letter', color: '#93C5FD', major: true },
     gridLabel: '1/2 inch (12.7 mm · 2×2 per inch)',
@@ -510,15 +557,20 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     staticPdfLetter: '/pdfs/half-inch-graph-paper-letter.pdf',
     staticPdfA4: '/pdfs/half-inch-graph-paper-a4.pdf',
     previewImage: '/previews/half-inch-graph-paper.png',
-    previewAlt: 'Printable 1/2 inch large square graph paper US Letter preview with 12.7 mm spacing',
-    uses: ['Elementary addition & area grids', 'Large-print math homework', 'Quilt block & sewing templates', 'Room furniture & garden layouts'],
-    aboutTitle: 'When to choose 1/2 inch graph paper',
+    previewAlt: 'Free printable 1/2 inch large square graph paper 8.5x11 US Letter preview (12.7 mm spacing)',
+    uses: [
+      'Elementary addition, multiplication & area grids',
+      'Large-square math homework for younger learners',
+      'Quilt block & sewing pattern templates',
+      'Room furniture & garden layout sketches',
+    ],
+    aboutTitle: 'When to choose 1/2 inch large-square graph paper',
     aboutParagraphs: [
-      'Half-inch (12.7 mm) squares give twice the room of 1/4-inch paper, making it far easier for younger students to write one number per box or shade fractions and area models.',
-      'On US Letter with 0.5-inch margins, the grid lays out an exact 15 × 20 squares (7.5 × 10 inches), with bold lines every 2 squares marking each full inch.',
+      'Half-inch (0.5 in / 12.7 mm) squares give twice the width of 1/4-inch paper, making it easy for elementary students to write one digit per square or shade area and fraction models.',
+      'On 8.5 × 11 US Letter with 0.5-inch margins, the grid prints an exact 15 × 20 squares (7.5 × 10 inches), with bold lines every 2 squares marking each full inch.',
     ],
     faq: [
-      { q: 'How many squares fit on a Letter page of 1/2 inch graph paper?', a: 'With 0.5-inch margins, US Letter prints an exact 15 × 20 grid (300 total squares).' },
+      { q: 'How many squares fit on an 8.5 × 11 Letter page of 1/2 inch graph paper?', a: 'With 0.5-inch margins, US Letter prints an exact 15 × 20 grid (300 full squares).' },
       { q: 'Is 1/2 inch graph paper larger than 1 cm?', a: 'Yes. 1/2 inch equals 12.7 mm, which is 27% wider than 1 cm (10 mm) graph paper.' },
     ],
     relatedSlugs: ['quarter-inch-graph-paper', 'one-inch-graph-paper', 'centimeter-graph-paper', 'coordinate-plane'],
@@ -527,9 +579,10 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     slug: 'one-inch-graph-paper',
     tier: 'P0',
     h1: 'Free Printable 1 Inch Graph Paper (PDF)',
-    lead: 'Extra-large 1 inch (25.4 mm) square grid paper for tabletop RPG battle maps, early math manipulatives, and patchwork templates.',
-    seoTitle: 'Free Printable 1 Inch Graph Paper (Large 25.4mm Grid PDF) — GridPaper',
-    seoDescription: 'Download free 1 inch large square graph paper PDF. True 25.4 mm physical squares for RPG battle maps, kids counting, and crafts.',
+    lead: 'Extra-large 1-inch (25.4 mm) square grid paper for 28mm RPG battle maps, early math counting, and patchwork blocks.',
+    seoTitle: 'Free Printable 1 Inch Graph Paper (25.4mm PDF) — GridPaper',
+    seoDescription:
+      'Download free printable 1 inch (25.4 mm) large square graph paper PDF. Exact 7×10 grid on 8.5×11 US Letter for D&D battle maps, early math, and crafts.',
     breadcrumb: '1 Inch Graph Paper',
     config: { styleId: 'square', sizeMm: 25.4, paper: 'letter', color: '#B6C2D2', major: false },
     gridLabel: '1 inch (25.4 mm squares)',
@@ -542,29 +595,35 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     staticPdfLetter: '/pdfs/one-inch-graph-paper-letter.pdf',
     staticPdfA4: '/pdfs/one-inch-graph-paper-a4.pdf',
     previewImage: '/previews/one-inch-graph-paper.png',
-    previewAlt: 'Free printable 1 inch large square graph paper preview (7x10 grid on US Letter)',
-    uses: ['D&D / Pathfinder 1" battle maps', 'Early childhood math & counting', 'Quilt block layouts', 'Large pixel posters'],
-    aboutTitle: 'Built for 1-inch battle maps and early math',
+    previewAlt: 'Free printable 1 inch large square graph paper preview (7x10 grid on 8.5x11 US Letter)',
+    uses: [
+      'D&D / Pathfinder 1-inch battle maps',
+      'Kindergarten & 1st grade counting mats',
+      '1-inch quilt block & mosaic layouts',
+      'Large wall pixel-art planning',
+    ],
+    aboutTitle: 'Built for true 1-inch battle maps and early math',
     aboutParagraphs: [
-      'Every square measures an exact 1 inch (25.4 mm) when printed at 100% Actual Size — matching standard 28 mm tabletop RPG miniature bases and 1-inch classroom math tiles.',
-      'US Letter with 0.5-inch margins provides an exact 7 × 10 grid of full 1-inch squares with zero cropped partial edges.',
+      'Every square measures an exact 1.00 inch (25.4 mm) when printed at 100% Actual Size — matching standard 28 mm tabletop RPG miniature bases and 1-inch classroom math tiles.',
+      'On 8.5 × 11 US Letter with 0.5-inch margins, it lays out an exact 7 × 10 grid of 70 full 1-inch squares with zero clipped partial edges.',
     ],
     faq: [
-      { q: 'Does 1 inch paper work for D&D miniatures?', a: 'Yes! Standard 28 mm RPG miniatures use 1-inch bases that sit cleanly inside each 1-inch square when printed at 100%.' },
-      { q: 'How many 1-inch squares fit on US Letter?', a: 'With 0.5-inch margins, US Letter prints an exact 7 × 10 grid (70 full 1-inch squares).' },
+      { q: 'Does 1 inch paper work for D&D miniatures?', a: 'Yes! Standard 28 mm RPG miniatures use 1-inch bases that fit inside each square when printed at 100% scale.' },
+      { q: 'How many 1-inch squares fit on 8.5 × 11 US Letter?', a: 'With 0.5-inch margins, US Letter prints an exact 7 × 10 grid (70 full 1-inch squares).' },
     ],
     relatedSlugs: ['half-inch-graph-paper', 'quarter-inch-graph-paper', 'hexagonal-graph-paper', 'dot-grid-paper'],
   },
   {
     slug: 'centimeter-graph-paper',
     tier: 'P0',
-    h1: 'Free Printable 1 cm Graph Paper (Centimeter Grid PDF)',
-    lead: 'Metric 1 cm (10 mm) square grid paper for classrooms, area & perimeter worksheets, and science labs. True 10 mm vector scale.',
-    seoTitle: 'Free Printable 1 cm Graph Paper (Centimeter Grid PDF) — GridPaper',
-    seoDescription: 'Download free 1 cm (10 mm) printable centimeter graph paper PDF for A4 and US Letter. Exact metric squares for math, area lessons, and science.',
+    h1: 'Free Printable 1 cm Centimeter Graph Paper (PDF)',
+    lead: 'Metric 1 cm (1cm / 10 mm) square grid paper for classrooms, area & perimeter worksheets, and science labs on A4 and US Letter.',
+    seoTitle: 'Free Printable 1 cm Centimeter Graph Paper (1cm PDF) — GridPaper',
+    seoDescription:
+      'Download free printable 1 cm (1cm / 10 mm) centimeter graph paper PDF for A4 and 8.5×11 Letter. True metric squares for math, area lessons, and science.',
     breadcrumb: '1 cm Graph Paper',
     config: { styleId: 'square', sizeMm: 10, paper: 'a4', color: '#86C9A0', major: true },
-    gridLabel: '1 cm (10 mm squares)',
+    gridLabel: '1 cm (1cm · 10 mm squares)',
     spacingChoices: [
       { label: '1 cm', mm: 10 },
       { label: '5 mm', mm: 5 },
@@ -574,15 +633,20 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     staticPdfLetter: '/pdfs/centimeter-graph-paper-letter.pdf',
     staticPdfA4: '/pdfs/centimeter-graph-paper-a4.pdf',
     previewImage: '/previews/centimeter-graph-paper.png',
-    previewAlt: 'Printable 1 cm centimeter graph paper A4 preview with exact 10 mm metric grid squares',
-    uses: ['Area & perimeter math lessons', 'Elementary classroom worksheets', 'Metric science graphs', 'Floor plan rough drafts'],
-    aboutTitle: 'About 1 cm metric graph paper',
+    previewAlt: 'Printable 1 cm (1cm) centimeter graph paper A4 preview with exact 10 mm metric squares',
+    uses: [
+      'Area & perimeter math worksheets (1 cm²)',
+      'Elementary & middle school metric lessons',
+      'Chemistry & physics lab data tables',
+      'Metric room & garden floor plans',
+    ],
+    aboutTitle: 'About 1 cm (1cm) centimeter graph paper',
     aboutParagraphs: [
-      '1 cm graph paper features crisp 10 mm × 10 mm squares, making each square equal to 1 square centimeter — ideal for teaching area, perimeter, surface area, and metric scaling.',
-      'On A4 (210 × 297 mm) with 10 mm margins, the sheet holds an exact 19 × 27 grid of 1 cm squares. Also available as a prebuilt US Letter PDF.',
+      'Each square on 1 cm (1cm) centimeter graph paper measures an exact 10 mm × 10 mm — one square centimeter — making area, perimeter, surface area, and metric scale drawings intuitive.',
+      'On A4 (210 × 297 mm, 10 mm margins) it prints 19 × 27 exact 1 cm squares; on 8.5 × 11 US Letter (0.5 in margins) it prints 19 × 25 full 1 cm squares.',
     ],
     faq: [
-      { q: 'Are the squares truly 1 cm × 1 cm when printed?', a: 'Yes, provided your printer dialog is set to 100% / Actual Size with Fit to Page disabled. You can verify with our 50 mm calibration bar.' },
+      { q: 'Are 1cm squares truly 1 cm × 1 cm when printed?', a: 'Yes, provided your printer dialog is set to 100% / Actual Size with Fit to Page disabled. You can verify with our 50 mm calibration bar.' },
       { q: 'How many 1 cm squares fit on A4 vs US Letter?', a: 'A4 holds 19 × 27 squares (10 mm margin); US Letter holds 19 × 25 squares (0.5 in margin).' },
     ],
     relatedSlugs: ['quarter-inch-graph-paper', 'half-inch-graph-paper', 'isometric-graph-paper', 'dot-grid-paper'],
@@ -720,24 +784,64 @@ const STYLE_RELATED: Record<string, string[]> = {
   'dot-grid-paper': ['isometric-graph-paper', 'quarter-inch-graph-paper', 'centimeter-graph-paper', 'coordinate-plane'],
 };
 
-const P0_STATIC_ASSETS: Record<string, { letter: string; a4: string; img: string; alt: string }> = {
+const STYLE_SPACING: Record<string, { label: string; mm: number }[]> = {
+  'coordinate-plane': [
+    { label: '1/4 in', mm: 6.35 },
+    { label: '5 mm', mm: 5 },
+    { label: '1 cm', mm: 10 },
+    { label: '1/2 in', mm: 12.7 },
+  ],
+  'isometric-graph-paper': [
+    { label: '1/4 in', mm: 6.35 },
+    { label: '5 mm', mm: 5 },
+    { label: '1 cm', mm: 10 },
+  ],
+  'dot-grid-paper': [
+    { label: '5 mm', mm: 5 },
+    { label: '1/4 in', mm: 6.35 },
+    { label: '1 cm', mm: 10 },
+  ],
+};
+
+const P0_STATIC_ASSETS: Record<
+  string,
+  {
+    letter: string;
+    a4: string;
+    img: string;
+    alt: string;
+    extra?: { label: string; href: string; styleId?: string }[];
+  }
+> = {
   'coordinate-plane': {
     letter: '/pdfs/coordinate-plane-letter.pdf',
     a4: '/pdfs/coordinate-plane-a4.pdf',
     img: '/previews/coordinate-plane.png',
-    alt: 'Printable 4-quadrant coordinate plane graph paper PDF preview with labeled X and Y axes',
+    alt: 'Printable 4-quadrant coordinate plane graph paper with X and Y axis and numbers preview',
+    extra: [
+      { label: '4-Quad Numbered (Letter)', href: '/pdfs/coordinate-plane-letter.pdf', styleId: 'coord4' },
+      { label: '4-Quad Blank Axis (Letter)', href: '/pdfs/coordinate-plane-blank-letter.pdf', styleId: 'coord4blank' },
+      { label: '1st Quadrant (Letter)', href: '/pdfs/coordinate-plane-1st-quadrant-letter.pdf', styleId: 'coord1' },
+      { label: '6 Grids / Page (Letter)', href: '/pdfs/coordinate-plane-6-per-page-letter.pdf', styleId: 'coordmulti' },
+      { label: '4-Quad Numbered (A4)', href: '/pdfs/coordinate-plane-a4.pdf', styleId: 'coord4' },
+    ],
   },
   'isometric-graph-paper': {
     letter: '/pdfs/isometric-graph-paper-letter.pdf',
     a4: '/pdfs/isometric-graph-paper-a4.pdf',
     img: '/previews/isometric-graph-paper.png',
-    alt: 'Free printable isometric 30/90/150 degree triangle graph paper preview',
+    alt: 'Free printable isometric 30/90/150 degree 3D triangle graph paper preview',
   },
   'dot-grid-paper': {
     letter: '/pdfs/dot-grid-paper-letter.pdf',
     a4: '/pdfs/dot-grid-paper-a4.pdf',
     img: '/previews/dot-grid-paper.png',
-    alt: 'Printable 5mm dot grid bullet journal paper PDF preview',
+    alt: 'Printable 5mm and 1/4 inch dot grid bullet journal paper PDF preview',
+    extra: [
+      { label: '5 mm (US Letter)', href: '/pdfs/dot-grid-paper-letter.pdf', styleId: 'dot' },
+      { label: '5 mm (A4)', href: '/pdfs/dot-grid-paper-a4.pdf', styleId: 'dot' },
+      { label: '1/4 in (US Letter)', href: '/pdfs/dot-grid-paper-quarter-inch-letter.pdf', styleId: 'dot' },
+    ],
   },
 };
 
@@ -767,11 +871,15 @@ export function getAllPresetPages(): PresetPageDefinition[] {
     const sizeMm = st.defaultSizeMm ?? 6.35;
     const sizeLabel = sizeMm === 10 ? '1 cm' : sizeMm === 5 ? '5 mm' : sizeMm === 5.08 ? '1/5 in' : '1/4 in';
     const staticAssets = P0_STATIC_ASSETS[st.slug];
+    const customH1 =
+      st.slug === 'coordinate-plane'
+        ? 'Free Printable Coordinate Plane & Graph Paper with X and Y Axis'
+        : st.seoTitle.replace(/\s*\(PDF\)/i, ' (PDF)');
 
     fromStyles.push({
       slug: st.slug,
       tier,
-      h1: st.seoTitle.replace(/\s*\(PDF\)/i, ' (PDF)'),
+      h1: customH1,
       lead: `${st.shortDesc}. Choose your paper size, spacing and color, then download a print-ready vector PDF.`,
       seoTitle: `${st.seoTitle} — GridPaper`,
       seoDescription: st.seoDescription,
@@ -785,16 +893,27 @@ export function getAllPresetPages(): PresetPageDefinition[] {
       },
       gridLabel: `${st.name} (${sizeLabel})`,
       variants: STYLE_VARIANTS[st.slug],
+      spacingChoices: STYLE_SPACING[st.slug],
       staticPdfLetter: staticAssets?.letter,
       staticPdfA4: staticAssets?.a4,
+      extraStaticPdfs: staticAssets?.extra,
       previewImage: staticAssets?.img,
       previewAlt: staticAssets?.alt,
       uses: st.uses,
-      aboutTitle: `What is ${st.name.toLowerCase()} paper used for?`,
-      aboutParagraphs: [
-        `${st.name} paper (${st.shortDesc.toLowerCase()}) is generated in exact physical vector units so every line weight, angle, and grid spacing prints accurately at 100% scale.`,
-        'Switch between US Letter and A4, adjust spacing or color, or open the full generator to enable landscape layout, custom line weights, or a Name & Date header.',
-      ],
+      aboutTitle:
+        st.slug === 'coordinate-plane'
+          ? 'Coordinate planes with X & Y axis, numbers, or blank quadrants'
+          : `What is ${st.name.toLowerCase()} paper used for?`,
+      aboutParagraphs:
+        st.slug === 'coordinate-plane'
+          ? [
+              'Download numbered 4-quadrant coordinate plane PDFs (with X and Y axis arrows and crisp integer labels), blank unnumbered axes, positive 1st-quadrant sheets, or 6-per-page classroom worksheets.',
+              'At 1/4 inch (6.35 mm) spacing on 8.5 × 11 US Letter, bold 1-inch lines and axis numbers align every 4 squares so students can plot ordered pairs and linear equations accurately.',
+            ]
+          : [
+              `${st.name} paper (${st.shortDesc.toLowerCase()}) is generated in exact physical vector units so every line weight, angle, and grid spacing prints accurately at 100% scale.`,
+              'Switch between US Letter and A4, adjust spacing or color, or open the full generator to enable landscape layout, custom line weights, or a Name & Date header.',
+            ],
       faq: [
         ...st.faq,
         { q: 'Is this printable template free?', a: 'Yes. All GridPaper templates are 100% free for personal, classroom, and everyday project use.' },
