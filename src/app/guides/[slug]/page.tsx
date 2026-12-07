@@ -15,10 +15,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const guide = findGuideBySlug(slug);
   if (!guide) return {};
+  const isP0 = guide.slug === 'how-to-print-graph-paper-at-actual-size';
   return {
     title: `${guide.title} — GridPaper`,
     description: guide.description,
     alternates: { canonical: `/guides/${guide.slug}` },
+    robots: isP0 ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 
@@ -64,17 +66,46 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
           ))}
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-6">
-          <div>
-            <h3 className="text-[16px] font-bold text-slate-900">Ready to print?</h3>
-            <p className="text-[14px] text-slate-600">Download a true-to-scale vector PDF in one click.</p>
+        <div className="mt-10 space-y-4">
+          {guide.slug === 'how-to-print-graph-paper-at-actual-size' ? (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+              <div>
+                <h3 className="text-[16px] font-bold text-slate-900">50 mm &amp; 1 Inch Print Calibration Sheet</h3>
+                <p className="text-[14px] text-slate-600">
+                  Print with a physical 50 mm &amp; 1 in ruler bar at the bottom to verify 100% scale with a ruler.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href="/pdfs/print-calibration-50mm-letter.pdf"
+                  download
+                  className="rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-[14px] font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-600"
+                >
+                  Letter Calibration PDF
+                </a>
+                <a
+                  href="/pdfs/print-calibration-50mm-a4.pdf"
+                  download
+                  className="rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-[14px] font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-600"
+                >
+                  A4 Calibration PDF
+                </a>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-6">
+            <div>
+              <h3 className="text-[16px] font-bold text-slate-900">Ready to print?</h3>
+              <p className="text-[14px] text-slate-600">Download a true-to-scale vector PDF in one click.</p>
+            </div>
+            <Link
+              href={guide.ctaHref}
+              className="rounded-[10px] bg-blue-600 px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-blue-700"
+            >
+              {guide.ctaLabel} →
+            </Link>
           </div>
-          <Link
-            href={guide.ctaHref}
-            className="rounded-[10px] bg-blue-600 px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-blue-700"
-          >
-            {guide.ctaLabel} →
-          </Link>
         </div>
       </main>
       <Footer />

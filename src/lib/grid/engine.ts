@@ -39,6 +39,23 @@ export function darkenHex(hex: string, factor = 0.7): string {
   return `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
+export function getMajorInterval(sizeMm: number): number {
+  const table: [number, number][] = [
+    [3.175, 8], // 1/8 inch -> every 1 inch (8 squares)
+    [5.08, 5],  // 1/5 inch -> every 1 inch (5 squares)
+    [6.35, 4],  // 1/4 inch -> every 1 inch (4 squares)
+    [12.7, 2],  // 1/2 inch -> every 1 inch (2 squares)
+    [25.4, 0],  // 1 inch -> no sub-grid bolding needed
+    [2, 5],     // 2 mm -> every 1 cm (5 squares)
+    [5, 2],     // 5 mm -> every 1 cm (2 squares)
+    [10, 5],    // 1 cm -> every 5 cm (5 squares)
+  ];
+  for (const [mm, interval] of table) {
+    if (Math.abs(sizeMm - mm) < 0.02) return interval;
+  }
+  return 5;
+}
+
 export function getPaperDimensions(paper: PaperId, orient: Orientation): [number, number] {
   const spec = PAPERS[paper];
   return orient === 'l' ? [spec.heightMm, spec.widthMm] : [spec.widthMm, spec.heightMm];
@@ -46,12 +63,14 @@ export function getPaperDimensions(paper: PaperId, orient: Orientation): [number
 
 export function buildGridScene(config: GridConfig): GridScene {
   const [W, H] = getPaperDimensions(config.paper, config.orient);
-  const margin = config.marginMm ?? 10;
+  const defaultMargin = config.paper === 'a4' || config.paper === 'a3' ? 10 : 12.7;
+  const margin = config.marginMm ?? defaultMargin;
   const top = config.header ? margin + 13 : margin;
+  const bottom = config.calibration ? margin + 8 : margin;
   const X0 = margin;
   const Y0 = top;
   const X1 = W - margin;
-  const Y1 = H - margin;
+  const Y1 = H - bottom;
   const AW = X1 - X0;
   const AH = Y1 - Y0;
 
@@ -198,10 +217,12 @@ export function buildGridScene(config: GridConfig): GridScene {
 
   let info = '';
 
+  const majorEvery = getMajorInterval(s);
+
   switch (config.styleId) {
     case 'square': {
       const g = fit(s);
-      drawRectGrid(g, config.major ? 5 : 0);
+      drawRectGrid(g, config.major ? majorEvery : 0);
       info = `${g.cols} × ${g.rows} squares`;
       break;
     }
@@ -212,34 +233,37 @@ export function buildGridScene(config: GridConfig): GridScene {
       info = `${g.cols} × ${g.rows} · bold every 5`;
       break;
     }
-    case 'coord4': {
+    case 'coord4':
+    case 'coord4blank': {
       const g = fit(s);
-      drawRectGrid(g, config.major ? 5 : 0);
+      drawRectGrid(g, config.major ? majorEvery : 0);
       const ci = Math.floor(g.cols / 2);
       const cj = Math.floor(g.rows / 2);
       const cx = g.x0 + ci * s;
       const cy = g.y0 + cj * s;
-      const k = s >= 9 ? 1 : 5;
+      const k = s >= 9 ? 1 : majorEvery >= 4 ? majorEvery : 4;
       const fs = Math.min(2.6, s * 0.42 + 0.6);
       pushLine(g.x0, cy, g.x1, cy, bw * 1.3, AX);
       pushLine(cx, g.y0, cx, g.y1, bw * 1.3, AX);
       pushArrowRight(g.x1, cy);
       pushArrowUp(cx, g.y0);
-      for (let i = -ci; i <= g.cols - ci; i++) {
-        if (i !== 0 && i % k === 0) pushText(cx + i * s, cy + fs + 1, String(i), fs, '#475569', 'middle');
+      if (config.styleId === 'coord4') {
+        for (let i = -ci; i <= g.cols - ci; i++) {
+          if (i !== 0 && i % k === 0) pushText(cx + i * s, cy + fs + 1, String(i), fs, '#475569', 'middle');
+        }
+        for (let j = -(g.rows - cj); j <= cj; j++) {
+          if (j !== 0 && j % k === 0) pushText(cx - 1.1, cy - j * s + fs * 0.35, String(j), fs, '#475569', 'end');
+        }
       }
-      for (let j = -(g.rows - cj); j <= cj; j++) {
-        if (j !== 0 && j % k === 0) pushText(cx - 1.1, cy - j * s + fs * 0.35, String(j), fs, '#475569', 'end');
-      }
-      info = '4 quadrants · labeled axes';
+      info = config.styleId === 'coord4' ? '4 quadrants · labeled axes' : '4 quadrants · blank axes';
       break;
     }
     case 'coord1': {
       const g = fit(s);
-      drawRectGrid(g, config.major ? 5 : 0);
+      drawRectGrid(g, config.major ? majorEvery : 0);
       const ox = g.x0 + 2 * s;
       const oy = g.y1 - 2 * s;
-      const k = s >= 9 ? 1 : 5;
+      const k = s >= 9 ? 1 : majorEvery >= 4 ? majorEvery : 4;
       const fs = Math.min(2.6, s * 0.42 + 0.6);
       pushLine(ox, oy, g.x1, oy, bw * 1.3, AX);
       pushLine(ox, oy, ox, g.y0, bw * 1.3, AX);
@@ -327,7 +351,7 @@ export function buildGridScene(config: GridConfig): GridScene {
       } else {
         let i = 0;
         for (let x = X0; x <= X1 + 1e-6; x += s, i++) {
-          const b = config.major && i % 5 === 0;
+          const b = config.major && majorEvery > 0 && i % majorEvery === 0;
           pushLine(x, Y0, x, Y1, b ? bw : lw, b ? cd : c);
         }
         pushLine(X1, Y0, X1, Y1, bw, cd);
@@ -340,7 +364,7 @@ export function buildGridScene(config: GridConfig): GridScene {
       const r = 0.22 + config.weight * 0.14;
       for (let i = 0; i <= g.cols; i++) {
         for (let j = 0; j <= g.rows; j++) {
-          const b = config.major && i % 5 === 0 && j % 5 === 0;
+          const b = config.major && majorEvery > 0 && i % majorEvery === 0 && j % majorEvery === 0;
           pushCircle(g.x0 + i * s, g.y0 + j * s, b ? r * 1.6 : r, cd);
         }
       }
@@ -701,9 +725,28 @@ export function buildGridScene(config: GridConfig): GridScene {
     }
     default: {
       const g = fit(s);
-      drawRectGrid(g, config.major ? 5 : 0);
+      drawRectGrid(g, config.major ? majorEvery : 0);
       info = `${g.cols} × ${g.rows} squares`;
     }
+  }
+
+  if (config.calibration) {
+    const calY = H - margin - 1.5;
+    const calColor = '#475569';
+    // 50 mm metric calibration ruler (left)
+    pushLine(X0, calY, X0 + 50, calY, 0.3, calColor);
+    for (let mm = 0; mm <= 50; mm += 10) {
+      pushLine(X0 + mm, calY - 1.8, X0 + mm, calY, 0.3, calColor);
+    }
+    pushText(X0 + 52, calY - 0.3, '50 mm scale check (print at 100%)', 2.4, calColor);
+
+    // 1 inch (25.4 mm) imperial calibration ruler (right)
+    const ix = X1 - 25.4;
+    pushLine(ix, calY, X1, calY, 0.3, calColor);
+    pushLine(ix, calY - 1.8, ix, calY, 0.3, calColor);
+    pushLine(ix + 12.7, calY - 1.2, ix + 12.7, calY, 0.25, calColor);
+    pushLine(X1, calY - 1.8, X1, calY, 0.3, calColor);
+    pushText(ix - 2, calY - 0.3, '1 in', 2.4, calColor, 'end');
   }
 
   return {

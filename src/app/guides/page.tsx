@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description:
     'Practical guides on printing graph paper at exact 100% scale, comparing metric vs imperial grid sizes, isometric 3D sketching, and classroom coordinate grids.',
   alternates: { canonical: '/guides' },
+  robots: { index: false, follow: true },
 };
 
 export default function GuidesIndexPage() {

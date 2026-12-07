@@ -3,11 +3,12 @@ import Link from 'next/link';
 export function Navbar({ active }: { active?: string }) {
   const navItems = [
     { label: 'All Styles', href: '/#library', key: 'all' },
-    { label: '1/4 Inch', href: '/1-4-inch-graph-paper', key: '1-4-inch-graph-paper' },
+    { label: '1/4 Inch', href: '/quarter-inch-graph-paper', key: 'quarter-inch-graph-paper' },
+    { label: '1 cm', href: '/centimeter-graph-paper', key: 'centimeter-graph-paper' },
     { label: 'Isometric', href: '/isometric-graph-paper', key: 'isometric-graph-paper' },
     { label: 'Coordinate Plane', href: '/coordinate-plane', key: 'coordinate-plane' },
     { label: 'Dot Grid', href: '/dot-grid-paper', key: 'dot-grid-paper' },
-    { label: 'Guides', href: '/guides', key: 'guides' },
+    { label: 'Print Guide', href: '/guides/how-to-print-graph-paper-at-actual-size', key: 'guides' },
   ];
 
   return (
@@ -22,7 +23,7 @@ export function Navbar({ active }: { active?: string }) {
           GridPaper
         </Link>
 
-        <div className="hidden items-center gap-6 text-[14.5px] font-medium text-slate-600 md:flex">
+        <div className="hidden items-center gap-5 text-[14.5px] font-medium text-slate-600 lg:flex">
           {navItems.map((item) => (
             <Link
               key={item.key}

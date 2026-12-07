@@ -1,8 +1,17 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
 import { GeneratorApp } from '@/components/GeneratorApp';
 import { Navbar } from '@/components/Navbar';
-import { PRESET_PAGES } from '@/lib/grid';
+import { getAllPresetPages } from '@/lib/grid';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
+  openGraph: {
+    images: ['/previews/quarter-inch-graph-paper.png'],
+  },
+};
 
 const AUDIENCE = [
   { icon: '🎓', title: 'Students & Teachers', desc: 'Coordinate planes, quad-ruled math grids, multi-plane quizzes, and Cornell notes.' },
@@ -13,6 +22,7 @@ const AUDIENCE = [
 ];
 
 export default function HomePage() {
+  const p0Pages = getAllPresetPages().filter((p) => p.tier === 'P0');
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -21,7 +31,7 @@ export default function HomePage() {
     operatingSystem: 'Any',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description:
-      'Generate custom printable graph paper across 31 styles in your browser and download true-to-scale vector PDFs.',
+      'Download free printable graph paper PDFs or customize 31 styles in exact physical units.',
   };
 
   return (
@@ -30,18 +40,38 @@ export default function HomePage() {
       <main className="flex-1">
         <GeneratorApp />
 
-        {/* Popular Size & Format Shortcuts (SEO Internal Links) */}
+        {/* Core P0 Templates & Direct Static Downloads */}
         <section className="mx-auto max-w-[1240px] px-5 pt-6 pb-4 sm:px-7 print:hidden">
           <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6">
-            <h2 className="text-[16px] font-bold text-slate-900">Popular Printable Sizes &amp; Formats</h2>
-            <div className="mt-3 flex flex-wrap gap-2.5">
-              {PRESET_PAGES.map((p) => (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[16px] font-bold text-slate-900">Most Popular Printable Graph Paper Templates</h2>
+              <Link
+                href="/guides/how-to-print-graph-paper-at-actual-size"
+                className="text-[13.5px] font-semibold text-blue-600 hover:underline"
+              >
+                How to print at 100% actual size →
+              </Link>
+            </div>
+            <div className="mt-3.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {p0Pages.map((p) => (
                 <Link
                   key={p.slug}
                   href={`/${p.slug}`}
-                  className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[13.5px] font-medium text-slate-700 transition hover:border-blue-600 hover:bg-blue-50 hover:text-blue-600"
+                  className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-blue-600 hover:shadow-xs"
                 >
-                  {p.breadcrumb}
+                  {p.previewImage ? (
+                    <img
+                      src={p.previewImage}
+                      alt={p.previewAlt ?? `${p.breadcrumb} preview`}
+                      width={42}
+                      height={54}
+                      className="rounded border border-slate-200 bg-white object-cover"
+                    />
+                  ) : null}
+                  <div className="min-w-0">
+                    <span className="block truncate text-[14px] font-bold text-slate-900">{p.breadcrumb}</span>
+                    <span className="block truncate text-[12px] text-slate-500">{p.gridLabel}</span>
+                  </div>
                 </Link>
               ))}
             </div>

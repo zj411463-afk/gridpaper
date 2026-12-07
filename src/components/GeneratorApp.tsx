@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, FileText } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 import {
   CATEGORIES,
   GRID_SIZES,
@@ -11,6 +12,7 @@ import {
   STYLES,
   buildGridScene,
   findStyleById,
+  getMajorInterval,
   type GridCategory,
   type GridConfig,
   type Orientation,
@@ -28,6 +30,7 @@ const DEFAULT_CONFIG: GridConfig = {
   weight: 0.8,
   major: true,
   header: false,
+  calibration: false,
 };
 
 export function GeneratorApp() {
@@ -35,7 +38,6 @@ export function GeneratorApp() {
   const [cat, setCat] = useState<GridCategory | 'all'>('all');
   const [hydrated, setHydrated] = useState(false);
 
-  // Read URL parameters on initial client mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const styleParam = params.get('style');
@@ -69,7 +71,6 @@ export function GeneratorApp() {
     setHydrated(true);
   }, []);
 
-  // Sync configuration to URL query string for sharing
   useEffect(() => {
     if (!hydrated) return;
     const params = new URLSearchParams();
@@ -84,6 +85,7 @@ export function GeneratorApp() {
 
   const activeStyle = useMemo(() => findStyleById(config.styleId), [config.styleId]);
   const scene = useMemo(() => buildGridScene(config), [config]);
+  const majorEvery = useMemo(() => getMajorInterval(config.sizeMm), [config.sizeMm]);
 
   const previewSize = useMemo(() => {
     const maxW = config.orient === 'l' ? 540 : 390;
@@ -100,7 +102,6 @@ export function GeneratorApp() {
     [cat],
   );
 
-  // Precompute thumbnails once
   const galleryThumbs = useMemo(
     () =>
       STYLES.map((st) => ({
@@ -141,16 +142,21 @@ export function GeneratorApp() {
 
   const selectStyle = (id: string) => {
     const st = findStyleById(id);
+    trackEvent('select_template', { style_id: st.id, page_path: '/' });
     setConfig((prev) => ({
       ...prev,
       styleId: st.id,
       color: st.defaultColor ?? '#93C5FD',
       sizeMm: st.defaultSizeMm ?? prev.sizeMm,
+      major: st.id !== 'dot',
     }));
   };
 
   const sizeLabel =
     GRID_SIZES.find((g) => Math.abs(g.mm - config.sizeMm) < 0.01)?.label ?? `${config.sizeMm} mm`;
+
+  const activeTemplateHref = activeStyle.slug ? `/${activeStyle.slug}` : '/quarter-inch-graph-paper';
+  const activeFileStem = activeStyle.slug || 'graph-paper';
 
   return (
     <>
@@ -168,8 +174,8 @@ export function GeneratorApp() {
             Free Printable <span className="text-blue-600">Graph Paper</span>
           </h1>
           <p className="mx-auto mt-4 max-w-[650px] text-[17px] leading-relaxed text-slate-600 sm:text-[18px]">
-            Graph, dot, isometric, lined, music, calligraphy, knitting, ledger and more. Customize
-            everything and download a true-to-scale PDF in one click.
+            Download blank 1/4 inch, 1 cm, dot, isometric, or coordinate graph paper PDFs in one click — or customize
+            grid size, paper, color, and 50 mm scale calibration live.
           </p>
 
           {/* Generator Card */}
@@ -182,8 +188,8 @@ export function GeneratorApp() {
               <div>
                 <div className="mb-2 flex items-center justify-between text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
                   <span>Paper Style</span>
-                  <Link href={`/${activeStyle.slug}`} className="font-semibold tracking-normal text-blue-600 normal-case hover:underline">
-                    {activeStyle.name} →
+                  <Link href={activeTemplateHref} className="font-semibold tracking-normal text-blue-600 normal-case hover:underline">
+                    {activeStyle.slug ? `${activeStyle.name} →` : '1/4 Inch Sheet →'}
                   </Link>
                 </div>
 
@@ -350,7 +356,7 @@ export function GeneratorApp() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-0.5">
+              <div className="flex flex-wrap gap-x-4 gap-y-2 pt-0.5">
                 <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-slate-800">
                   <input
                     type="checkbox"
@@ -358,7 +364,7 @@ export function GeneratorApp() {
                     onChange={(e) => setConfig((prev) => ({ ...prev, major: e.target.checked }))}
                     className="h-4 w-4 rounded accent-blue-600"
                   />
-                  Bold major lines
+                  {majorEvery > 0 ? `Bold major (every ${majorEvery})` : 'Bold major lines'}
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-slate-800">
                   <input
@@ -368,6 +374,15 @@ export function GeneratorApp() {
                     className="h-4 w-4 rounded accent-blue-600"
                   />
                   Name &amp; date header
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(config.calibration)}
+                    onChange={(e) => setConfig((prev) => ({ ...prev, calibration: e.target.checked }))}
+                    className="h-4 w-4 rounded accent-blue-600"
+                  />
+                  50 mm / 1 in ruler check
                 </label>
               </div>
             </div>
@@ -396,12 +411,39 @@ export function GeneratorApp() {
                 <ExportButtons
                   scene={scene}
                   config={config}
-                  fileStem={activeStyle.slug}
+                  fileStem={activeFileStem}
                   title={`${activeStyle.name} (${sizeLabel})`}
                 />
-                <div className="flex items-center gap-1.5 text-[12.5px] text-slate-500">
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  Prints at actual size (100%) — zero server uploads
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[12.5px] text-slate-500">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    Prints at actual size (100%)
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <FileText className="h-3.5 w-3.5 text-slate-400" />
+                    Static PDFs:
+                    <a
+                      href="/pdfs/quarter-inch-graph-paper-letter.pdf"
+                      download
+                      onClick={() =>
+                        trackEvent('download_pdf', { style_id: 'square', paper: 'letter', size_mm: 6.35, source: 'static_link' })
+                      }
+                      className="font-semibold text-blue-600 hover:underline"
+                    >
+                      Letter 1/4&quot;
+                    </a>
+                    ·
+                    <a
+                      href="/pdfs/centimeter-graph-paper-a4.pdf"
+                      download
+                      onClick={() =>
+                        trackEvent('download_pdf', { style_id: 'square', paper: 'a4', size_mm: 10, source: 'static_link' })
+                      }
+                      className="font-semibold text-blue-600 hover:underline"
+                    >
+                      A4 1 cm
+                    </a>
+                  </span>
                 </div>
               </div>
             </div>
@@ -416,7 +458,7 @@ export function GeneratorApp() {
             A paper for every need
           </h2>
           <p className="mt-2 text-[16.5px] text-slate-600">
-            {STYLES.length} styles across 5 categories — click any card to load it in the generator or open its printable page.
+            {STYLES.length} styles across 5 categories — click any card to load it in the generator or open its printable template.
           </p>
         </div>
 
@@ -435,6 +477,7 @@ export function GeneratorApp() {
                 <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
                   {group.map((st) => {
                     const thumb = libraryThumbs.find((t) => t.id === st.id)!;
+                    const cardHref = st.slug ? `/${st.slug}` : '/quarter-inch-graph-paper';
                     return (
                       <div
                         key={st.id}
@@ -457,7 +500,7 @@ export function GeneratorApp() {
                           />
                         </button>
                         <div className="px-3 py-2.5">
-                          <Link href={`/${st.slug}`} className="block truncate text-[13px] font-semibold text-slate-900 hover:text-blue-600">
+                          <Link href={cardHref} className="block truncate text-[13px] font-semibold text-slate-900 hover:text-blue-600">
                             {st.name}
                           </Link>
                           <span className="text-[11.5px] text-slate-400">PDF · A4 / Letter</span>

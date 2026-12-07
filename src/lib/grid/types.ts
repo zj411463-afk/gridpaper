@@ -20,6 +20,7 @@ export interface GridConfig {
   weight: number;
   major: boolean;
   header: boolean;
+  calibration?: boolean;
   marginMm?: number;
 }
 
@@ -107,8 +108,16 @@ export interface StyleDefinition {
   faq: { q: string; a: string }[];
 }
 
+export interface PresetVariant {
+  id: string;
+  label: string;
+  styleId: string;
+  sizeMm?: number;
+}
+
 export interface PresetPageDefinition {
   slug: string;
+  tier: 'P0' | 'P1' | 'P2';
   h1: string;
   lead: string;
   seoTitle: string;
@@ -116,6 +125,12 @@ export interface PresetPageDefinition {
   breadcrumb: string;
   config: Partial<GridConfig>;
   gridLabel: string;
+  variants?: PresetVariant[];
+  spacingChoices?: { label: string; mm: number }[];
+  staticPdfLetter?: string;
+  staticPdfA4?: string;
+  previewImage?: string;
+  previewAlt?: string;
   uses: string[];
   aboutTitle: string;
   aboutParagraphs: string[];

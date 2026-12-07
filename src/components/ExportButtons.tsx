@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Download, FileImage, Printer } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 import {
   exportSceneToPng,
   generateVectorPdfBytes,
@@ -31,6 +32,7 @@ export function ExportButtons({ scene, config, fileStem, title, stacked = false 
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
       triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), `${safeStem}.pdf`);
+      trackEvent('download_pdf', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm, source: 'generator' });
     } finally {
       setBusy(null);
     }
@@ -40,6 +42,7 @@ export function ExportButtons({ scene, config, fileStem, title, stacked = false 
     setBusy('png');
     try {
       await exportSceneToPng(scene, `${safeStem}.png`, 200);
+      trackEvent('download_png', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
     } finally {
       setBusy(null);
     }
@@ -50,12 +53,14 @@ export function ExportButtons({ scene, config, fileStem, title, stacked = false 
     try {
       const svg = renderSceneToSvgDocument(scene);
       triggerBlobDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${safeStem}.svg`);
+      trackEvent('download_svg', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
     } finally {
       setBusy(null);
     }
   };
 
   const handlePrint = () => {
+    trackEvent('print_click', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
     window.print();
   };
 

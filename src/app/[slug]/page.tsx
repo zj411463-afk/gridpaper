@@ -18,14 +18,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const preset = findPresetBySlug(slug);
   if (!preset) return {};
+  const isP0 = preset.tier === 'P0';
   return {
     title: preset.seoTitle,
     description: preset.seoDescription,
     alternates: { canonical: `/${preset.slug}` },
+    robots: isP0 ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       title: preset.seoTitle,
       description: preset.seoDescription,
       type: 'article',
+      ...(preset.previewImage ? { images: [preset.previewImage] } : {}),
     },
   };
 }

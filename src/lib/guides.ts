@@ -15,7 +15,7 @@ export const GUIDES: GuideArticle[] = [
     description:
       'Stop your printer from shrinking 1 cm or 1/4 inch squares. A quick checklist for Chrome, Preview, Edge, and Adobe Reader.',
     readTime: '3 min read',
-    ctaHref: '/1cm-graph-paper',
+    ctaHref: '/centimeter-graph-paper',
     ctaLabel: 'Download 1 cm Graph Paper PDF',
     sections: [
       {
@@ -47,7 +47,7 @@ export const GUIDES: GuideArticle[] = [
     description:
       'Compare common imperial and metric grid spacings so you pick the right graph paper size for math, engineering, or crafts.',
     readTime: '4 min read',
-    ctaHref: '/1-4-inch-graph-paper',
+    ctaHref: '/quarter-inch-graph-paper',
     ctaLabel: 'Try 1/4 Inch Graph Paper',
     sections: [
       {

@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { FileText } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 import {
   LINE_COLORS,
   PAPERS,
@@ -13,21 +15,25 @@ import {
 import { ExportButtons } from './ExportButtons';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
 
-const SPACING_CHOICES = [
+const DEFAULT_SPACING_CHOICES = [
+  { label: '1/4 in', mm: 6.35 },
   { label: '5 mm', mm: 5 },
   { label: '1 cm', mm: 10 },
-  { label: '1/4 in', mm: 6.35 },
-  { label: '1/5 in', mm: 5.08 },
-] as const;
+  { label: '1/2 in', mm: 12.7 },
+];
 
 export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition }) {
   const [paper, setPaper] = useState<PaperId>(preset.config.paper ?? 'letter');
   const [sizeMm, setSizeMm] = useState<number>(preset.config.sizeMm ?? 6.35);
   const [color, setColor] = useState<string>(preset.config.color ?? '#93C5FD');
+  const [styleId, setStyleId] = useState<string>(preset.config.styleId ?? 'square');
+  const [calibration, setCalibration] = useState<boolean>(false);
+
+  const spacingChoices = preset.spacingChoices ?? DEFAULT_SPACING_CHOICES;
 
   const config: GridConfig = useMemo(
     () => ({
-      styleId: preset.config.styleId ?? 'square',
+      styleId,
       sizeMm,
       paper,
       orient: preset.config.orient ?? 'p',
@@ -35,9 +41,9 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       weight: 0.85,
       major: preset.config.major ?? true,
       header: false,
-      marginMm: 10,
+      calibration,
     }),
-    [preset.config, paper, sizeMm, color],
+    [preset.config.orient, preset.config.major, styleId, paper, sizeMm, color, calibration],
   );
 
   const scene = useMemo(() => buildGridScene(config), [config]);
@@ -64,12 +70,40 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
         </div>
 
         <aside className="flex flex-col gap-5 self-start rounded-[18px] border border-slate-200 bg-white p-6 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.2)] lg:sticky lg:top-20">
+          {preset.variants && preset.variants.length > 0 ? (
+            <div>
+              <span className="mb-2 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                Template Layout
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {preset.variants.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => {
+                      setStyleId(v.styleId);
+                      if (v.sizeMm) setSizeMm(v.sizeMm);
+                      trackEvent('select_template', { style_id: v.styleId, page_path: `/${preset.slug}` });
+                    }}
+                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[13px] transition ${
+                      styleId === v.styleId
+                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
+                        : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           <div>
             <span className="mb-2 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
               Paper
             </span>
             <div className="flex flex-wrap gap-2">
-              {(['a4', 'letter', 'legal'] as const).map((pid) => (
+              {(['letter', 'a4', 'legal'] as const).map((pid) => (
                 <button
                   key={pid}
                   type="button"
@@ -91,7 +125,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
               Spacing
             </span>
             <div className="flex flex-wrap gap-2">
-              {SPACING_CHOICES.map((sc) => (
+              {spacingChoices.map((sc) => (
                 <button
                   key={sc.label}
                   type="button"
@@ -131,6 +165,16 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             </div>
           </div>
 
+          <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-slate-700">
+            <input
+              type="checkbox"
+              checked={calibration}
+              onChange={(e) => setCalibration(e.target.checked)}
+              className="h-4 w-4 rounded accent-blue-600"
+            />
+            Include 50 mm / 1 in ruler check
+          </label>
+
           <ExportButtons
             scene={scene}
             config={config}
@@ -138,6 +182,50 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             title={preset.h1}
             stacked
           />
+
+          {preset.staticPdfLetter && preset.staticPdfA4 ? (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px]">
+              <div className="flex items-center gap-2.5">
+                {preset.previewImage ? (
+                  <img
+                    src={preset.previewImage}
+                    alt={preset.previewAlt ?? `${preset.breadcrumb} preview`}
+                    width={34}
+                    height={44}
+                    className="rounded border border-slate-200 bg-white object-cover"
+                  />
+                ) : (
+                  <FileText className="h-4 w-4 text-slate-500" />
+                )}
+                <div>
+                  <span className="block font-semibold text-slate-700">Direct PDF (no JS)</span>
+                  <div className="flex items-center gap-2 text-blue-600">
+                    <a
+                      href={preset.staticPdfLetter}
+                      download
+                      onClick={() =>
+                        trackEvent('download_pdf', { style_id: styleId, paper: 'letter', size_mm: sizeMm, source: 'static_link' })
+                      }
+                      className="font-semibold hover:underline"
+                    >
+                      US Letter
+                    </a>
+                    <span className="text-slate-300">·</span>
+                    <a
+                      href={preset.staticPdfA4}
+                      download
+                      onClick={() =>
+                        trackEvent('download_pdf', { style_id: styleId, paper: 'a4', size_mm: sizeMm, source: 'static_link' })
+                      }
+                      className="font-semibold hover:underline"
+                    >
+                      A4
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between text-[13.5px]">
             <span className="text-slate-500">True vector scale</span>
@@ -152,7 +240,9 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             <dt className="text-slate-400">Paper</dt>
             <dd className="text-right font-semibold text-slate-800">{PAPERS[paper].label}</dd>
             <dt className="text-slate-400">Margin</dt>
-            <dd className="text-right font-semibold text-slate-800">10 mm</dd>
+            <dd className="text-right font-semibold text-slate-800">
+              {paper === 'a4' || paper === 'a3' ? '10 mm' : '0.5 in (12.7 mm)'}
+            </dd>
             <dt className="text-slate-400">Format</dt>
             <dd className="text-right font-semibold text-slate-800">Vector PDF / PNG / SVG</dd>
             <dt className="text-slate-400">License</dt>

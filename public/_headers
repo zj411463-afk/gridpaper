@@ -5,3 +5,10 @@
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+/pdfs/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=604800
+
+/previews/*
+  Cache-Control: public, max-age=604800
