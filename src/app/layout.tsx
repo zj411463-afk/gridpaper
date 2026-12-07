@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
+import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://gridpaper.pages.dev'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Free Printable Graph Paper (31 Styles, Vector PDF) — GridPaper',
     template: '%s',
@@ -29,9 +31,30 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const cfToken = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
   return (
     <html lang="en">
-      <body className="min-h-screen flex flex-col bg-white font-sans text-slate-900">{children}</body>
+      <body className="min-h-screen flex flex-col bg-white font-sans text-slate-900">
+        {children}
+        {cfToken ? (
+          <Script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: cfToken })}
+            strategy="afterInteractive"
+          />
+        ) : null}
+        {gaId ? (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+            </Script>
+          </>
+        ) : null}
+      </body>
     </html>
   );
 }

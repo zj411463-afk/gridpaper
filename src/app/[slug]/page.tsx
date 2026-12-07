@@ -6,6 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { PresetTemplateClient } from '@/components/PresetTemplateClient';
 import { SheetPreview } from '@/components/SheetPreview';
 import { buildGridScene, findPresetBySlug, getAllPresetPages } from '@/lib/grid';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamicParams = false;
 
@@ -52,8 +53,8 @@ export default async function PresetTemplatePage({ params }: { params: Promise<{
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://gridpaper.pages.dev/' },
-      { '@type': 'ListItem', position: 2, name: preset.breadcrumb, item: `https://gridpaper.pages.dev/${preset.slug}` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: preset.breadcrumb, item: `${SITE_URL}/${preset.slug}` },
     ],
   };
 
