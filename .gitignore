@@ -8,6 +8,7 @@ next-env.d.ts
 
 # local preview & temp
 mockup/
+marketing/
 .tmp-test/
 seo-logs/
 data/gsc/*.csv
