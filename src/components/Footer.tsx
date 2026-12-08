@@ -18,6 +18,22 @@ export function Footer() {
             <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-500">
               {STYLES.length} free printable graph paper, coordinate plane, and table PDF templates generated in exact physical vector units (72 pt/in).
             </p>
+            <div className="mt-4">
+              <a
+                href="https://fazier.com/launches/mmgrid.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block opacity-90 transition-opacity hover:opacity-100"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=featured&theme=light"
+                  width={250}
+                  alt="Fazier badge"
+                  className="h-auto w-[180px] max-w-full"
+                />
+              </a>
+            </div>
           </div>
 
           <div>
