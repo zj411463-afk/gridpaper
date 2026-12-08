@@ -16,12 +16,30 @@ export const STYLES: StyleDefinition[] = [
     name: 'Square Grid',
     shortDesc: 'Classic Cartesian quad-ruled grid paper',
     cat: 'math',
+    keywords: ['quad', 'cartesian', 'blank', 'standard', '1/4', '1/2', '1cm', '5mm', 'full page'],
     seoTitle: 'Free Printable Graph Paper (PDF)',
     seoDescription: 'Customize square graph paper in 1/4 inch, 1/2 inch, 1 inch, 1 cm, or 5 mm. Download a true-to-scale vector PDF for free.',
     uses: ['Math homework & algebra', 'Geometry & area plots', 'Floor plans & layouts', 'General sketching'],
     faq: [
       { q: 'Does this square graph paper print at exact scale?', a: 'Yes. The PDF uses real physical dimensions in points. Choose Actual Size (100%) in your printer dialog.' },
-      { q: 'Can I switch between inches and centimeters?', a: 'Yes. Select 1/4 in, 1/2 in, 1 in, 1/8 in, 5 mm, or 1 cm right on the page.' },
+      { q: 'Can I switch between inches and centimeters?', a: 'Yes. Select 1/4 in, 1/2 in, 1 in, 1/8 in, 1 mm, 5 mm, or 1 cm right on the page.' },
+    ],
+  },
+  {
+    id: 'millimeter',
+    slug: 'millimeter-graph-paper',
+    name: 'Millimeter 1mm',
+    shortDesc: 'Precision 1 mm grid with 5 mm & 1 cm guides',
+    cat: 'math',
+    defaultColor: '#86C9A0',
+    defaultSizeMm: 1,
+    defaultPaper: 'a4',
+    keywords: ['1mm', '2mm', 'metric', 'scientific', 'lab', 'fine', 'mm'],
+    seoTitle: 'Free Printable 1mm Millimeter Graph Paper (PDF)',
+    seoDescription: 'Download true 1 mm millimeter metric graph paper PDF with medium 5 mm lines and bold 1 cm blocks for science labs and drafting.',
+    uses: ['Precision physics & chemistry plots', 'Calibration & optical layouts', 'Mechanical & CAD drafting', 'ECG & laboratory data charts'],
+    faq: [
+      { q: 'Does 1mm millimeter paper distinguish 5 mm and 1 cm lines?', a: 'Yes. Fine 1 mm lines are paired with medium 5 mm half-centimeter guides and bold 10 mm (1 cm) major blocks.' },
     ],
   },
   {
@@ -32,6 +50,7 @@ export const STYLES: StyleDefinition[] = [
     cat: 'math',
     defaultColor: '#86C9A0',
     defaultSizeMm: 5.08,
+    keywords: ['engineer', 'pad', '1/5 inch', '5x5', 'stem', 'green'],
     seoTitle: 'Free Printable Engineering Graph Paper (PDF)',
     seoDescription: 'Printable engineering graph paper PDF with 5-square major blocks and framing border (instant free download, not physical pads).',
     uses: ['Engineering homework & lab notes', 'Circuit & mechanical schematics', 'Structural sketches', 'STEM exams'],
@@ -46,9 +65,10 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: '4-quadrant X and Y axes with arrows, numbers, or blank axes',
     cat: 'math',
     defaultSizeMm: 6.35,
+    keywords: ['x and y axis', '4 quadrant', 'four quadrant', 'axes', 'numbered', 'algebra', 'plotting'],
     seoTitle: 'Printable Coordinate Plane Graph Paper with X & Y Axis (Numbered PDF)',
     seoDescription:
-      'Free printable coordinate plane graph paper with X and Y axis, numbered or blank 4-quadrant grids, 1st quadrant, and 6-per-page classroom PDFs.',
+      'Free printable coordinate plane graph paper with X and Y axis, numbered or blank 4-quadrant grids, 1st quadrant, numbered grid, and 6-per-page classroom PDFs.',
     uses: [
       'Algebra & linear equations (X and Y axis)',
       'Numbered 4-quadrant plotting worksheets',
@@ -58,16 +78,31 @@ export const STYLES: StyleDefinition[] = [
     faq: [
       {
         q: 'Can I download graph paper with X and Y axis and numbers, or blank axes?',
-        a: 'Yes. Pick 4 Quadrants (Numbered) for pre-labeled X/Y coordinates, 4 Quadrants (Blank Axes) for custom scales, 1st Quadrant for positive plots, or 6 Grids / Page for classroom warm-ups.',
+        a: 'Yes. Pick 4 Quadrants (Numbered) for pre-labeled X/Y coordinates, 4 Quadrants (Blank Axes) for custom scales, 1st Quadrant for positive plots, Numbered Rows & Cols, or 6 Grids / Page.',
       },
       {
         q: 'Does the 1/4 inch coordinate grid mark every inch?',
         a: 'Yes. Bold major grid lines and numbered axis labels align cleanly with every 4 squares (1 inch) on US Letter.',
       },
       {
-        q: 'Are four-quadrant and 1st-quadrant PDFs ready without customizing?',
-        a: 'Yes. Direct static PDF links for all four coordinate layouts are available right in the download card.',
+        q: 'Are four-quadrant and numbered grid PDFs ready without customizing?',
+        a: 'Yes. Direct static PDF links for all coordinate and numbered layouts are available right in the download card.',
       },
+    ],
+  },
+  {
+    id: 'coord4blank',
+    slug: 'coordinate-plane',
+    name: 'Blank X/Y Axes',
+    shortDesc: 'Unnumbered 4-quadrant X & Y axes for custom scales',
+    cat: 'math',
+    defaultSizeMm: 6.35,
+    keywords: ['blank axis', 'unnumbered', '4 quadrant', 'x and y', 'custom scale'],
+    seoTitle: 'Printable Blank Coordinate Plane Graph Paper (Unnumbered X & Y Axis PDF)',
+    seoDescription: 'Free printable unnumbered 4-quadrant coordinate plane PDF with crisp X and Y axis arrows for custom student scales.',
+    uses: ['Custom axis intervals (2s, 5s, 10s, π)', 'Geometry transformations & reflections', 'Trigonometry graphing tests', 'Middle & high school algebra'],
+    faq: [
+      { q: 'Why use a blank coordinate plane without numbers?', a: 'Blank axes let students and teachers label custom increments such as 0.5, 5, 10, or trigonometric radians.' },
     ],
   },
   {
@@ -77,6 +112,7 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: 'Positive X/Y quadrant with numbered origin',
     cat: 'math',
     defaultSizeMm: 6.35,
+    keywords: ['single quadrant', 'positive', 'origin', 'science', 'x and y'],
     seoTitle: 'Free Printable 1st Quadrant Coordinate Grid Paper (PDF)',
     seoDescription: 'Single-quadrant positive coordinate plane PDF with origin (0,0) and labeled axes. Ideal for science data plotting and elementary math.',
     uses: ['Elementary graphing lessons', 'Science experiment data plots', 'Bar & line chart homework', 'Economics supply/demand curves'],
@@ -91,11 +127,28 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: '6 mini coordinate planes on one worksheet',
     cat: 'math',
     defaultSizeMm: 6.35,
+    keywords: ['6 per page', 'multiple', 'mini', 'worksheet', 'quiz', 'homework'],
     seoTitle: 'Printable Multiple Coordinate Grids on One Page (PDF)',
     seoDescription: 'Download a printable worksheet with 6 numbered 12x12 coordinate planes per sheet. Built for math teachers and homework.',
     uses: ['Classroom math quizzes', 'Daily warm-up exercises', 'Homework problem sets', 'Graphing multiple equations'],
     faq: [
-      { q: 'How many grids fit on one page?', a: 'Portrait prints 6 numbered 12x12 coordinate planes (2×3); Landscape arranges them in a 3×2 layout.' },
+      { q: 'How many grids fit on one page?', a: 'Portrait prints 6 coordinate planes (2×3, 12×12 each); Landscape arranges them in a 3×2 layout.' },
+    ],
+  },
+  {
+    id: 'numbered',
+    slug: 'numbered-grid-paper',
+    name: 'Numbered Grid',
+    shortDesc: 'Square grid with numbered columns & rows along margins',
+    cat: 'math',
+    defaultSizeMm: 6.35,
+    keywords: ['with numbers', 'numbered', 'rows and columns', 'coordinates', 'battleship', 'seating', 'array'],
+    seoTitle: 'Free Printable Numbered Graph Paper (Rows & Columns PDF)',
+    seoDescription: 'Download free printable graph paper with numbers along the top columns and left rows. Ideal for coordinate games, arrays, charts, and crafts.',
+    uses: ['Elementary coordinate & array lessons', 'Grid reference & mapping games', 'Cross-stitch & pixel row counting', 'Classroom seating & layout charts'],
+    faq: [
+      { q: 'How are the rows and columns numbered?', a: 'Columns are numbered left-to-right across the top border and rows are numbered top-to-bottom down the left border starting at 1.' },
+      { q: 'Need numbered X and Y axes in the center instead?', a: 'Switch to our Coordinate Plane template for 4-quadrant or 1st-quadrant centered X and Y axes with numbers.' },
     ],
   },
   {
@@ -255,15 +308,47 @@ export const STYLES: StyleDefinition[] = [
   {
     id: 'perspective',
     slug: 'perspective-grid-paper',
-    name: 'Perspective',
+    name: '1-Pt Perspective',
     shortDesc: '1-point vanishing horizon & radial rays',
     cat: 'draw',
     defaultSizeMm: 10,
+    keywords: ['one point', 'vanishing point', 'interior', 'architecture', 'horizon'],
     seoTitle: 'Free Printable 1-Point Perspective Grid Paper (PDF)',
     seoDescription: 'Printable perspective drawing grid with horizon line and central vanishing point rays for architectural interiors and comics.',
     uses: ['Interior & room sketching', 'Street & environment concept art', 'Comic book background panels', 'Art school perspective drills'],
     faq: [
       { q: 'Where is the vanishing point placed?', a: 'Centered horizontally on a horizon line at 42% from the top margin, ideal for eye-level interior scenes.' },
+    ],
+  },
+  {
+    id: 'perspective2',
+    slug: 'two-point-perspective-paper',
+    name: '2-Pt Perspective',
+    shortDesc: 'Dual left/right vanishing points for buildings & products',
+    cat: 'draw',
+    defaultSizeMm: 10,
+    keywords: ['two point', '2 point', 'architecture', 'exterior', 'industrial design', '3d'],
+    seoTitle: 'Free Printable 2-Point Perspective Grid Paper (PDF)',
+    seoDescription: 'Printable 2-point perspective drawing grid PDF with dual horizon vanishing points and vertical guides for architecture and product design.',
+    uses: ['Architectural exterior views', 'Industrial & product design sketches', 'Urban street-corner illustrations', '3D box & form construction'],
+    faq: [
+      { q: 'How are the two vanishing points positioned?', a: 'Left and right vanishing points sit on the horizon line at the outer margins with converging radial guides and subtle vertical plumb lines.' },
+    ],
+  },
+  {
+    id: 'wireframe',
+    slug: 'ui-wireframe-grid',
+    name: 'UI Wireframe',
+    shortDesc: '12-column responsive web & app layout canvas',
+    cat: 'draw',
+    defaultColor: '#B6C2D2',
+    defaultSizeMm: 6.35,
+    keywords: ['ux', 'web design', '12 column', 'bootstrap', 'browser', 'app', 'mockup'],
+    seoTitle: 'Free Printable 12-Column UI Wireframe Sketch Template (PDF)',
+    seoDescription: 'Printable 12-column responsive web and UI wireframe template PDF with browser frame, column gutters, and baseline grid.',
+    uses: ['Website & landing page wireframes', 'SaaS dashboard layout sketching', 'Design sprint ideation exercises', 'Responsive 12-column grid planning'],
+    faq: [
+      { q: 'Why 12 columns?', a: 'A 12-column grid divides cleanly into halves (6+6), thirds (4+4+4), quarters (3×4), and asymmetric sidebar layouts (3+9 or 4+8).' },
     ],
   },
   {
@@ -287,11 +372,27 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: 'Title, Cues, Notes & Summary study layout',
     cat: 'write',
     defaultSizeMm: 10,
+    keywords: ['study', 'lecture', 'lined', 'summary', 'cues'],
     seoTitle: 'Free Printable Cornell Notes Paper Template (PDF)',
     seoDescription: 'Structured Cornell note-taking sheet with Title bar, Cues column, lined Notes section, and bottom Summary box.',
     uses: ['University & high school lectures', 'Textbook chapter summaries', 'Exam review sheets', 'Structured meeting minutes'],
     faq: [
       { q: 'What are the 3 sections on a Cornell sheet?', a: 'A narrow left Cues column for keywords/questions, a wide lined Notes column, and a bottom Summary box.' },
+    ],
+  },
+  {
+    id: 'cornellgrid',
+    slug: 'cornell-grid-notes',
+    name: 'Cornell Grid',
+    shortDesc: 'Cornell study layout with square graph paper notes area',
+    cat: 'write',
+    defaultSizeMm: 5,
+    keywords: ['stem', 'math notes', 'engineering notes', 'cornell graph', 'study'],
+    seoTitle: 'Free Printable Cornell Graph Paper Notes Template (PDF)',
+    seoDescription: 'Printable Cornell notes PDF with a square graph grid inside the Notes section for math, physics, chemistry, and engineering lectures.',
+    uses: ['Math & calculus lecture notes', 'Physics & chemistry diagrams', 'Engineering study summaries', 'Technical interview prep'],
+    faq: [
+      { q: 'Why combine Cornell Notes with graph paper?', a: 'STEM courses mix formulas, free-body diagrams, and coordinate sketches that are far easier to align on a square grid than plain ruled lines.' },
     ],
   },
   {
@@ -360,11 +461,28 @@ export const STYLES: StyleDefinition[] = [
     cat: 'write',
     defaultColor: '#64748B',
     defaultSizeMm: 6.35,
+    keywords: ['sheet music', 'manuscript', 'staves', 'piano', 'composing'],
     seoTitle: 'Free Printable Blank Sheet Music Staff Paper (PDF)',
     seoDescription: 'Clean blank 5-line music manuscript staff paper PDF. Adjust staff height, paper size, and header for composing or music lessons.',
     uses: ['Songwriting & composition', 'Music theory homework', 'Chord & melody transcription', 'Instrument lessons'],
     faq: [
       { q: 'Can I adjust how many staves appear per page?', a: 'Yes, changing the Grid Size adjusts the staff line spacing and total number of staves per sheet.' },
+    ],
+  },
+  {
+    id: 'guitartab',
+    slug: 'guitar-tab-paper',
+    name: 'Guitar TAB',
+    shortDesc: '6-string guitar tablature staves with TAB clef & barlines',
+    cat: 'write',
+    defaultColor: '#64748B',
+    defaultSizeMm: 6.35,
+    keywords: ['guitar', 'tablature', '6 string', 'riff', 'music', 'tab'],
+    seoTitle: 'Free Printable Blank Guitar Tab Paper (6-String TAB PDF)',
+    seoDescription: 'Download clean printable 6-line blank guitar tablature (TAB) paper PDF with measure dividers for songwriting, solos, and guitar lessons.',
+    uses: ['Guitar riff & solo transcription', 'Fingerstyle & chord arrangements', 'Guitar teacher lesson handouts', 'Songwriting practice'],
+    faq: [
+      { q: 'How many lines are in each Guitar TAB staff?', a: 'Six horizontal lines representing the six guitar strings from high E (top) to low E (bottom), marked with a vertical TAB clef.' },
     ],
   },
   {
@@ -416,11 +534,27 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: 'Offset running-bond brick & peyote stitch grid',
     cat: 'craft',
     defaultSizeMm: 6.35,
+    keywords: ['peyote', 'seed bead', 'subway tile', 'masonry', 'staggered'],
     seoTitle: 'Free Printable Brick & Beading Stitch Graph Paper (PDF)',
     seoDescription: 'Staggered offset brick-layout grid paper for seed bead brick stitch, peyote patterns, masonry, and subway tile planning.',
     uses: ['Brick stitch & peyote beadwork', 'Subway tile & backsplash layout', 'Architectural brick elevations', 'Running-bond quilting'],
     faq: [
       { q: 'How is each row offset?', a: 'Every alternating row shifts by exactly half a cell width, matching real brick courses and brick-stitch beadwork.' },
+    ],
+  },
+  {
+    id: 'quilting',
+    slug: 'quilt-block-grid',
+    name: 'Quilt Blocks',
+    shortDesc: '4×4 quilt block grid with half-square triangle diagonals',
+    cat: 'craft',
+    defaultSizeMm: 12.7,
+    keywords: ['hst', 'patchwork', 'sewing', 'half square triangle', 'quilt'],
+    seoTitle: 'Free Printable Quilting Graph Paper (Half-Square Triangle PDF)',
+    seoDescription: 'Printable quilting design grid PDF with bold 4x4 block outlines and dashed half-square triangle (HST) seam guides.',
+    uses: ['Half-square triangle (HST) quilt blocks', 'Pinwheel & star patchwork layouts', '9-patch & 16-patch block coloring', 'Modern geometric quilt planning'],
+    faq: [
+      { q: 'Why are diagonal dashed lines drawn inside each square?', a: 'Half-square triangles (HSTs) are the foundational building block of traditional and modern quilt patterns.' },
     ],
   },
   {
@@ -445,11 +579,27 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: 'Clean header-row grid for lists & schedules',
     cat: 'plan',
     defaultSizeMm: 6.35,
+    keywords: ['chart', 'columns', 'rows', 'matrix', 'spreadsheet', 'data table'],
     seoTitle: 'Free Printable Blank Table & Chart Template (PDF)',
     seoDescription: 'Simple printable blank table with shaded header row and customizable row height. Great for sign-in sheets, trackers, and schedules.',
-    uses: ['Classroom sign-in sheets', 'Inventory & attendance lists', 'Study & chore charts', 'Data collection tables'],
+    uses: ['Classroom data collection tables', 'Inventory & stock lists', 'Study & chore charts', 'Comparison matrices'],
     faq: [
       { q: 'How many columns does the blank table have?', a: 'Portrait generates 4 crisp columns; Landscape generates 6 columns with a shaded top header row.' },
+    ],
+  },
+  {
+    id: 'signinsheet',
+    slug: 'sign-in-sheet-template',
+    name: 'Sign-In Sheet',
+    shortDesc: 'Numbered attendance & visitor roster with Signature column',
+    cat: 'plan',
+    defaultSizeMm: 6.35,
+    keywords: ['attendance', 'roster', 'visitor log', 'registration', 'class list', 'table'],
+    seoTitle: 'Free Printable Sign-In Sheet & Attendance Roster Template (PDF)',
+    seoDescription: 'Clean printable sign-in sheet PDF with pre-numbered rows, Full Name, Contact/Dept, Time, and Signature columns.',
+    uses: ['Classroom & workshop attendance', 'Open house & visitor check-in', 'Meeting & training sign-in logs', 'Volunteer & club rosters'],
+    faq: [
+      { q: 'Are the sign-in rows pre-numbered?', a: 'Yes. Every row is automatically numbered down the left column, and adjusting Grid Size changes row height for larger handwriting.' },
     ],
   },
   {
@@ -459,6 +609,7 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: 'Rounded checkboxes with full-width lines',
     cat: 'plan',
     defaultSizeMm: 6.35,
+    keywords: ['todo', 'to-do', 'task list', 'packing list', 'checkbox'],
     seoTitle: 'Free Printable To-Do Checklist Template (PDF)',
     seoDescription: 'Minimalist printable checklist paper with crisp rounded checkboxes and writing lines. Adjust spacing for compact or large lists.',
     uses: ['Daily to-do lists', 'Packing & travel checklists', 'Home cleaning & maintenance', 'Classroom task tracking'],
@@ -473,11 +624,59 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: 'Undated 7×6 Sunday-to-Saturday month grid',
     cat: 'plan',
     defaultSizeMm: 6.35,
+    keywords: ['month', 'planner', 'undated', 'wall calendar', 'schedule'],
     seoTitle: 'Free Printable Blank Monthly Calendar Template (PDF)',
     seoDescription: 'Undated printable monthly calendar PDF with Month/Year header and 7x6 day grid. Reuse for any month or year.',
     uses: ['Monthly content & project planning', 'Family fridge wall calendar', 'Habit & study scheduling', 'Undated planner inserts'],
     faq: [
       { q: 'Why 6 rows instead of 5?', a: 'Six rows ensure every month fits cleanly without splitting the 30th or 31st day into shared half-boxes.' },
+    ],
+  },
+  {
+    id: 'weekly',
+    slug: 'weekly-schedule-template',
+    name: 'Weekly Schedule',
+    shortDesc: 'Mon–Sun hourly time-blocking table (7 AM – 9 PM)',
+    cat: 'plan',
+    defaultSizeMm: 6.35,
+    keywords: ['time block', 'hourly', 'weekly planner', 'timetable', 'class schedule', 'table'],
+    seoTitle: 'Free Printable Weekly Schedule & Time-Blocking Template (PDF)',
+    seoDescription: 'Printable Monday-to-Sunday hourly weekly schedule table PDF (7 AM to 9 PM) with half-hour dashed guides for students and time blocking.',
+    uses: ['College & school class timetables', 'Deep-work hourly time blocking', 'Weekly family & shift schedules', 'Study & exam week planning'],
+    faq: [
+      { q: 'What hours are covered on the weekly schedule?', a: 'Every day from Monday through Sunday covers 7:00 AM to 9:00 PM with dashed half-hour subdivisions.' },
+    ],
+  },
+  {
+    id: 'habit',
+    slug: 'habit-tracker-template',
+    name: 'Habit Tracker',
+    shortDesc: '31-day monthly habit & daily routine grid table',
+    cat: 'plan',
+    defaultSizeMm: 6.35,
+    defaultOrient: 'l',
+    keywords: ['31 days', 'routine', 'goal tracker', 'streak', 'bujo', 'table'],
+    seoTitle: 'Free Printable 31-Day Monthly Habit Tracker Table (PDF)',
+    seoDescription: 'Clean 31-day printable habit tracker table PDF with weekly bold dividers and Habit/Goal rows for daily routines and bullet journals.',
+    uses: ['Daily fitness & hydration tracking', 'Reading & language study streaks', 'Medication & wellness logs', 'Classroom reading or homework charts'],
+    faq: [
+      { q: 'Does the habit tracker work in both Landscape and Portrait?', a: 'Yes. Landscape gives wider check-off cells for all 31 days, while Portrait fits neatly into standard upright binders.' },
+    ],
+  },
+  {
+    id: 'gantt',
+    slug: 'project-timeline-table',
+    name: 'Project Timeline',
+    shortDesc: '8-week Gantt task, owner & milestone schedule table',
+    cat: 'plan',
+    defaultSizeMm: 6.35,
+    defaultOrient: 'l',
+    keywords: ['gantt', 'roadmap', 'milestone', '8 week', 'project management', 'table'],
+    seoTitle: 'Free Printable Gantt Chart & 8-Week Project Timeline Table (PDF)',
+    seoDescription: 'Printable 8-week project timeline and Gantt chart table PDF with Task, Owner, and W1–W8 weekly columns.',
+    uses: ['8-week sprint & launch roadmaps', ' Capstone & thesis milestone planning', 'Home renovation schedules', 'Team deliverable tracking'],
+    faq: [
+      { q: 'How are the timeline columns organized?', a: 'Each sheet includes Task/Deliverable, Owner, and 8 weekly columns (W1–W8) split by dashed mid-week guides.' },
     ],
   },
   {
@@ -517,6 +716,11 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     ],
     staticPdfLetter: '/pdfs/quarter-inch-graph-paper-letter.pdf',
     staticPdfA4: '/pdfs/quarter-inch-graph-paper-a4.pdf',
+    extraStaticPdfs: [
+      { label: 'US Letter (0.5" margin)', href: '/pdfs/quarter-inch-graph-paper-letter.pdf', styleId: 'square' },
+      { label: 'US Letter (Full Page)', href: '/pdfs/quarter-inch-full-page-letter.pdf', styleId: 'square' },
+      { label: 'A4 (10 mm margin)', href: '/pdfs/quarter-inch-graph-paper-a4.pdf', styleId: 'square' },
+    ],
     previewImage: '/previews/quarter-inch-graph-paper.png',
     previewAlt: 'Free printable 1/4 inch quad-ruled graph paper 8.5x11 US Letter preview with 1-inch major lines every 4 squares',
     uses: [
@@ -726,32 +930,35 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
       'Built specifically for 210 × 297 mm A4 sheets so your printer never crops edges or scales down grids designed for US Letter.',
     ],
     faq: [
-      { q: 'Can I switch A4 paper between 5 mm and 1 cm?', a: 'Yes, toggle spacing right on this page or open the full generator to apply A4 to any of our 31 paper styles.' },
+      { q: 'Can I switch A4 paper between 5 mm and 1 cm?', a: `Yes, toggle spacing right on this page or open the full generator to apply A4 to any of our ${STYLES.length} paper styles.` },
     ],
     relatedSlugs: ['5mm-graph-paper', 'centimeter-graph-paper', 'dot-grid-paper', 'isometric-graph-paper'],
   },
   {
     slug: 'millimeter-graph-paper',
     tier: 'P2',
-    h1: 'Free Printable Millimeter Graph Paper (2mm PDF)',
-    lead: 'Ultra-fine millimeter metric graph paper with 1 cm major grid blocks for scientific plotting and precision drafting.',
-    seoTitle: 'Free Printable Millimeter Graph Paper (PDF) — GridPaper',
-    seoDescription: 'Download fine millimeter metric graph paper PDF with bold 1 cm blocks for engineering, physics labs, and drafting.',
+    h1: 'Free Printable 1mm & 2mm Millimeter Graph Paper (PDF)',
+    lead: 'True 1 mm & 2 mm millimeter metric graph paper with 5 mm guides and bold 1 cm blocks for scientific plotting and precision drafting.',
+    seoTitle: 'Free Printable Millimeter Graph Paper (1mm & 2mm PDF) — GridPaper',
+    seoDescription: 'Download true 1 mm and 2 mm millimeter metric graph paper PDF with medium 5 mm lines and bold 1 cm blocks for engineering, physics labs, and drafting.',
     breadcrumb: 'Millimeter Graph Paper',
-    config: { styleId: 'square', sizeMm: 2, paper: 'a4', color: '#86C9A0', major: true },
-    gridLabel: '2 mm (bold every 1 cm)',
+    config: { styleId: 'millimeter', sizeMm: 1, paper: 'a4', color: '#86C9A0', major: true },
+    gridLabel: '1 mm (5 mm & 1 cm guides)',
     spacingChoices: [
+      { label: '1 mm', mm: 1 },
       { label: '2 mm', mm: 2 },
       { label: '5 mm', mm: 5 },
       { label: '1 cm', mm: 10 },
     ],
-    uses: ['Precision laboratory plots', 'Drafting & mechanical layouts', 'Optical & acoustic charts', 'Fine technical diagrams'],
-    aboutTitle: 'Precision millimeter plotting',
+    uses: ['Precision laboratory plots', 'Drafting & mechanical layouts', 'Optical & calibration charts', 'Fine technical diagrams'],
+    aboutTitle: 'True 1 mm scientific millimeter plotting',
     aboutParagraphs: [
-      'Fine 2 mm subdivisions with bold 1 cm (5-square) major grid blocks give dense scientific resolution while staying sharp on desktop printers.',
+      'True 1 mm subdivisions with medium 5 mm half-centimeter lines and bold 10 mm (1 cm) major blocks give authentic scientific graph paper hierarchy on laser and inkjet printers.',
+      'Prefer slightly wider spacing? Switch directly to 2 mm or 5 mm right in the Spacing bar above.',
     ],
     faq: [
-      { q: 'Which line color prints best for dense millimeter paper?', a: 'Light green or sky blue prints clearly while keeping pencil or pen curves easy to read over the grid.' },
+      { q: 'Does 1 mm millimeter paper show 5 mm and 1 cm divisions?', a: 'Yes. Every 5th line (5 mm) draws at medium weight and every 10th line (1 cm) draws bold for instant metric reading.' },
+      { q: 'Which line color prints best for dense millimeter paper?', a: 'Mint green or sky blue prints crisply while keeping pencil or pen curves easy to read over the fine 1 mm grid.' },
     ],
     relatedSlugs: ['5mm-graph-paper', 'centimeter-graph-paper', 'engineering-graph-paper', 'logarithmic-graph-paper'],
   },
@@ -770,6 +977,7 @@ const STYLE_VARIANTS: Record<string, PresetPageDefinition['variants']> = {
     { id: 'coord4', label: '4 Quadrants (Numbered)', styleId: 'coord4' },
     { id: 'coord4blank', label: '4 Quadrants (Blank Axes)', styleId: 'coord4blank' },
     { id: 'coord1', label: '1st Quadrant', styleId: 'coord1' },
+    { id: 'numbered', label: 'Numbered Rows & Cols', styleId: 'numbered' },
     { id: 'coordmulti', label: '6 Grids / Page', styleId: 'coordmulti' },
   ],
   'logarithmic-graph-paper': [
@@ -822,6 +1030,7 @@ const P0_STATIC_ASSETS: Record<
       { label: '4-Quad Numbered (Letter)', href: '/pdfs/coordinate-plane-letter.pdf', styleId: 'coord4' },
       { label: '4-Quad Blank Axis (Letter)', href: '/pdfs/coordinate-plane-blank-letter.pdf', styleId: 'coord4blank' },
       { label: '1st Quadrant (Letter)', href: '/pdfs/coordinate-plane-1st-quadrant-letter.pdf', styleId: 'coord1' },
+      { label: 'Numbered Rows/Cols (Letter)', href: '/pdfs/numbered-grid-letter.pdf', styleId: 'numbered' },
       { label: '6 Grids / Page (Letter)', href: '/pdfs/coordinate-plane-6-per-page-letter.pdf', styleId: 'coordmulti' },
       { label: '4-Quad Numbered (A4)', href: '/pdfs/coordinate-plane-a4.pdf', styleId: 'coord4' },
     ],
@@ -869,7 +1078,18 @@ export function getAllPresetPages(): PresetPageDefinition[] {
       ].filter((s) => s !== st.slug).slice(0, 4);
 
     const sizeMm = st.defaultSizeMm ?? 6.35;
-    const sizeLabel = sizeMm === 10 ? '1 cm' : sizeMm === 5 ? '5 mm' : sizeMm === 5.08 ? '1/5 in' : '1/4 in';
+    const sizeLabel =
+      sizeMm === 1
+        ? '1 mm'
+        : sizeMm === 10
+          ? '1 cm'
+          : sizeMm === 5
+            ? '5 mm'
+            : sizeMm === 5.08
+              ? '1/5 in'
+              : sizeMm === 12.7
+                ? '1/2 in'
+                : '1/4 in';
     const staticAssets = P0_STATIC_ASSETS[st.slug];
     const customH1 =
       st.slug === 'coordinate-plane'
@@ -888,6 +1108,7 @@ export function getAllPresetPages(): PresetPageDefinition[] {
         styleId: st.id,
         sizeMm,
         paper: st.defaultPaper ?? 'letter',
+        orient: st.defaultOrient ?? 'p',
         color: st.defaultColor ?? '#93C5FD',
         major: st.id !== 'dot',
       },

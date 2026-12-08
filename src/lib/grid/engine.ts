@@ -1,4 +1,4 @@
-import type { DrawCommand, GridConfig, GridScene, Orientation, PaperId, PaperSpec } from './types';
+import type { DrawCommand, GridConfig, GridScene, MarginPreset, Orientation, PaperId, PaperSpec } from './types';
 
 export const PAPERS: Record<PaperId, PaperSpec> = {
   letter: { id: 'letter', name: 'Letter', label: 'Letter · 8.5 × 11 in', widthMm: 215.9, heightMm: 279.4 },
@@ -7,12 +7,33 @@ export const PAPERS: Record<PaperId, PaperSpec> = {
   a3: { id: 'a3', name: 'A3', label: 'A3 · 297 × 420 mm', widthMm: 297, heightMm: 420 },
 };
 
+export const MARGIN_PRESETS: { id: MarginPreset; label: string; shortLabel: string }[] = [
+  { id: 'standard', label: 'Standard', shortLabel: 'Standard' },
+  { id: 'narrow', label: 'Narrow', shortLabel: 'Narrow' },
+  { id: 'full', label: 'Full Page', shortLabel: 'Full Page' },
+];
+
+export function getMarginMm(paper: PaperId, preset: MarginPreset = 'standard'): number {
+  const isMetric = paper === 'a4' || paper === 'a3';
+  if (preset === 'full') return 3;
+  if (preset === 'narrow') return isMetric ? 5 : 6.35;
+  return isMetric ? 10 : 12.7;
+}
+
+export function formatMarginLabel(paper: PaperId, preset: MarginPreset = 'standard'): string {
+  const isMetric = paper === 'a4' || paper === 'a3';
+  if (preset === 'full') return '3 mm (Full Page)';
+  if (preset === 'narrow') return isMetric ? '5 mm (Narrow)' : '0.25 in (6.35 mm)';
+  return isMetric ? '10 mm' : '0.5 in (12.7 mm)';
+}
+
 export const GRID_SIZES = [
   { label: '1/8 inch', mm: 3.175, unit: 'in' },
   { label: '1/5 inch', mm: 5.08, unit: 'in' },
   { label: '1/4 inch', mm: 6.35, unit: 'in' },
   { label: '1/2 inch', mm: 12.7, unit: 'in' },
   { label: '1 inch', mm: 25.4, unit: 'in' },
+  { label: '1 mm', mm: 1, unit: 'mm' },
   { label: '2 mm', mm: 2, unit: 'mm' },
   { label: '5 mm', mm: 5, unit: 'mm' },
   { label: '1 cm', mm: 10, unit: 'mm' },
@@ -46,6 +67,7 @@ export function getMajorInterval(sizeMm: number): number {
     [6.35, 4],  // 1/4 inch -> every 1 inch (4 squares)
     [12.7, 2],  // 1/2 inch -> every 1 inch (2 squares)
     [25.4, 0],  // 1 inch -> no sub-grid bolding needed
+    [1, 10],    // 1 mm -> every 1 cm (10 squares)
     [2, 5],     // 2 mm -> every 1 cm (5 squares)
     [5, 2],     // 5 mm -> every 1 cm (2 squares)
     [10, 5],    // 1 cm -> every 5 cm (5 squares)
@@ -174,6 +196,18 @@ export function buildGridScene(config: GridConfig): GridScene {
     });
   };
 
+  const pushArrowLeft = (x: number, y: number, scale = bw, color = AX) => {
+    commands.push({
+      kind: 'triangle',
+      points: [
+        [round2(x), round2(y)],
+        [round2(x + scale * 5), round2(y - scale * 2.5)],
+        [round2(x + scale * 5), round2(y + scale * 2.5)],
+      ],
+      fill: color,
+    });
+  };
+
   const pushArrowUp = (x: number, y: number, scale = bw, color = AX) => {
     commands.push({
       kind: 'triangle',
@@ -181,6 +215,18 @@ export function buildGridScene(config: GridConfig): GridScene {
         [round2(x), round2(y)],
         [round2(x - scale * 2.5), round2(y + scale * 5)],
         [round2(x + scale * 2.5), round2(y + scale * 5)],
+      ],
+      fill: color,
+    });
+  };
+
+  const pushArrowDown = (x: number, y: number, scale = bw, color = AX) => {
+    commands.push({
+      kind: 'triangle',
+      points: [
+        [round2(x), round2(y)],
+        [round2(x - scale * 2.5), round2(y - scale * 5)],
+        [round2(x + scale * 2.5), round2(y - scale * 5)],
       ],
       fill: color,
     });
@@ -205,6 +251,39 @@ export function buildGridScene(config: GridConfig): GridScene {
     }
   };
 
+  const drawMillimeterGrid = (stepMm: number) => {
+    const step = stepMm <= 1.05 ? 1 : stepMm;
+    const block = step === 1 ? 10 : getMajorInterval(step) || 5;
+    const mid = step === 1 ? 5 : 0;
+    const cols = Math.max(block, Math.floor(AW / step / block) * block);
+    const rows = Math.max(block, Math.floor(AH / step / block) * block);
+    const x0 = X0 + (AW - cols * step) / 2;
+    const y0 = Y0 + (AH - rows * step) / 2;
+    const x1 = x0 + cols * step;
+    const y1 = y0 + rows * step;
+    for (let i = 0; i <= cols; i++) {
+      const x = x0 + i * step;
+      if (config.major && i % block === 0) {
+        pushLine(x, y0, x, y1, bw * 1.05, cd);
+      } else if (config.major && mid > 0 && i % mid === 0) {
+        pushLine(x, y0, x, y1, lw * 1.15, cd, { opacity: 0.75 });
+      } else {
+        pushLine(x, y0, x, y1, step === 1 ? lw * 0.55 : lw, c, step === 1 ? { opacity: 0.65 } : undefined);
+      }
+    }
+    for (let j = 0; j <= rows; j++) {
+      const y = y0 + j * step;
+      if (config.major && j % block === 0) {
+        pushLine(x0, y, x1, y, bw * 1.05, cd);
+      } else if (config.major && mid > 0 && j % mid === 0) {
+        pushLine(x0, y, x1, y, lw * 1.15, cd, { opacity: 0.75 });
+      } else {
+        pushLine(x0, y, x1, y, step === 1 ? lw * 0.55 : lw, c, step === 1 ? { opacity: 0.65 } : undefined);
+      }
+    }
+    return { cols, rows, step };
+  };
+
   const dashLen = lw * 4;
 
   if (config.header) {
@@ -221,62 +300,119 @@ export function buildGridScene(config: GridConfig): GridScene {
 
   switch (config.styleId) {
     case 'square': {
-      const g = fit(s);
-      drawRectGrid(g, config.major ? majorEvery : 0);
-      info = `${g.cols} × ${g.rows} squares`;
+      if (s <= 1.05) {
+        const mm = drawMillimeterGrid(1);
+        info = `${mm.cols} × ${mm.rows} mm · 1 cm blocks`;
+      } else {
+        const g = fit(s);
+        drawRectGrid(g, config.major ? majorEvery : 0);
+        info = `${g.cols} × ${g.rows} squares`;
+      }
+      break;
+    }
+    case 'millimeter': {
+      const mm = drawMillimeterGrid(s);
+      info = mm.step === 1 ? `${mm.cols} × ${mm.rows} mm · 5mm/1cm guides` : `${mm.cols} × ${mm.rows} squares · ${mm.step} mm`;
       break;
     }
     case 'engineering': {
-      const g = fit(s);
+      const es = Math.max(s, 2);
+      const g = fit(es);
       drawRectGrid(g, 5);
       pushRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0, { stroke: cd, strokeWidth: bw * 1.5 });
       info = `${g.cols} × ${g.rows} · bold every 5`;
       break;
     }
+    case 'numbered': {
+      const ns = Math.max(s, 5);
+      const gutter = Math.min(7.5, Math.max(5.5, ns * 0.72));
+      const availW = AW - gutter;
+      const availH = AH - gutter;
+      const cols = Math.max(1, Math.floor(availW / ns + 1e-6));
+      const rows = Math.max(1, Math.floor(availH / ns + 1e-6));
+      const gx0 = X0 + gutter + (availW - cols * ns) / 2;
+      const gy0 = Y0 + gutter + (availH - rows * ns) / 2;
+      const g = { cols, rows, x0: gx0, y0: gy0, x1: gx0 + cols * ns, y1: gy0 + rows * ns, sx: ns, sy: ns };
+      const numMajor = getMajorInterval(ns);
+      drawRectGrid(g, config.major ? numMajor : 0);
+      pushRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0, { stroke: cd, strokeWidth: bw * 1.15 });
+      const fs = Math.min(2.7, Math.max(1.75, ns * 0.34));
+      const step = ns < 5.8 ? 2 : 1;
+      for (let i = 1; i <= cols; i++) {
+        if (step === 1 || i === 1 || i % step === 0) {
+          pushText(g.x0 + (i - 0.5) * ns, g.y0 - 1.4, String(i), fs, '#475569', 'middle');
+        }
+      }
+      for (let j = 1; j <= rows; j++) {
+        if (step === 1 || j === 1 || j % step === 0) {
+          pushText(g.x0 - 1.4, g.y0 + (j - 0.5) * ns + fs * 0.34, String(j), fs, '#475569', 'end');
+        }
+      }
+      info = `${cols} × ${rows} numbered grid`;
+      break;
+    }
     case 'coord4':
     case 'coord4blank': {
-      const g = fit(s);
-      drawRectGrid(g, config.major ? majorEvery : 0);
+      const cs = Math.max(s, 2);
+      const g = fit(cs);
+      const cMajor = getMajorInterval(cs);
+      drawRectGrid(g, config.major ? cMajor : 0);
       const ci = Math.floor(g.cols / 2);
       const cj = Math.floor(g.rows / 2);
-      const cx = g.x0 + ci * s;
-      const cy = g.y0 + cj * s;
-      const k = s >= 9 ? 1 : majorEvery >= 4 ? majorEvery : 4;
-      const fs = Math.min(2.6, s * 0.42 + 0.6);
+      const cx = g.x0 + ci * cs;
+      const cy = g.y0 + cj * cs;
+      const k = cs >= 9 ? 1 : cs < 4 ? 5 : cMajor >= 4 ? cMajor : 4;
+      const fs = Math.min(2.6, cs * 0.42 + 0.6);
       pushLine(g.x0, cy, g.x1, cy, bw * 1.3, AX);
       pushLine(cx, g.y0, cx, g.y1, bw * 1.3, AX);
       pushArrowRight(g.x1, cy);
+      pushArrowLeft(g.x0, cy);
       pushArrowUp(cx, g.y0);
+      pushArrowDown(cx, g.y1);
+      pushText(g.x1 - 1.2, cy - 1.8, 'x', Math.max(2.8, fs * 1.15), AX, 'end', true);
+      pushText(cx + 2.2, g.y0 + 3.2, 'y', Math.max(2.8, fs * 1.15), AX, 'start', true);
       if (config.styleId === 'coord4') {
         for (let i = -ci; i <= g.cols - ci; i++) {
-          if (i !== 0 && i % k === 0) pushText(cx + i * s, cy + fs + 1, String(i), fs, '#475569', 'middle');
+          const px = cx + i * cs;
+          if (i !== 0 && i % k === 0 && px > g.x0 + 3.5 && px < g.x1 - 3.5) {
+            pushText(px, cy + fs + 1, String(i), fs, '#475569', 'middle');
+          }
         }
         for (let j = -(g.rows - cj); j <= cj; j++) {
-          if (j !== 0 && j % k === 0) pushText(cx - 1.1, cy - j * s + fs * 0.35, String(j), fs, '#475569', 'end');
+          const py = cy - j * cs;
+          if (j !== 0 && j % k === 0 && py > g.y0 + 3.5 && py < g.y1 - 3.5) {
+            pushText(cx - 1.2, py + fs * 0.35, String(j), fs, '#475569', 'end');
+          }
         }
       }
-      info = config.styleId === 'coord4' ? '4 quadrants · labeled axes' : '4 quadrants · blank axes';
+      info = config.styleId === 'coord4' ? '4 quadrants · labeled x/y' : '4 quadrants · blank x/y';
       break;
     }
     case 'coord1': {
-      const g = fit(s);
-      drawRectGrid(g, config.major ? majorEvery : 0);
-      const ox = g.x0 + 2 * s;
-      const oy = g.y1 - 2 * s;
-      const k = s >= 9 ? 1 : majorEvery >= 4 ? majorEvery : 4;
-      const fs = Math.min(2.6, s * 0.42 + 0.6);
+      const cs = Math.max(s, 2);
+      const g = fit(cs);
+      const cMajor = getMajorInterval(cs);
+      drawRectGrid(g, config.major ? cMajor : 0);
+      const ox = g.x0 + 2 * cs;
+      const oy = g.y1 - 2 * cs;
+      const k = cs >= 9 ? 1 : cs < 4 ? 5 : cMajor >= 4 ? cMajor : 4;
+      const fs = Math.min(2.6, cs * 0.42 + 0.6);
       pushLine(ox, oy, g.x1, oy, bw * 1.3, AX);
       pushLine(ox, oy, ox, g.y0, bw * 1.3, AX);
       pushArrowRight(g.x1, oy);
       pushArrowUp(ox, g.y0);
-      pushText(ox - 1.1, oy + fs + 1, '0', fs, '#475569', 'end');
+      pushText(g.x1 - 1.2, oy - 1.8, 'x', Math.max(2.8, fs * 1.15), AX, 'end', true);
+      pushText(ox + 2.2, g.y0 + 3.2, 'y', Math.max(2.8, fs * 1.15), AX, 'start', true);
+      pushText(ox - 1.2, oy + fs + 1, '0', fs, '#475569', 'end');
       for (let i = k; i <= g.cols - 3; i += k) {
-        pushText(ox + i * s, oy + fs + 1, String(i), fs, '#475569', 'middle');
+        const px = ox + i * cs;
+        if (px < g.x1 - 3.5) pushText(px, oy + fs + 1, String(i), fs, '#475569', 'middle');
       }
       for (let j = k; j <= g.rows - 3; j += k) {
-        pushText(ox - 1.1, oy - j * s + fs * 0.35, String(j), fs, '#475569', 'end');
+        const py = oy - j * cs;
+        if (py > g.y0 + 3.5) pushText(ox - 1.2, py + fs * 0.35, String(j), fs, '#475569', 'end');
       }
-      info = 'Quadrant I · labeled axes';
+      info = 'Quadrant I · labeled x/y';
       break;
     }
     case 'coordmulti': {
@@ -301,6 +437,7 @@ export function buildGridScene(config: GridConfig): GridScene {
       break;
     }
     case 'polar': {
+      const ps = Math.max(s, 3);
       const cx = X0 + AW / 2;
       const cy = Y0 + AH / 2;
       const Rr = Math.min(AW, AH) / 2 - 5;
@@ -321,7 +458,7 @@ export function buildGridScene(config: GridConfig): GridScene {
         }
       }
       let n = 0;
-      for (let rr = s; rr <= Rr + 1e-6; rr += s, n++) {
+      for (let rr = ps; rr <= Rr + 1e-6; rr += ps, n++) {
         const b = config.major && (n + 1) % 5 === 0;
         pushCircle(cx, cy, rr, undefined, b ? cd : c, b ? bw : lw);
       }
@@ -330,6 +467,8 @@ export function buildGridScene(config: GridConfig): GridScene {
     }
     case 'semilog':
     case 'loglog': {
+      const lsStep = Math.max(s, 2);
+      const lsMajor = getMajorInterval(lsStep);
       const logs = (len: number, cyc: number): [number, boolean][] => {
         const arr: [number, boolean][] = [];
         const d = len / cyc;
@@ -350,8 +489,8 @@ export function buildGridScene(config: GridConfig): GridScene {
         }
       } else {
         let i = 0;
-        for (let x = X0; x <= X1 + 1e-6; x += s, i++) {
-          const b = config.major && majorEvery > 0 && i % majorEvery === 0;
+        for (let x = X0; x <= X1 + 1e-6; x += lsStep, i++) {
+          const b = config.major && lsMajor > 0 && i % lsMajor === 0;
           pushLine(x, Y0, x, Y1, b ? bw : lw, b ? cd : c);
         }
         pushLine(X1, Y0, X1, Y1, bw, cd);
@@ -360,25 +499,28 @@ export function buildGridScene(config: GridConfig): GridScene {
       break;
     }
     case 'dot': {
-      const g = fit(s);
+      const ds = Math.max(s, 3.175);
+      const dMajor = getMajorInterval(ds);
+      const g = fit(ds);
       const r = 0.22 + config.weight * 0.14;
       for (let i = 0; i <= g.cols; i++) {
         for (let j = 0; j <= g.rows; j++) {
-          const b = config.major && majorEvery > 0 && i % majorEvery === 0 && j % majorEvery === 0;
-          pushCircle(g.x0 + i * s, g.y0 + j * s, b ? r * 1.6 : r, cd);
+          const b = config.major && dMajor > 0 && i % dMajor === 0 && j % dMajor === 0;
+          pushCircle(g.x0 + i * ds, g.y0 + j * ds, b ? r * 1.6 : r, cd);
         }
       }
       info = `${g.cols + 1} × ${g.rows + 1} dots`;
       break;
     }
     case 'iso': {
-      const h = (s * Math.sqrt(3)) / 2;
+      const is = Math.max(s, 3);
+      const h = (is * Math.sqrt(3)) / 2;
       const t = Math.tan(Math.PI / 6);
       const span = AH + AW * t;
       for (let x = X0; x <= X1 + 1e-6; x += h) {
         pushLine(x, Y0, x, Y1, lw, c, { clip: true });
       }
-      for (let k = -span; k <= span; k += s) {
+      for (let k = -span; k <= span; k += is) {
         pushLine(X0, Y0 + k, X1, Y0 + k + AW * t, lw, c, { clip: true });
         pushLine(X0, Y0 + k, X1, Y0 + k - AW * t, lw, c, { clip: true });
       }
@@ -386,11 +528,12 @@ export function buildGridScene(config: GridConfig): GridScene {
       break;
     }
     case 'isodot': {
-      const h = (s * Math.sqrt(3)) / 2;
+      const is = Math.max(s, 3.175);
+      const h = (is * Math.sqrt(3)) / 2;
       const r = 0.22 + config.weight * 0.14;
       let n = 0;
       for (let x = X0; x <= X1 + 1e-6; x += h, n++) {
-        for (let y = Y0 + (n % 2 ? s / 2 : 0); y <= Y1 + 1e-6; y += s) {
+        for (let y = Y0 + (n % 2 ? is / 2 : 0); y <= Y1 + 1e-6; y += is) {
           pushCircle(x, y, r, cd);
         }
       }
@@ -398,12 +541,13 @@ export function buildGridScene(config: GridConfig): GridScene {
       break;
     }
     case 'triangle': {
-      const h = (s * Math.sqrt(3)) / 2;
+      const ts = Math.max(s, 3);
+      const h = (ts * Math.sqrt(3)) / 2;
       const q = AH / Math.sqrt(3);
       for (let y = Y1; y >= Y0 - 1e-6; y -= h) {
         pushLine(X0, y, X1, y, lw, c, { clip: true });
       }
-      for (let x = X0 - q - s; x <= X1 + q + s; x += s) {
+      for (let x = X0 - q - ts; x <= X1 + q + ts; x += ts) {
         pushLine(x, Y1, x + q, Y0, lw, c, { clip: true });
         pushLine(x, Y1, x - q, Y0, lw, c, { clip: true });
       }
@@ -411,7 +555,8 @@ export function buildGridScene(config: GridConfig): GridScene {
       break;
     }
     case 'hex': {
-      const r = s * 0.6;
+      const hs = Math.max(s, 4);
+      const r = hs * 0.6;
       const w = Math.sqrt(3) * r;
       let n = 0;
       for (let row = 0, y = Y0; y < Y1 + r; y += 1.5 * r, row++) {
@@ -429,7 +574,8 @@ export function buildGridScene(config: GridConfig): GridScene {
       break;
     }
     case 'diamond': {
-      for (let x = X0 - AH; x <= X1 + 1e-6; x += s) {
+      const ds = Math.max(s, 3);
+      for (let x = X0 - AH; x <= X1 + 1e-6; x += ds) {
         pushLine(x, Y1, x + AH, Y0, lw, c, { clip: true });
         pushLine(x, Y0, x + AH, Y1, lw, c, { clip: true });
       }
@@ -437,6 +583,7 @@ export function buildGridScene(config: GridConfig): GridScene {
       break;
     }
     case 'perspective': {
+      const ps = Math.max(s, 4);
       const vx = X0 + AW / 2;
       const vy = Y0 + AH * 0.42;
       const Rr = Math.hypot(AW, AH);
@@ -444,12 +591,59 @@ export function buildGridScene(config: GridConfig): GridScene {
         const rad = (a * Math.PI) / 180;
         pushLine(vx, vy, vx + Rr * Math.cos(rad), vy + Rr * Math.sin(rad), lw, c, { clip: true });
       }
-      for (let x = X0; x <= X1 + 1e-6; x += s * 3) {
+      for (let x = X0; x <= X1 + 1e-6; x += ps * 3) {
         pushLine(x, Y0, x, Y1, lw * 0.7, c, { opacity: 0.6, clip: true });
       }
       pushLine(X0, vy, X1, vy, bw * 1.2, cd, { clip: true });
       pushCircle(vx, vy, bw * 2, cd, undefined, undefined, true);
       info = '1-point perspective';
+      break;
+    }
+    case 'perspective2': {
+      const ps = Math.max(s, 4);
+      const vy = Y0 + AH * 0.44;
+      const Rr = Math.hypot(AW, AH) * 1.2;
+      for (let a = -64; a <= 64; a += 6.4) {
+        const rad = (a * Math.PI) / 180;
+        pushLine(X0, vy, X0 + Rr * Math.cos(rad), vy + Rr * Math.sin(rad), lw, c, { clip: true });
+        pushLine(X1, vy, X1 - Rr * Math.cos(rad), vy + Rr * Math.sin(rad), lw, c, { clip: true });
+      }
+      for (let x = X0; x <= X1 + 1e-6; x += ps * 2.5) {
+        pushLine(x, Y0, x, Y1, lw * 0.65, c, { opacity: 0.55, clip: true });
+      }
+      pushLine(X0, vy, X1, vy, bw * 1.2, cd, { clip: true });
+      pushCircle(X0, vy, bw * 1.8, cd, undefined, undefined, true);
+      pushCircle(X1, vy, bw * 1.8, cd, undefined, undefined, true);
+      info = '2-point perspective';
+      break;
+    }
+    case 'wireframe': {
+      const barH = 7.5;
+      pushRect(X0, Y0, AW, AH, { stroke: cd, strokeWidth: bw });
+      pushRect(X0, Y0, AW, barH, { fill: c, opacity: 0.16 });
+      pushLine(X0, Y0 + barH, X1, Y0 + barH, bw, cd);
+      for (let d = 0; d < 3; d++) {
+        pushCircle(X0 + 3.8 + d * 3.2, Y0 + barH / 2, 0.95, cd);
+      }
+      pushRect(X0 + 16, Y0 + 1.8, AW * 0.52, barH - 3.6, { rx: 1.5, stroke: cd, strokeWidth: lw });
+      const colsN = 12;
+      const pad = 4;
+      const gut = 2.2;
+      const innerW = AW - pad * 2;
+      const colW = (innerW - gut * (colsN - 1)) / colsN;
+      const bodyY = Y0 + barH + 2.5;
+      const bodyH = Y1 - bodyY - 2.5;
+      for (let i = 0; i < colsN; i++) {
+        const cx = X0 + pad + i * (colW + gut);
+        pushRect(cx, bodyY, colW, bodyH, { fill: c, opacity: 0.11 });
+        pushLine(cx, bodyY, cx, bodyY + bodyH, lw * 0.7, c, { dashMm: dashLen, opacity: 0.65 });
+        pushLine(cx + colW, bodyY, cx + colW, bodyY + bodyH, lw * 0.7, c, { dashMm: dashLen, opacity: 0.65 });
+      }
+      const rowS = Math.max(s, 6.35);
+      for (let y = bodyY + rowS; y < bodyY + bodyH; y += rowS) {
+        pushLine(X0 + pad, y, X1 - pad, y, lw * 0.6, c, { opacity: 0.45 });
+      }
+      info = '12-column UI wireframe';
       break;
     }
     case 'lined': {
@@ -463,22 +657,39 @@ export function buildGridScene(config: GridConfig): GridScene {
       info = `${n} lines · ${round2(ls)} mm`;
       break;
     }
-    case 'cornell': {
+    case 'cornell':
+    case 'cornellgrid': {
       const ls = Math.max(s, 5);
       const tY = Y0 + AH * 0.06;
       const sY = Y1 - AH * 0.18;
       const cX = X0 + AW * 0.3;
       const fs = Math.min(3, AH * 0.028);
       pushText(X0, Y0 + fs, 'Title / Topic', fs, '#475569');
+      pushText(X1 - AW * 0.25, Y0 + fs, 'Date', fs, '#475569');
       pushLine(X0, tY, X1, tY, bw, cd);
       pushLine(X0, sY, X1, sY, bw, cd);
       pushLine(cX, tY, cX, sY, bw, cd);
       pushText(X0 + 1, tY + fs * 1.3, 'Cues', fs * 0.9, '#94A3B8');
       pushText(cX + 1.5, tY + fs * 1.3, 'Notes', fs * 0.9, '#94A3B8');
       pushText(X0 + 1, sY + fs * 1.3, 'Summary', fs * 0.9, '#94A3B8');
-      for (let y = tY + ls; y < sY - 1; y += ls) pushLine(cX, y, X1, y);
-      for (let y = sY + ls; y <= Y1 + 1e-6; y += ls) pushLine(X0, y, X1, y);
-      info = 'Cues · Notes · Summary';
+      if (config.styleId === 'cornellgrid') {
+        const gs = Math.max(s, 4);
+        const gMajor = getMajorInterval(gs);
+        for (let x = cX + gs, i = 1; x < X1 - 0.5; x += gs, i++) {
+          const b = config.major && gMajor > 0 && i % gMajor === 0;
+          pushLine(x, tY, x, sY, b ? bw * 0.85 : lw, b ? cd : c);
+        }
+        for (let y = tY + gs, j = 1; y < sY - 0.5; y += gs, j++) {
+          const b = config.major && gMajor > 0 && j % gMajor === 0;
+          pushLine(cX, y, X1, y, b ? bw * 0.85 : lw, b ? cd : c);
+        }
+        for (let y = sY + Math.max(gs, 6); y <= Y1 + 1e-6; y += Math.max(gs, 6)) pushLine(X0, y, X1, y);
+        info = 'Cornell · square grid notes';
+      } else {
+        for (let y = tY + ls; y < sY - 1; y += ls) pushLine(cX, y, X1, y);
+        for (let y = sY + ls; y <= Y1 + 1e-6; y += ls) pushLine(X0, y, X1, y);
+        info = 'Cues · Notes · Summary';
+      }
       break;
     }
     case 'handwriting': {
@@ -546,18 +757,40 @@ export function buildGridScene(config: GridConfig): GridScene {
       info = `${n} staves`;
       break;
     }
+    case 'guitartab': {
+      const g2 = Math.max(1.8, Math.min(3.2, s * 0.36));
+      const sh = g2 * 5;
+      const gap = sh * 1.55;
+      const fs = Math.min(2.7, g2 * 1.35);
+      let n = 0;
+      for (let y = Y0 + gap * 0.25; y + sh <= Y1; y += sh + gap, n++) {
+        for (let k = 0; k < 6; k++) {
+          pushLine(X0, y + k * g2, X1, y + k * g2, lw * 1.05, cd);
+        }
+        pushLine(X0, y, X0, y + sh, bw * 1.1, cd);
+        pushLine(X0 + AW * 0.52, y, X0 + AW * 0.52, y + sh, lw, cd);
+        pushLine(X1, y, X1, y + sh, bw * 1.1, cd);
+        pushText(X0 + 3.2, y + sh * 0.28, 'T', fs, '#334155', 'middle');
+        pushText(X0 + 3.2, y + sh * 0.58, 'A', fs, '#334155', 'middle');
+        pushText(X0 + 3.2, y + sh * 0.88, 'B', fs, '#334155', 'middle');
+      }
+      info = `${n} TAB staves · 6 strings`;
+      break;
+    }
     case 'knitting': {
-      const g = fit(s, s * 0.8);
+      const ks = Math.max(s, 2.5);
+      const g = fit(ks, ks * 0.8);
       drawRectGrid(g, config.major ? 10 : 0);
       info = `${g.cols} × ${g.rows} stitches · 5:4`;
       break;
     }
     case 'crossstitch': {
-      const g = fit(s);
+      const cs = Math.max(s, 2.5);
+      const g = fit(cs);
       drawRectGrid(g, 10);
-      const cx = g.x0 + Math.floor(g.cols / 2) * s;
-      const cy = g.y0 + Math.floor(g.rows / 2) * s;
-      const a = Math.max(1.4, s * 0.35);
+      const cx = g.x0 + Math.floor(g.cols / 2) * cs;
+      const cy = g.y0 + Math.floor(g.rows / 2) * cs;
+      const a = Math.max(1.4, cs * 0.35);
       commands.push(
         {
           kind: 'triangle',
@@ -600,14 +833,16 @@ export function buildGridScene(config: GridConfig): GridScene {
       break;
     }
     case 'pixel': {
-      const g = fit(s);
+      const ps = Math.max(s, 2.5);
+      const g = fit(ps);
       drawRectGrid(g, config.major ? 8 : 0);
       info = `${g.cols} × ${g.rows} pixels`;
       break;
     }
     case 'brick': {
-      const sy = s * 0.75;
-      const g = fit(s, sy);
+      const bs = Math.max(s, 4);
+      const sy = bs * 0.75;
+      const g = fit(bs, sy);
       for (let j = 0; j <= g.rows; j++) {
         pushLine(g.x0, g.y0 + j * sy, g.x1, g.y0 + j * sy);
       }
@@ -615,11 +850,30 @@ export function buildGridScene(config: GridConfig): GridScene {
         const y = g.y0 + j * sy;
         pushLine(g.x0, y, g.x0, y + sy);
         pushLine(g.x1, y, g.x1, y + sy);
-        for (let x = g.x0 + (j % 2 ? s / 2 : s); x < g.x1 - 1e-6; x += s) {
+        for (let x = g.x0 + (j % 2 ? bs / 2 : bs); x < g.x1 - 1e-6; x += bs) {
           pushLine(x, y, x, y + sy);
         }
       }
       info = `${g.rows} offset rows`;
+      break;
+    }
+    case 'quilting': {
+      const qs = Math.max(s, 6.35);
+      const g = fit(qs);
+      drawRectGrid(g, config.major ? 4 : 0);
+      for (let i = 0; i < g.cols; i++) {
+        for (let j = 0; j < g.rows; j++) {
+          const x = g.x0 + i * qs;
+          const y = g.y0 + j * qs;
+          if ((i + j) % 2 === 0) {
+            pushLine(x, y, x + qs, y + qs, lw * 0.85, c, { dashMm: dashLen, opacity: 0.65 });
+          } else {
+            pushLine(x + qs, y, x, y + qs, lw * 0.85, c, { dashMm: dashLen, opacity: 0.65 });
+          }
+        }
+      }
+      pushRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0, { stroke: cd, strokeWidth: bw * 1.25 });
+      info = `${g.cols} × ${g.rows} HST blocks`;
       break;
     }
     case 'ledger': {
@@ -693,12 +947,147 @@ export function buildGridScene(config: GridConfig): GridScene {
       const ch = (Y1 - y0 - dh) / 6;
       pushText(X0, Y0 + th * 0.6, 'Month ________', Math.min(5.5, th * 0.42), '#334155');
       pushText(X1, Y0 + th * 0.6, 'Year ______', Math.min(3.6, th * 0.3), '#64748B', 'end');
-      pushRect(X0, y0, AW, dh, { fill: c, opacity: 0.2 });
+      pushRect(X0, y0, AW, dh, { fill: c, opacity: 0.22 });
+      pushRect(X0, y0 + dh, cw, Y1 - y0 - dh, { fill: c, opacity: 0.07 });
+      pushRect(X0 + 6 * cw, y0 + dh, cw, Y1 - y0 - dh, { fill: c, opacity: 0.07 });
       days.forEach((d, i) => pushText(X0 + (i + 0.5) * cw, y0 + dh * 0.68, d, Math.min(2.8, dh * 0.45), '#334155', 'middle'));
       for (let i = 0; i <= 7; i++) pushLine(X0 + i * cw, y0, X0 + i * cw, Y1, lw * 1.3, cd);
       pushLine(X0, y0, X1, y0, lw * 1.3, cd);
-      for (let j = 0; j <= 6; j++) pushLine(X0, y0 + dh + j * ch, X1, y0 + dh + j * ch, lw * 1.3, cd);
+      for (let j = 0; j <= 6; j++) pushLine(X0, y0 + dh + j * ch, X1, y0 + dh + j * ch, j === 0 ? bw : lw * 1.3, cd);
       info = '7 × 6 month grid';
+      break;
+    }
+    case 'weekly': {
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const hours = ['7 AM', '8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '6 PM', '7 PM', '8 PM', '9 PM'];
+      const th = Math.min(11, AH * 0.065);
+      const hh = Math.min(7.5, AH * 0.048);
+      const y0 = Y0 + th;
+      const timeW = Math.max(15, AW * 0.105);
+      const dayW = (AW - timeW) / 7;
+      const rh = (Y1 - y0 - hh) / hours.length;
+      pushText(X0, Y0 + th * 0.62, 'Week of ________________', Math.min(4.2, th * 0.42), '#334155');
+      pushRect(X0, y0, AW, hh, { fill: c, opacity: 0.22 });
+      pushText(X0 + timeW / 2, y0 + hh * 0.66, 'Time', Math.min(2.4, hh * 0.38), '#334155', 'middle');
+      days.forEach((d, i) => {
+        pushText(X0 + timeW + (i + 0.5) * dayW, y0 + hh * 0.66, d, Math.min(2.6, hh * 0.4), '#334155', 'middle');
+      });
+      pushLine(X0, y0 + hh, X1, y0 + hh, bw, cd);
+      hours.forEach((hr, idx) => {
+        const ry = y0 + hh + idx * rh;
+        pushText(X0 + timeW - 1.5, ry + rh * 0.6, hr, Math.min(2.15, rh * 0.34), '#475569', 'end');
+        pushLine(X0 + timeW, ry + rh * 0.5, X1, ry + rh * 0.5, lw * 0.7, c, { dashMm: dashLen, opacity: 0.45 });
+        pushLine(X0, ry + rh, X1, ry + rh, lw, c);
+      });
+      pushLine(X0 + timeW, y0, X0 + timeW, Y1, bw * 0.9, cd);
+      for (let i = 1; i < 7; i++) {
+        pushLine(X0 + timeW + i * dayW, y0, X0 + timeW + i * dayW, Y1, lw * 1.1, cd);
+      }
+      pushRect(X0, y0, AW, Y1 - y0, { stroke: cd, strokeWidth: bw });
+      info = 'Mon-Sun · 7 AM-9 PM';
+      break;
+    }
+    case 'habit': {
+      const th = Math.min(11, AH * 0.065);
+      const hh = Math.min(7, AH * 0.045);
+      const y0 = Y0 + th;
+      const labelW = AW > AH ? AW * 0.24 : AW * 0.29;
+      const dayW = (AW - labelW) / 31;
+      const rh = Math.max(s * 1.15, 6.8);
+      const n = Math.max(1, Math.floor((Y1 - y0 - hh) / rh));
+      const yE = y0 + hh + n * rh;
+      pushText(X0, Y0 + th * 0.62, 'Monthly Habit Tracker', Math.min(4.2, th * 0.42), '#334155');
+      pushText(X1, Y0 + th * 0.62, 'Month ____________', Math.min(3.4, th * 0.34), '#64748B', 'end');
+      pushRect(X0, y0, AW, hh, { fill: c, opacity: 0.22 });
+      pushText(X0 + 1.8, y0 + hh * 0.67, 'Habit / Daily Goal', Math.min(2.5, hh * 0.4), '#334155');
+      const dayFs = Math.min(2.05, dayW * 0.5);
+      for (let d = 1; d <= 31; d++) {
+        pushText(X0 + labelW + (d - 0.5) * dayW, y0 + hh * 0.66, String(d), dayFs, '#334155', 'middle');
+      }
+      pushLine(X0, y0 + hh, X1, y0 + hh, bw, cd);
+      for (let j = 1; j <= n; j++) {
+        pushLine(X0, y0 + hh + j * rh, X1, y0 + hh + j * rh, lw, c);
+      }
+      pushLine(X0 + labelW, y0, X0 + labelW, yE, bw * 0.95, cd);
+      for (let d = 1; d < 31; d++) {
+        const wk = d % 7 === 0;
+        pushLine(X0 + labelW + d * dayW, y0, X0 + labelW + d * dayW, yE, wk ? bw * 0.85 : lw * 0.85, wk ? cd : c);
+      }
+      pushRect(X0, y0, AW, yE - y0, { stroke: cd, strokeWidth: bw });
+      info = `${n} habits × 31 days`;
+      break;
+    }
+    case 'gantt': {
+      const th = Math.min(11, AH * 0.065);
+      const hh = Math.min(7.5, AH * 0.048);
+      const y0 = Y0 + th;
+      const taskW = AW * 0.36;
+      const ownerW = AW * 0.14;
+      const weeks = 8;
+      const wkW = (AW - taskW - ownerW) / weeks;
+      const rh = Math.max(s * 1.2, 7);
+      const n = Math.max(1, Math.floor((Y1 - y0 - hh) / rh));
+      const yE = y0 + hh + n * rh;
+      pushText(X0, Y0 + th * 0.62, 'Project ________________________', Math.min(4.2, th * 0.42), '#334155');
+      pushText(X1, Y0 + th * 0.62, 'Start Date __________', Math.min(3.3, th * 0.34), '#64748B', 'end');
+      pushRect(X0, y0, AW, hh, { fill: c, opacity: 0.22 });
+      const fs = Math.min(2.5, hh * 0.38);
+      pushText(X0 + 1.8, y0 + hh * 0.66, 'Task / Deliverable', fs, '#334155');
+      pushText(X0 + taskW + 1.5, y0 + hh * 0.66, 'Owner', fs, '#334155');
+      for (let w = 1; w <= weeks; w++) {
+        pushText(X0 + taskW + ownerW + (w - 0.5) * wkW, y0 + hh * 0.66, `W${w}`, fs, '#334155', 'middle');
+      }
+      pushLine(X0, y0 + hh, X1, y0 + hh, bw, cd);
+      for (let j = 1; j <= n; j++) {
+        pushLine(X0, y0 + hh + j * rh, X1, y0 + hh + j * rh, lw, c);
+      }
+      pushLine(X0 + taskW, y0, X0 + taskW, yE, lw * 1.25, cd);
+      pushLine(X0 + taskW + ownerW, y0, X0 + taskW + ownerW, yE, bw * 0.9, cd);
+      for (let w = 0; w < weeks; w++) {
+        const wx = X0 + taskW + ownerW + w * wkW;
+        pushLine(wx + wkW / 2, y0 + hh, wx + wkW / 2, yE, lw * 0.65, c, { dashMm: dashLen, opacity: 0.5 });
+        if (w > 0) pushLine(wx, y0, wx, yE, lw * 1.1, cd);
+      }
+      pushRect(X0, y0, AW, yE - y0, { stroke: cd, strokeWidth: bw });
+      info = `${n} tasks × 8 weeks`;
+      break;
+    }
+    case 'signinsheet': {
+      const cols: [string, number][] = [
+        ['#', 0.065],
+        ['Full Name', 0.285],
+        ['Email / Phone / Dept', 0.29],
+        ['Time', 0.13],
+        ['Signature', 0.23],
+      ];
+      const th = Math.min(11, AH * 0.065);
+      const rh = Math.max(s * 1.35, 8);
+      const hh = Math.min(8, rh * 1.05);
+      const y0 = Y0 + th;
+      const n = Math.max(1, Math.floor((Y1 - y0 - hh) / rh));
+      const yE = y0 + hh + n * rh;
+      pushText(X0, Y0 + th * 0.62, 'Event / Class ________________________', Math.min(4.1, th * 0.41), '#334155');
+      pushText(X1, Y0 + th * 0.62, 'Date __________', Math.min(3.3, th * 0.34), '#64748B', 'end');
+      pushRect(X0, y0, AW, hh, { fill: c, opacity: 0.22 });
+      const fs = Math.min(2.5, hh * 0.38);
+      let x = X0;
+      for (const [nm, p] of cols) {
+        pushText(nm === '#' ? x + (AW * p) / 2 : x + 1.5, y0 + hh * 0.66, nm, fs, '#334155', nm === '#' ? 'middle' : 'start');
+        x += AW * p;
+      }
+      pushLine(X0, y0 + hh, X1, y0 + hh, bw, cd);
+      for (let j = 1; j <= n; j++) {
+        const ry = y0 + hh + j * rh;
+        pushText(X0 + (AW * cols[0][1]) / 2, ry - rh * 0.34, String(j), Math.min(2.2, rh * 0.3), '#64748B', 'middle');
+        pushLine(X0, ry, X1, ry, lw, c);
+      }
+      x = X0;
+      for (const [, p] of cols.slice(0, -1)) {
+        x += AW * p;
+        pushLine(x, y0, x, yE, lw * 1.2, cd);
+      }
+      pushRect(X0, y0, AW, yE - y0, { stroke: cd, strokeWidth: bw });
+      info = `${n} sign-in rows · 5 cols`;
       break;
     }
     case 'storyboard': {

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { GUIDES, findGuideBySlug } from '@/lib/guides';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamicParams = false;
 
@@ -29,21 +30,49 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
   const guide = findGuideBySlug(slug);
   if (!guide) notFound();
 
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.description,
+    author: { '@type': 'Organization', name: 'GridPaper' },
+    publisher: { '@type': 'Organization', name: 'GridPaper' },
+    mainEntityOfPage: `${SITE_URL}/guides/${guide.slug}`,
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+      { '@type': 'ListItem', position: 3, name: guide.title, item: `${SITE_URL}/guides/${guide.slug}` },
+    ],
+  };
+
   return (
     <>
       <Navbar active="guides" />
       <main className="mx-auto w-full max-w-[780px] flex-1 px-5 py-12 sm:px-7">
-        <div className="mb-3 text-[13.5px] text-slate-400">
-          <Link href="/" className="hover:text-blue-600">
-            Home
-          </Link>
-          {' / '}
-          <Link href="/guides" className="hover:text-blue-600">
-            Guides
-          </Link>
-          {' / '}
-          <span className="text-slate-600">{guide.title}</span>
-        </div>
+        <nav aria-label="Breadcrumb" className="mb-3 text-[13.5px] text-slate-400">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li>
+              <Link href="/" className="hover:text-blue-600">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href="/guides" className="hover:text-blue-600">
+                Guides
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li className="text-slate-600" aria-current="page">
+              {guide.title}
+            </li>
+          </ol>
+        </nav>
 
         <span className="text-[12.5px] font-semibold tracking-wider text-blue-600 uppercase">
           {guide.readTime}
@@ -164,6 +193,9 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
         </div>
       </main>
       <Footer />
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </>
   );
 }

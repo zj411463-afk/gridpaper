@@ -6,9 +6,14 @@ import { FileText } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import {
   LINE_COLORS,
+  MARGIN_PRESETS,
   PAPERS,
   buildGridScene,
+  formatMarginLabel,
+  getMarginMm,
   type GridConfig,
+  type MarginPreset,
+  type Orientation,
   type PaperId,
   type PresetPageDefinition,
 } from '@/lib/grid';
@@ -24,58 +29,85 @@ const DEFAULT_SPACING_CHOICES = [
 
 export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition }) {
   const [paper, setPaper] = useState<PaperId>(preset.config.paper ?? 'letter');
+  const [orient, setOrient] = useState<Orientation>(preset.config.orient ?? 'p');
+  const [marginPreset, setMarginPreset] = useState<MarginPreset>('standard');
   const [sizeMm, setSizeMm] = useState<number>(preset.config.sizeMm ?? 6.35);
   const [color, setColor] = useState<string>(preset.config.color ?? '#93C5FD');
   const [styleId, setStyleId] = useState<string>(preset.config.styleId ?? 'square');
   const [calibration, setCalibration] = useState<boolean>(false);
 
   const spacingChoices = preset.spacingChoices ?? DEFAULT_SPACING_CHOICES;
+  const marginMm = getMarginMm(paper, marginPreset);
 
   const config: GridConfig = useMemo(
     () => ({
       styleId,
       sizeMm,
       paper,
-      orient: preset.config.orient ?? 'p',
+      orient,
       color,
       weight: 0.85,
       major: preset.config.major ?? true,
       header: false,
       calibration,
+      marginMm,
     }),
-    [preset.config.orient, preset.config.major, styleId, paper, sizeMm, color, calibration],
+    [preset.config.major, styleId, paper, orient, sizeMm, color, calibration, marginMm],
   );
 
   const scene = useMemo(() => buildGridScene(config), [config]);
 
-  const previewScale = 2.0;
-  const previewW = Math.round(scene.widthMm * previewScale);
-  const previewH = Math.round(scene.heightMm * previewScale);
+  const previewSize = useMemo(() => {
+    const maxW = orient === 'l' ? 560 : 420;
+    const maxH = 540;
+    const scale = Math.min(maxW / scene.widthMm, maxH / scene.heightMm);
+    return {
+      width: Math.round(scene.widthMm * scale),
+      height: Math.round(scene.heightMm * scale),
+    };
+  }, [scene.widthMm, scene.heightMm, orient]);
 
-  const generatorUrl = `/?style=${encodeURIComponent(config.styleId)}&size=${config.sizeMm}&paper=${config.paper}&color=${encodeURIComponent(config.color)}#generator`;
+  const generatorUrl = `/?style=${encodeURIComponent(config.styleId)}&size=${config.sizeMm}&paper=${config.paper}&orient=${config.orient}&margin=${marginPreset}&color=${encodeURIComponent(config.color)}#generator`;
+
+  const fileStem = useMemo(() => {
+    let stem = preset.slug;
+    if (preset.config.styleId && styleId !== preset.config.styleId) {
+      stem += `-${styleId}`;
+    }
+    if (marginPreset !== 'standard') {
+      stem += `-${marginPreset}`;
+    }
+    return stem;
+  }, [preset.slug, preset.config.styleId, styleId, marginPreset]);
 
   return (
     <>
       <PrintableSheet scene={scene} />
 
-      <div className="mt-8 grid gap-7 lg:grid-cols-[1.5fr_1fr] print:hidden">
-        <div className="stage-dots grid place-items-center rounded-[18px] border border-slate-200 p-6 sm:p-9">
+      <div className="mt-7 grid gap-7 lg:grid-cols-[1.45fr_1fr] print:hidden">
+        <div className="stage-dots flex flex-col items-center justify-center rounded-[18px] border border-slate-200 p-5 sm:p-8">
+          <div className="mb-3.5 flex w-full items-center justify-between text-[12.5px] text-slate-500">
+            <span className="font-medium text-slate-700">
+              {PAPERS[paper].name} · {orient === 'l' ? 'Landscape' : 'Portrait'} · {scene.info}
+            </span>
+            <span>1:1 Vector Scale</span>
+          </div>
           <SheetPreview
             scene={scene}
-            widthPx={previewW}
-            heightPx={previewH}
+            widthPx={previewSize.width}
+            heightPx={previewSize.height}
             clipId={`preset-${preset.slug}`}
             className="max-w-full shadow-[0_1px_2px_rgba(15,23,42,0.06),0_14px_34px_-10px_rgba(15,23,42,0.28)]"
           />
         </div>
 
-        <aside className="flex flex-col gap-5 self-start rounded-[18px] border border-slate-200 bg-white p-6 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.2)] lg:sticky lg:top-20">
+        <aside className="flex flex-col gap-4.5 self-start rounded-[18px] border border-slate-200 bg-white p-5 sm:p-6 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.2)] lg:sticky lg:top-20">
           {preset.variants && preset.variants.length > 0 ? (
             <div>
               <span className="mb-2 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
                 Template Layout
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {preset.variants.map((v) => (
                   <button
                     key={v.id}
@@ -85,7 +117,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
                       if (v.sizeMm) setSizeMm(v.sizeMm);
                       trackEvent('select_template', { style_id: v.styleId, page_path: `/${preset.slug}` });
                     }}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[13px] transition ${
+                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] transition ${
                       styleId === v.styleId
                         ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
                         : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
@@ -98,62 +130,114 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             </div>
           ) : null}
 
-          <div>
-            <span className="mb-2 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-              Paper
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {(['letter', 'a4', 'legal'] as const).map((pid) => (
-                <button
-                  key={pid}
-                  type="button"
-                  onClick={() => setPaper(pid)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-[14px] transition ${
-                    paper === pid
-                      ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
-                      : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
-                  }`}
-                >
-                  {PAPERS[pid].name}
-                </button>
-              ))}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                Paper Size
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(['letter', 'a4', 'legal'] as const).map((pid) => (
+                  <button
+                    key={pid}
+                    type="button"
+                    onClick={() => setPaper(pid)}
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-[13px] transition ${
+                      paper === pid
+                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
+                        : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    {PAPERS[pid].name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                Orientation
+              </span>
+              <div className="grid grid-cols-2 rounded-[10px] border border-slate-200 bg-slate-50 p-0.5">
+                {(
+                  [
+                    { v: 'p', label: 'Portrait' },
+                    { v: 'l', label: 'Landscape' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.v}
+                    type="button"
+                    onClick={() => setOrient(opt.v)}
+                    className={`cursor-pointer rounded-[7px] py-1 text-[12.5px] transition ${
+                      orient === opt.v ? 'bg-white font-semibold text-slate-900 shadow-xs' : 'font-medium text-slate-600'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                Spacing
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {spacingChoices.map((sc) => (
+                  <button
+                    key={sc.label}
+                    type="button"
+                    onClick={() => setSizeMm(sc.mm)}
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-[13px] transition ${
+                      Math.abs(sizeMm - sc.mm) < 0.05
+                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
+                        : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    {sc.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                Margins
+              </span>
+              <div className="grid grid-cols-3 rounded-[10px] border border-slate-200 bg-slate-50 p-0.5">
+                {MARGIN_PRESETS.map((mp) => (
+                  <button
+                    key={mp.id}
+                    type="button"
+                    onClick={() => setMarginPreset(mp.id)}
+                    className={`cursor-pointer rounded-[7px] py-1 text-[11.5px] transition ${
+                      marginPreset === mp.id
+                        ? 'bg-white font-semibold text-slate-900 shadow-xs'
+                        : 'font-medium text-slate-600'
+                    }`}
+                  >
+                    {mp.shortLabel}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           <div>
-            <span className="mb-2 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-              Spacing
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {spacingChoices.map((sc) => (
-                <button
-                  key={sc.label}
-                  type="button"
-                  onClick={() => setSizeMm(sc.mm)}
-                  className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[13.5px] transition ${
-                    Math.abs(sizeMm - sc.mm) < 0.05
-                      ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
-                      : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
-                  }`}
-                >
-                  {sc.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <span className="mb-2 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+            <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
               Line Color
             </span>
             <div className="flex flex-wrap gap-2.5">
-              {LINE_COLORS.slice(0, 5).map((lc) => {
+              {LINE_COLORS.map((lc) => {
                 const selected = color.toLowerCase() === lc.hex.toLowerCase();
                 return (
                   <button
                     key={lc.hex}
                     type="button"
                     aria-label={lc.name}
+                    title={lc.name}
                     onClick={() => setColor(lc.hex)}
                     style={{ backgroundColor: lc.hex }}
                     className={`h-7 w-7 cursor-pointer rounded-full border-2 border-white transition ${
@@ -178,14 +262,14 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
           <ExportButtons
             scene={scene}
             config={config}
-            fileStem={preset.slug}
+            fileStem={fileStem}
             title={preset.h1}
             stacked
           />
 
           {(preset.extraStaticPdfs && preset.extraStaticPdfs.length > 0) ||
           (preset.staticPdfLetter && preset.staticPdfA4) ? (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px]">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[12.5px]">
               <div className="flex items-start gap-2.5">
                 {preset.previewImage ? (
                   <img
@@ -193,13 +277,14 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
                     alt={preset.previewAlt ?? `${preset.breadcrumb} preview`}
                     width={34}
                     height={44}
+                    loading="lazy"
                     className="mt-0.5 shrink-0 rounded border border-slate-200 bg-white object-cover"
                   />
                 ) : (
                   <FileText className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                 )}
                 <div className="min-w-0">
-                  <span className="block font-semibold text-slate-700">Direct PDF (no JS)</span>
+                  <span className="block font-semibold text-slate-700">Instant Static PDFs (no JS)</span>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-blue-600">
                     {preset.extraStaticPdfs && preset.extraStaticPdfs.length > 0 ? (
                       preset.extraStaticPdfs.map((item) => (
@@ -235,7 +320,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
                           }
                           className="font-semibold hover:underline"
                         >
-                          US Letter
+                          US Letter (8.5×11)
                         </a>
                         <span className="text-slate-300">·</span>
                         <a
@@ -251,7 +336,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
                           }
                           className="font-semibold hover:underline"
                         >
-                          A4
+                          A4 (210×297)
                         </a>
                       </>
                     )}
@@ -261,23 +346,21 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             </div>
           ) : null}
 
-          <div className="flex items-center justify-between text-[13.5px]">
-            <span className="text-slate-500">True vector scale</span>
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="text-slate-500">More options (header, line weight)</span>
             <Link href={generatorUrl} className="font-semibold text-blue-600 hover:underline">
-              Customize in Generator →
+              Open in Generator →
             </Link>
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-slate-200 pt-4 text-[13.5px]">
-            <dt className="text-slate-400">Grid</dt>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-slate-200 pt-3.5 text-[13px]">
+            <dt className="text-slate-400">Grid Output</dt>
             <dd className="text-right font-semibold text-slate-800">{scene.info}</dd>
-            <dt className="text-slate-400">Paper</dt>
+            <dt className="text-slate-400">Paper Size</dt>
             <dd className="text-right font-semibold text-slate-800">{PAPERS[paper].label}</dd>
             <dt className="text-slate-400">Margin</dt>
-            <dd className="text-right font-semibold text-slate-800">
-              {paper === 'a4' || paper === 'a3' ? '10 mm' : '0.5 in (12.7 mm)'}
-            </dd>
-            <dt className="text-slate-400">Format</dt>
+            <dd className="text-right font-semibold text-slate-800">{formatMarginLabel(paper, marginPreset)}</dd>
+            <dt className="text-slate-400">Export Format</dt>
             <dd className="text-right font-semibold text-slate-800">Vector PDF / PNG / SVG</dd>
             <dt className="text-slate-400">License</dt>
             <dd className="text-right font-semibold text-slate-800">Free personal &amp; classroom</dd>

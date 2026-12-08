@@ -59,9 +59,11 @@ for (const preset of p0Pages) {
 const extraPdfs = [
   { name: 'print-calibration-50mm-letter.pdf', styleId: 'square', paper: 'letter', sizeMm: 6.35, calibration: true, title: 'GridPaper Print Calibration Sheet (US Letter 1/4 in)' },
   { name: 'print-calibration-50mm-a4.pdf', styleId: 'square', paper: 'a4', sizeMm: 10, calibration: true, title: 'GridPaper Print Calibration Sheet (A4 1 cm)' },
+  { name: 'quarter-inch-full-page-letter.pdf', styleId: 'square', paper: 'letter', sizeMm: 6.35, marginMm: 3, calibration: false, title: 'Full-Page 1/4 Inch Graph Paper (US Letter 33x43)' },
   { name: 'coordinate-plane-blank-letter.pdf', styleId: 'coord4blank', paper: 'letter', sizeMm: 6.35, calibration: false, title: 'Coordinate Plane Blank X & Y Axis (US Letter)' },
   { name: 'coordinate-plane-1st-quadrant-letter.pdf', styleId: 'coord1', paper: 'letter', sizeMm: 6.35, calibration: false, title: '1st Quadrant Coordinate Plane (US Letter)' },
   { name: 'coordinate-plane-6-per-page-letter.pdf', styleId: 'coordmulti', paper: 'letter', sizeMm: 6.35, calibration: false, title: '6 Coordinate Planes Per Page (US Letter)' },
+  { name: 'numbered-grid-letter.pdf', styleId: 'numbered', paper: 'letter', sizeMm: 6.35, calibration: false, title: 'Numbered Graph Paper Rows & Columns (US Letter)' },
   { name: 'dot-grid-paper-quarter-inch-letter.pdf', styleId: 'dot', paper: 'letter', sizeMm: 6.35, color: '#B6C2D2', major: false, calibration: false, title: '1/4 Inch Dot Grid Paper (US Letter)' },
 ];
 
@@ -76,6 +78,7 @@ for (const item of extraPdfs) {
     major: item.major ?? true,
     header: false,
     calibration: item.calibration,
+    marginMm: item.marginMm,
   });
   const bytes = await generateVectorPdfBytes(scene, item.title);
   writeFileSync(path.join(pdfDir, item.name), bytes);

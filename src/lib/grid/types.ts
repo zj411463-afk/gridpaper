@@ -2,6 +2,7 @@ export type GridCategory = 'math' | 'draw' | 'write' | 'craft' | 'plan';
 
 export type PaperId = 'letter' | 'a4' | 'legal' | 'a3';
 export type Orientation = 'p' | 'l';
+export type MarginPreset = 'standard' | 'narrow' | 'full';
 
 export interface PaperSpec {
   id: PaperId;
@@ -102,6 +103,8 @@ export interface StyleDefinition {
   defaultColor?: string;
   defaultSizeMm?: number;
   defaultPaper?: PaperId;
+  defaultOrient?: Orientation;
+  keywords?: string[];
   seoTitle: string;
   seoDescription: string;
   uses: string[];

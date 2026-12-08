@@ -2,19 +2,22 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, FileText } from 'lucide-react';
+import { Check, FileText, Link2, Search, X } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import {
   CATEGORIES,
   GRID_SIZES,
   LINE_COLORS,
+  MARGIN_PRESETS,
   PAPERS,
   STYLES,
   buildGridScene,
   findStyleById,
   getMajorInterval,
+  getMarginMm,
   type GridCategory,
   type GridConfig,
+  type MarginPreset,
   type Orientation,
   type PaperId,
 } from '@/lib/grid';
@@ -33,9 +36,32 @@ const DEFAULT_CONFIG: GridConfig = {
   calibration: false,
 };
 
+const QUICK_INTENT_PRESETS: {
+  label: string;
+  styleId: string;
+  sizeMm: number;
+  paper: PaperId;
+  orient?: Orientation;
+  margin?: MarginPreset;
+  color?: string;
+}[] = [
+  { label: '1/4" Standard (8.5×11)', styleId: 'square', sizeMm: 6.35, paper: 'letter', margin: 'standard' },
+  { label: '1/4" Full Page', styleId: 'square', sizeMm: 6.35, paper: 'letter', margin: 'full' },
+  { label: '1/2" Large Square', styleId: 'square', sizeMm: 12.7, paper: 'letter', margin: 'standard' },
+  { label: '1 cm Metric (A4)', styleId: 'square', sizeMm: 10, paper: 'a4', margin: 'standard', color: '#86C9A0' },
+  { label: 'X & Y Axis (4-Quad)', styleId: 'coord4', sizeMm: 6.35, paper: 'letter', margin: 'standard' },
+  { label: 'With Numbers (Rows/Cols)', styleId: 'numbered', sizeMm: 6.35, paper: 'letter', margin: 'standard' },
+  { label: 'Dot Grid (5 mm)', styleId: 'dot', sizeMm: 5, paper: 'letter', margin: 'standard', color: '#B6C2D2' },
+  { label: 'Weekly Table', styleId: 'weekly', sizeMm: 6.35, paper: 'letter', margin: 'standard' },
+];
+
 export function GeneratorApp() {
   const [config, setConfig] = useState<GridConfig>(DEFAULT_CONFIG);
+  const [marginPreset, setMarginPreset] = useState<MarginPreset>('standard');
   const [cat, setCat] = useState<GridCategory | 'all'>('all');
+  const [query, setQuery] = useState('');
+  const [libraryQuery, setLibraryQuery] = useState('');
+  const [copied, setCopied] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -44,7 +70,14 @@ export function GeneratorApp() {
     const sizeParam = params.get('size');
     const paperParam = params.get('paper') as PaperId | null;
     const orientParam = params.get('orient') as Orientation | null;
+    const marginParam = params.get('margin') as MarginPreset | null;
     const colorParam = params.get('color');
+    const headerParam = params.get('header');
+    const calParam = params.get('cal');
+
+    if (marginParam === 'standard' || marginParam === 'narrow' || marginParam === 'full') {
+      setMarginPreset(marginParam);
+    }
 
     setConfig((prev) => {
       const next = { ...prev };
@@ -53,8 +86,9 @@ export function GeneratorApp() {
         next.styleId = st.id;
         next.color = st.defaultColor ?? prev.color;
         if (st.defaultSizeMm) next.sizeMm = st.defaultSizeMm;
+        if (st.defaultOrient) next.orient = st.defaultOrient;
       }
-      if (sizeParam && !Number.isNaN(Number(sizeParam))) {
+      if (sizeParam && !Number.isNaN(Number(sizeParam)) && Number(sizeParam) >= 1 && Number(sizeParam) <= 50) {
         next.sizeMm = Number(sizeParam);
       }
       if (paperParam && paperParam in PAPERS) {
@@ -66,6 +100,8 @@ export function GeneratorApp() {
       if (colorParam && /^#[0-9a-fA-F]{6}$/.test(colorParam)) {
         next.color = colorParam;
       }
+      if (headerParam === '1') next.header = true;
+      if (calParam === '1') next.calibration = true;
       return next;
     });
     setHydrated(true);
@@ -78,13 +114,24 @@ export function GeneratorApp() {
     params.set('size', String(config.sizeMm));
     params.set('paper', config.paper);
     params.set('orient', config.orient);
+    if (marginPreset !== 'standard') params.set('margin', marginPreset);
     params.set('color', config.color);
+    if (config.header) params.set('header', '1');
+    if (config.calibration) params.set('cal', '1');
     const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [config, hydrated]);
+  }, [config, marginPreset, hydrated]);
+
+  const effectiveConfig = useMemo<GridConfig>(
+    () => ({
+      ...config,
+      marginMm: getMarginMm(config.paper, marginPreset),
+    }),
+    [config, marginPreset],
+  );
 
   const activeStyle = useMemo(() => findStyleById(config.styleId), [config.styleId]);
-  const scene = useMemo(() => buildGridScene(config), [config]);
+  const scene = useMemo(() => buildGridScene(effectiveConfig), [effectiveConfig]);
   const majorEvery = useMemo(() => getMajorInterval(config.sizeMm), [config.sizeMm]);
 
   const previewSize = useMemo(() => {
@@ -97,37 +144,35 @@ export function GeneratorApp() {
     };
   }, [scene.widthMm, scene.heightMm, config.orient]);
 
-  const filteredStyles = useMemo(
-    () => STYLES.filter((s) => cat === 'all' || s.cat === cat),
-    [cat],
-  );
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredStyles = useMemo(() => {
+    return STYLES.filter((s) => {
+      if (cat !== 'all' && s.cat !== cat) return false;
+      if (!normalizedQuery) return true;
+      const haystack = `${s.name} ${s.shortDesc} ${(s.keywords ?? []).join(' ')}`.toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [cat, normalizedQuery]);
 
-  const galleryThumbs = useMemo(
-    () =>
-      STYLES.map((st) => ({
-        id: st.id,
-        scene: buildGridScene({
+  const styleThumbMap = useMemo(() => {
+    const map = new Map<string, { gallery: ReturnType<typeof buildGridScene>; library: ReturnType<typeof buildGridScene> }>();
+    for (const st of STYLES) {
+      const thumbSize = st.id === 'millimeter' ? 2 : Math.min(10, Math.max(5, st.defaultSizeMm ?? 6));
+      map.set(st.id, {
+        gallery: buildGridScene({
           styleId: st.id,
-          sizeMm: 6,
+          sizeMm: thumbSize,
           paper: 'letter',
           orient: 'p',
           color: st.defaultColor ?? '#93C5FD',
-          weight: 2.3,
+          weight: 2.25,
           major: true,
           header: false,
           marginMm: 7,
         }),
-      })),
-    [],
-  );
-
-  const libraryThumbs = useMemo(
-    () =>
-      STYLES.map((st) => ({
-        id: st.id,
-        scene: buildGridScene({
+        library: buildGridScene({
           styleId: st.id,
-          sizeMm: 6,
+          sizeMm: thumbSize,
           paper: 'letter',
           orient: 'p',
           color: st.defaultColor ?? '#93C5FD',
@@ -136,9 +181,10 @@ export function GeneratorApp() {
           header: false,
           marginMm: 7,
         }),
-      })),
-    [],
-  );
+      });
+    }
+    return map;
+  }, []);
 
   const selectStyle = (id: string) => {
     const st = findStyleById(id);
@@ -148,58 +194,137 @@ export function GeneratorApp() {
       styleId: st.id,
       color: st.defaultColor ?? '#93C5FD',
       sizeMm: st.defaultSizeMm ?? prev.sizeMm,
+      paper: st.defaultPaper ?? prev.paper,
+      orient: st.defaultOrient ?? 'p',
       major: st.id !== 'dot',
     }));
+  };
+
+  const applyQuickPreset = (preset: (typeof QUICK_INTENT_PRESETS)[number]) => {
+    trackEvent('select_template', { style_id: preset.styleId, page_path: '/#quick_preset' });
+    setMarginPreset(preset.margin ?? 'standard');
+    setConfig((prev) => ({
+      ...prev,
+      styleId: preset.styleId,
+      sizeMm: preset.sizeMm,
+      paper: preset.paper,
+      orient: preset.orient ?? 'p',
+      color: preset.color ?? '#93C5FD',
+      major: preset.styleId !== 'dot',
+    }));
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const sizeLabel =
     GRID_SIZES.find((g) => Math.abs(g.mm - config.sizeMm) < 0.01)?.label ?? `${config.sizeMm} mm`;
 
   const activeTemplateHref = activeStyle.slug ? `/${activeStyle.slug}` : '/quarter-inch-graph-paper';
-  const activeFileStem = activeStyle.slug || 'graph-paper';
+  const activeFileStem =
+    marginPreset !== 'standard'
+      ? `${activeStyle.slug || 'graph-paper'}-${marginPreset}`
+      : activeStyle.slug || 'graph-paper';
+
+  const normalizedLibQuery = libraryQuery.trim().toLowerCase();
 
   return (
     <>
       <PrintableSheet scene={scene} />
 
-      <header className="relative overflow-hidden pb-10 pt-14 text-center print:hidden">
+      <header className="relative overflow-hidden pt-11 pb-10 text-center sm:pt-14 print:hidden">
         <div className="hero-grid pointer-events-none absolute inset-0 opacity-60" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-7">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-slate-600 shadow-2xs">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-slate-600 shadow-2xs">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            {STYLES.length} paper styles · 100% free · No sign-up · Vector PDF
+            {STYLES.length} grids &amp; tables · 100% free · No sign-up · Exact Vector PDF
           </div>
 
-          <h1 className="text-[40px] leading-[1.06] font-extrabold tracking-[-0.035em] text-slate-900 sm:text-[54px]">
-            Free Printable <span className="text-blue-600">Graph Paper</span>
+          <h1 className="text-[38px] leading-[1.06] font-extrabold tracking-[-0.035em] text-slate-900 sm:text-[52px]">
+            Free Printable <span className="text-blue-600">Graph Paper</span> &amp; Grid Templates
           </h1>
-          <p className="mx-auto mt-4 max-w-[650px] text-[17px] leading-relaxed text-slate-600 sm:text-[18px]">
-            Download blank 1/4 inch, 1 cm, dot, isometric, or coordinate graph paper PDFs in one click — or customize
-            grid size, paper, color, and 50 mm scale calibration live.
+          <p className="mx-auto mt-3.5 max-w-[680px] text-[16.5px] leading-relaxed text-slate-600 sm:text-[18px]">
+            Download blank 8.5 × 11 Letter or A4 graph paper PDFs in one click — 1/4 inch, full-page, large square,
+            1 cm, coordinate plane with X &amp; Y axis, numbered grids, dot, isometric, and printable tables.
           </p>
+
+          {/* 1-Click Search-Intent Quick Presets */}
+          <div className="mx-auto mt-5 flex max-w-[960px] flex-wrap items-center justify-center gap-1.5">
+            {QUICK_INTENT_PRESETS.map((qp) => {
+              const isSelected =
+                config.styleId === qp.styleId &&
+                Math.abs(config.sizeMm - qp.sizeMm) < 0.02 &&
+                config.paper === qp.paper &&
+                marginPreset === (qp.margin ?? 'standard');
+              return (
+                <button
+                  key={qp.label}
+                  type="button"
+                  onClick={() => applyQuickPreset(qp)}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[12.5px] font-medium transition ${
+                    isSelected
+                      ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600 shadow-2xs'
+                      : 'border-slate-200 bg-white/95 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                  }`}
+                >
+                  {qp.label}
+                </button>
+              );
+            })}
+          </div>
 
           {/* Generator Card */}
           <div
             id="generator"
-            className="mt-9 grid overflow-hidden rounded-[18px] border border-slate-200 bg-white text-left shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-20px_rgba(15,23,42,0.18)] lg:grid-cols-[405px_1fr]"
+            className="mt-7 grid overflow-hidden rounded-[18px] border border-slate-200 bg-white text-left shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-20px_rgba(15,23,42,0.18)] lg:grid-cols-[415px_1fr]"
           >
             {/* Left Controls */}
-            <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:p-6 lg:border-r lg:border-b-0">
+            <div className="flex flex-col gap-3.5 border-b border-slate-200 p-5 sm:p-6 lg:border-r lg:border-b-0">
               <div>
                 <div className="mb-2 flex items-center justify-between text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-                  <span>Paper Style</span>
+                  <span>Paper &amp; Table Style ({STYLES.length})</span>
                   <Link href={activeTemplateHref} className="font-semibold tracking-normal text-blue-600 normal-case hover:underline">
-                    {activeStyle.slug ? `${activeStyle.name} →` : '1/4 Inch Sheet →'}
+                    {activeStyle.slug ? `${activeStyle.name} Page →` : '1/4 Inch Sheet →'}
                   </Link>
                 </div>
 
-                <div className="mb-2.5 flex flex-wrap gap-1.5">
+                {/* Quick Style Search */}
+                <div className="relative mb-2">
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Filter styles (e.g. axis, numbers, 1mm, habit, table)…"
+                    aria-label="Filter paper and table styles"
+                    className="w-full rounded-[9px] border border-slate-200 bg-slate-50/70 py-1.5 pr-7 pl-8 text-[12.5px] text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
+                  />
+                  {query ? (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => setQuery('')}
+                      className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-slate-400 hover:text-slate-700"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="mb-2 flex flex-wrap gap-1.5">
                   {CATEGORIES.map((cItem) => (
                     <button
                       key={cItem.id}
                       type="button"
                       onClick={() => setCat(cItem.id)}
-                      className={`cursor-pointer rounded-full border px-2.5 py-1 text-[12px] font-medium transition ${
+                      className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition ${
                         cat === cItem.id
                           ? 'border-slate-900 bg-slate-900 text-white'
                           : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
@@ -211,54 +336,70 @@ export function GeneratorApp() {
                   ))}
                 </div>
 
-                <div className="grid max-h-[262px] grid-cols-4 gap-2 overflow-y-auto py-0.5 pr-1">
-                  {filteredStyles.map((st) => {
-                    const thumb = galleryThumbs.find((t) => t.id === st.id)!;
-                    const active = config.styleId === st.id;
-                    return (
-                      <button
-                        key={st.id}
-                        type="button"
-                        title={st.name}
-                        onClick={() => selectStyle(st.id)}
-                        className={`min-w-0 cursor-pointer rounded-[10px] border px-1 pt-1.5 pb-1.5 text-center transition ${
-                          active
-                            ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600'
-                            : 'border-slate-200 bg-slate-50 hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="flex justify-center">
-                          <SheetPreview
-                            scene={thumb.scene}
-                            widthPx={50}
-                            heightPx={65}
-                            clipId={`gal-${st.id}`}
-                            className="shadow-[0_1px_3px_rgba(15,23,42,0.14)]"
-                          />
-                        </div>
-                        <span
-                          className={`mt-1.5 block truncate px-0.5 text-[10.5px] leading-tight ${
-                            active ? 'font-semibold text-blue-600' : 'text-slate-600'
+                {filteredStyles.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 py-6 text-center text-[12.5px] text-slate-500">
+                    No style matched &ldquo;{query}&rdquo;.{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        setCat('all');
+                      }}
+                      className="cursor-pointer font-semibold text-blue-600 hover:underline"
+                    >
+                      Show all {STYLES.length} styles
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid max-h-[246px] grid-cols-4 gap-2 overflow-y-auto py-0.5 pr-1">
+                    {filteredStyles.map((st) => {
+                      const thumb = styleThumbMap.get(st.id)!;
+                      const active = config.styleId === st.id;
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          title={`${st.name} — ${st.shortDesc}`}
+                          onClick={() => selectStyle(st.id)}
+                          className={`min-w-0 cursor-pointer rounded-[10px] border px-1 pt-1.5 pb-1.5 text-center transition ${
+                            active
+                              ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600'
+                              : 'border-slate-200 bg-slate-50 hover:border-slate-300'
                           }`}
                         >
-                          {st.name}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                          <div className="flex justify-center">
+                            <SheetPreview
+                              scene={thumb.gallery}
+                              widthPx={48}
+                              heightPx={62}
+                              clipId={`gal-${st.id}`}
+                              className="shadow-[0_1px_3px_rgba(15,23,42,0.14)]"
+                            />
+                          </div>
+                          <span
+                            className={`mt-1.5 block truncate px-0.5 text-[10.5px] leading-tight ${
+                              active ? 'font-semibold text-blue-600' : 'text-slate-600'
+                            }`}
+                          >
+                            {st.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label htmlFor="gp-size" className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                  <label htmlFor="gp-size" className="mb-1 block text-[11.5px] font-semibold tracking-wider text-slate-600 uppercase">
                     Grid Size
                   </label>
                   <select
                     id="gp-size"
                     value={config.sizeMm}
                     onChange={(e) => setConfig((prev) => ({ ...prev, sizeMm: Number(e.target.value) }))}
-                    className="w-full cursor-pointer rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-[14px] font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full cursor-pointer rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-[13.5px] font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
                     {GRID_SIZES.map((gs) => (
                       <option key={gs.label} value={gs.mm}>
@@ -269,18 +410,18 @@ export function GeneratorApp() {
                 </div>
 
                 <div>
-                  <label htmlFor="gp-paper" className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-                    Paper
+                  <label htmlFor="gp-paper" className="mb-1 block text-[11.5px] font-semibold tracking-wider text-slate-600 uppercase">
+                    Paper Size
                   </label>
                   <select
                     id="gp-paper"
                     value={config.paper}
                     onChange={(e) => setConfig((prev) => ({ ...prev, paper: e.target.value as PaperId }))}
-                    className="w-full cursor-pointer rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-[14px] font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="w-full cursor-pointer rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-[13.5px] font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
                     {Object.values(PAPERS).map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name}
+                        {p.label}
                       </option>
                     ))}
                   </select>
@@ -289,7 +430,7 @@ export function GeneratorApp() {
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                  <span className="mb-1 block text-[11.5px] font-semibold tracking-wider text-slate-600 uppercase">
                     Orientation
                   </span>
                   <div className="grid grid-cols-2 rounded-[10px] border border-slate-200 bg-slate-50 p-0.5">
@@ -303,7 +444,7 @@ export function GeneratorApp() {
                         key={opt.v}
                         type="button"
                         onClick={() => setConfig((prev) => ({ ...prev, orient: opt.v }))}
-                        className={`cursor-pointer rounded-[7px] py-1.5 text-[13px] transition ${
+                        className={`cursor-pointer rounded-[7px] py-1 text-[12.5px] transition ${
                           config.orient === opt.v
                             ? 'bg-white font-semibold text-slate-900 shadow-xs'
                             : 'font-medium text-slate-600'
@@ -316,8 +457,69 @@ export function GeneratorApp() {
                 </div>
 
                 <div>
-                  <label htmlFor="gp-weight" className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-                    Line Weight
+                  <span className="mb-1 block text-[11.5px] font-semibold tracking-wider text-slate-600 uppercase">
+                    Page Margins
+                  </span>
+                  <div className="grid grid-cols-3 rounded-[10px] border border-slate-200 bg-slate-50 p-0.5">
+                    {MARGIN_PRESETS.map((mp) => (
+                      <button
+                        key={mp.id}
+                        type="button"
+                        onClick={() => setMarginPreset(mp.id)}
+                        className={`cursor-pointer rounded-[7px] py-1 text-[11.5px] transition ${
+                          marginPreset === mp.id
+                            ? 'bg-white font-semibold text-slate-900 shadow-xs'
+                            : 'font-medium text-slate-600'
+                        }`}
+                      >
+                        {mp.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-[1fr_118px] items-center gap-3">
+                <div>
+                  <span className="mb-1.5 block text-[11.5px] font-semibold tracking-wider text-slate-600 uppercase">
+                    Line Color
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {LINE_COLORS.map((lc) => {
+                      const selected = config.color.toLowerCase() === lc.hex.toLowerCase();
+                      return (
+                        <button
+                          key={lc.hex}
+                          type="button"
+                          aria-label={lc.name}
+                          title={lc.name}
+                          onClick={() => setConfig((prev) => ({ ...prev, color: lc.hex }))}
+                          style={{ backgroundColor: lc.hex }}
+                          className={`h-6.5 w-6.5 cursor-pointer rounded-full border-2 border-white transition ${
+                            selected ? 'ring-2 ring-blue-600' : 'ring-1 ring-slate-200 hover:scale-105'
+                          }`}
+                        />
+                      );
+                    })}
+                    <label
+                      title="Pick custom hex color"
+                      className="relative grid h-6.5 w-6.5 cursor-pointer place-items-center rounded-full border border-dashed border-slate-300 bg-slate-50 text-[12px] font-bold text-slate-500 hover:border-blue-600 hover:text-blue-600"
+                    >
+                      +
+                      <input
+                        type="color"
+                        aria-label="Custom line color"
+                        value={config.color}
+                        onChange={(e) => setConfig((prev) => ({ ...prev, color: e.target.value }))}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="gp-weight" className="mb-1 block text-[11.5px] font-semibold tracking-wider text-slate-600 uppercase">
+                    Weight · {config.weight.toFixed(1)}
                   </label>
                   <input
                     id="gp-weight"
@@ -327,37 +529,13 @@ export function GeneratorApp() {
                     step={0.1}
                     value={config.weight}
                     onChange={(e) => setConfig((prev) => ({ ...prev, weight: Number(e.target.value) }))}
-                    className="mt-2.5 w-full cursor-pointer accent-blue-600"
+                    className="mt-1.5 w-full cursor-pointer accent-blue-600"
                   />
                 </div>
               </div>
 
-              <div>
-                <span className="mb-2 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-                  Line Color
-                </span>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {LINE_COLORS.map((lc) => {
-                    const selected = config.color.toLowerCase() === lc.hex.toLowerCase();
-                    return (
-                      <button
-                        key={lc.hex}
-                        type="button"
-                        aria-label={lc.name}
-                        title={lc.name}
-                        onClick={() => setConfig((prev) => ({ ...prev, color: lc.hex }))}
-                        style={{ backgroundColor: lc.hex }}
-                        className={`h-7 w-7 cursor-pointer rounded-full border-2 border-white transition ${
-                          selected ? 'ring-2 ring-blue-600' : 'ring-1 ring-slate-200 hover:scale-105'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-x-4 gap-y-2 pt-0.5">
-                <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-slate-800">
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-0.5">
+                <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-800">
                   <input
                     type="checkbox"
                     checked={config.major}
@@ -366,7 +544,7 @@ export function GeneratorApp() {
                   />
                   {majorEvery > 0 ? `Bold major (every ${majorEvery})` : 'Bold major lines'}
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-slate-800">
+                <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-800">
                   <input
                     type="checkbox"
                     checked={config.header}
@@ -375,7 +553,7 @@ export function GeneratorApp() {
                   />
                   Name &amp; date header
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-slate-800">
+                <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-800">
                   <input
                     type="checkbox"
                     checked={Boolean(config.calibration)}
@@ -389,14 +567,22 @@ export function GeneratorApp() {
 
             {/* Right Preview Stage */}
             <div className="stage-dots flex flex-col items-center justify-between p-5 sm:p-7">
-              <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-2 text-[13px] text-slate-400">
+              <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-2 text-[12.5px] text-slate-500">
                 <span>
                   Preview ·{' '}
                   <strong className="font-semibold text-slate-700">
-                    {activeStyle.name} · {sizeLabel} · {PAPERS[config.paper].name} · {scene.info}
+                    {activeStyle.name} · {sizeLabel} · {PAPERS[config.paper].name}
+                    {marginPreset === 'full' ? ' (Full Page)' : marginPreset === 'narrow' ? ' (Narrow)' : ''} · {scene.info}
                   </strong>
                 </span>
-                <span>Vector 1:1</span>
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-600 transition hover:border-blue-600 hover:text-blue-600"
+                >
+                  <Link2 className="h-3 w-3" />
+                  {copied ? 'Link Copied!' : 'Share Preset'}
+                </button>
               </div>
 
               <SheetPreview
@@ -410,18 +596,18 @@ export function GeneratorApp() {
               <div className="mt-5 flex flex-col items-center gap-3">
                 <ExportButtons
                   scene={scene}
-                  config={config}
+                  config={effectiveConfig}
                   fileStem={activeFileStem}
                   title={`${activeStyle.name} (${sizeLabel})`}
                 />
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[12.5px] text-slate-500">
+                <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[12.5px] text-slate-500">
                   <span className="inline-flex items-center gap-1.5">
                     <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    Prints at actual size (100%)
+                    True 100% scale (72 pt/in)
                   </span>
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
                     <FileText className="h-3.5 w-3.5 text-slate-400" />
-                    Static PDFs:
+                    Direct PDFs:
                     <a
                       href="/pdfs/quarter-inch-graph-paper-letter.pdf"
                       download
@@ -434,6 +620,17 @@ export function GeneratorApp() {
                     </a>
                     ·
                     <a
+                      href="/pdfs/quarter-inch-full-page-letter.pdf"
+                      download
+                      onClick={() =>
+                        trackEvent('download_pdf', { style_id: 'square', paper: 'letter', size_mm: 6.35, source: 'static_link' })
+                      }
+                      className="font-semibold text-blue-600 hover:underline"
+                    >
+                      Full-Page 1/4&quot;
+                    </a>
+                    ·
+                    <a
                       href="/pdfs/centimeter-graph-paper-a4.pdf"
                       download
                       onClick={() =>
@@ -443,6 +640,17 @@ export function GeneratorApp() {
                     >
                       A4 1 cm
                     </a>
+                    ·
+                    <a
+                      href="/pdfs/coordinate-plane-letter.pdf"
+                      download
+                      onClick={() =>
+                        trackEvent('download_pdf', { style_id: 'coord4', paper: 'letter', size_mm: 6.35, source: 'static_link' })
+                      }
+                      className="font-semibold text-blue-600 hover:underline"
+                    >
+                      X &amp; Y Axis
+                    </a>
                   </span>
                 </div>
               </div>
@@ -451,37 +659,67 @@ export function GeneratorApp() {
         </div>
       </header>
 
-      {/* Full 31-Style Category Library */}
-      <section id="library" className="mx-auto max-w-[1240px] px-5 pt-14 pb-8 sm:px-7 print:hidden">
-        <div className="mb-9 text-center">
-          <h2 className="text-[30px] font-extrabold tracking-[-0.03em] text-slate-900 sm:text-[34px]">
-            A paper for every need
-          </h2>
-          <p className="mt-2 text-[16.5px] text-slate-600">
-            {STYLES.length} styles across 5 categories — click any card to load it in the generator or open its printable template.
-          </p>
+      {/* Full Category Grid & Table Library */}
+      <section id="library" className="mx-auto max-w-[1240px] px-5 pt-12 pb-8 sm:px-7 print:hidden">
+        <div className="mb-8 flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="text-[28px] font-extrabold tracking-[-0.03em] text-slate-900 sm:text-[32px]">
+              Complete Graph Paper &amp; Printable Table Library
+            </h2>
+            <p className="mt-1.5 text-[15.5px] text-slate-600">
+              {STYLES.length} vector styles across 5 categories — click any preview to load it live in the generator or open its dedicated sheet.
+            </p>
+          </div>
+
+          <div className="relative w-full sm:w-[290px]">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={libraryQuery}
+              onChange={(e) => setLibraryQuery(e.target.value)}
+              placeholder={`Search ${STYLES.length} templates…`}
+              aria-label="Search full template library"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-8 pl-9 text-[13.5px] text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+            />
+            {libraryQuery ? (
+              <button
+                type="button"
+                aria-label="Clear library search"
+                onClick={() => setLibraryQuery('')}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <div className="space-y-9">
           {CATEGORIES.filter((cItem) => cItem.id !== 'all').map((cItem) => {
-            const group = STYLES.filter((s) => s.cat === cItem.id);
+            const group = STYLES.filter((s) => {
+              if (s.cat !== cItem.id) return false;
+              if (!normalizedLibQuery) return true;
+              const haystack = `${s.name} ${s.shortDesc} ${(s.keywords ?? []).join(' ')}`.toLowerCase();
+              return haystack.includes(normalizedLibQuery);
+            });
+            if (group.length === 0) return null;
             return (
               <div key={cItem.id}>
                 <div className="mb-3.5 flex items-center gap-2.5">
                   <h3 className="text-[18px] font-bold text-slate-900">{cItem.label}</h3>
                   <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[12px] font-medium text-slate-500">
-                    {group.length} styles
+                    {group.length} templates
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
                   {group.map((st) => {
-                    const thumb = libraryThumbs.find((t) => t.id === st.id)!;
+                    const thumb = styleThumbMap.get(st.id)!;
                     const cardHref = st.slug ? `/${st.slug}` : '/quarter-inch-graph-paper';
                     return (
                       <div
                         key={st.id}
-                        className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_28px_-14px_rgba(15,23,42,0.28)]"
+                        className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_28px_-14px_rgba(15,23,42,0.28)]"
                       >
                         <button
                           type="button"
@@ -489,21 +727,23 @@ export function GeneratorApp() {
                             selectStyle(st.id);
                             document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth' });
                           }}
-                          className="grid h-[132px] w-full cursor-pointer place-items-center border-b border-slate-200 bg-slate-50"
+                          className="grid h-[130px] w-full cursor-pointer place-items-center border-b border-slate-200 bg-slate-50"
                         >
                           <SheetPreview
-                            scene={thumb.scene}
-                            widthPx={84}
-                            heightPx={109}
+                            scene={thumb.library}
+                            widthPx={82}
+                            heightPx={106}
                             clipId={`lib-${st.id}`}
                             className="shadow-[0_5px_14px_-6px_rgba(15,23,42,0.3)]"
                           />
                         </button>
-                        <div className="px-3 py-2.5">
+                        <div className="flex flex-1 flex-col justify-between px-3 py-2.5">
                           <Link href={cardHref} className="block truncate text-[13px] font-semibold text-slate-900 hover:text-blue-600">
                             {st.name}
                           </Link>
-                          <span className="text-[11.5px] text-slate-400">PDF · A4 / Letter</span>
+                          <span className="mt-0.5 line-clamp-1 text-[11px] text-slate-400" title={st.shortDesc}>
+                            {st.shortDesc}
+                          </span>
                         </div>
                       </div>
                     );

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Footer } from '@/components/Footer';
 import { GeneratorApp } from '@/components/GeneratorApp';
 import { Navbar } from '@/components/Navbar';
-import { getAllPresetPages } from '@/lib/grid';
+import { STYLES, getAllPresetPages } from '@/lib/grid';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -14,29 +14,53 @@ export const metadata: Metadata = {
 };
 
 const AUDIENCE = [
-  { icon: '🎓', title: 'Students & Teachers', desc: 'Coordinate planes, quad-ruled math grids, multi-plane quizzes, and Cornell notes.' },
-  { icon: '📐', title: 'Engineers & Scientists', desc: 'Engineering pads, polar coordinates, semi-log, and log-log laboratory sheets.' },
-  { icon: '🎨', title: 'Artists & Designers', desc: 'Isometric, 1-point perspective, hexagon, triangle, and 16:9 storyboard frames.' },
-  { icon: '🧶', title: 'Crafters & Makers', desc: '5:4 knitting stitch grids, cross stitch center-mark charts, pixel art, and beadwork.' },
-  { icon: '🗓️', title: 'Planners & Writers', desc: 'Accounting ledgers, checklists, monthly calendars, music staves, and calligraphy.' },
+  {
+    icon: '🎓',
+    title: 'Students & Teachers',
+    desc: '4-quadrant X/Y coordinate planes, numbered grids, 6-up quizzes, and Cornell graph paper notes.',
+  },
+  {
+    icon: '📐',
+    title: 'Engineers & Scientists',
+    desc: '1 mm millimeter plots, 5-square engineering pads, polar rings, semi-log, and log-log lab sheets.',
+  },
+  {
+    icon: '🎨',
+    title: 'Artists & Designers',
+    desc: 'Isometric 3D triangles, 1-point & 2-point perspective, 12-column UI wireframes, and 16:9 storyboards.',
+  },
+  {
+    icon: '🧶',
+    title: 'Crafters & Makers',
+    desc: '5:4 knitting stitch charts, 10×10 cross-stitch center grids, HST quilt blocks, and 8×8 pixel art.',
+  },
+  {
+    icon: '🗓️',
+    title: 'Planners & Tables',
+    desc: 'Weekly hourly schedules, 31-day habit trackers, 8-week Gantt timelines, sign-in sheets, and ledgers.',
+  },
 ];
 
 const HOME_FAQ = [
   {
     q: 'What is the difference between graph paper and grid paper?',
-    a: 'Graph paper and grid paper usually refer to the same square quad-ruled sheets. Use 1/4 inch (small squares) for algebra and plotting, 1/2 inch or 1 inch (large squares) for elementary math and RPG maps, or 1 cm / 5 mm for metric work.',
+    a: 'Graph paper and grid paper refer to the same quad-ruled square sheets. Choose 1/4 inch or 1/8 inch (small square) for algebra and technical drawing, 1/2 inch or 1 inch (large square) for elementary math and RPG maps, or 1 cm / 5 mm / 1 mm for metric work.',
   },
   {
-    q: 'Are these blank 8.5 × 11 printable graph paper PDFs really free?',
-    a: 'Yes. Every blank full-page PDF template on GridPaper is 100% free to download and print for homework, classroom handouts, crafts, and personal projects with no sign-up.',
+    q: 'How do I print full-page graph paper on 8.5 × 11 Letter?',
+    a: 'Click "1/4\\" Full Page" above the generator or switch Page Margins to "Full Page" (3 mm border) to expand a 1/4-inch Letter grid from 30 × 40 squares to 33 × 43 squares, or download the prebuilt Full-Page 1/4" PDF directly.',
   },
   {
-    q: 'How do I print graph paper PDFs at exact actual size?',
-    a: 'Choose 100% or Actual Size in your printer dialog and turn off Fit to Page. You can also toggle our 50 mm / 1 in calibration ruler bar to verify true physical measurements with a ruler.',
+    q: 'Do you have graph paper with X and Y axis or with numbers?',
+    a: 'Yes. Open our Coordinate Plane template for numbered or blank 4-quadrant X & Y axes, 1st-quadrant positive axes, and 6-per-page quizzes — or pick Numbered Grid for numbered rows and columns along the page border.',
   },
   {
-    q: 'Can I download prebuilt graph paper PDFs without customizing?',
-    a: 'Yes. Click Letter 1/4" or A4 1 cm right below the preview, or open any dedicated size page above for direct static PDF links.',
+    q: 'How do I print graph paper PDFs at exact 100% actual size?',
+    a: 'Select 100% or Actual Size in your printer dialog and disable Fit to Page. You can also check "50 mm / 1 in ruler check" to print a physical verification scale bar at the bottom margin.',
+  },
+  {
+    q: 'Are all blank graph paper and table PDFs completely free?',
+    a: 'Yes. Every blank grid, coordinate plane, and printable table PDF on GridPaper is 100% free for personal, classroom, and office use with no sign-up or watermark.',
   },
 ];
 
@@ -49,8 +73,7 @@ export default function HomePage() {
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    description:
-      'Download free printable graph paper & grid paper PDFs in 8.5×11 Letter and A4, or customize 31 grid templates in exact physical units.',
+    description: `Download free printable graph paper & grid paper PDFs in 8.5×11 Letter and A4, or customize ${STYLES.length} grid and table templates in exact physical units.`,
   };
 
   const faqSchema = {
@@ -94,6 +117,7 @@ export default function HomePage() {
                       alt={p.previewAlt ?? `${p.breadcrumb} preview`}
                       width={42}
                       height={54}
+                      loading="lazy"
                       className="rounded border border-slate-200 bg-white object-cover"
                     />
                   ) : null}
@@ -122,69 +146,99 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Quick Size Guide & Homepage FAQ */}
+        {/* Quick Size Comparison Table & Homepage FAQ */}
         <section className="mx-auto max-w-[1240px] px-5 pt-4 pb-16 sm:px-7 print:hidden">
-          <div className="grid gap-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:grid-cols-[1.25fr_1fr]">
+          <div className="grid gap-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:grid-cols-[1.3fr_1fr]">
             <div>
               <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-                Blank Grid &amp; Graph Paper Sizes (8.5 × 11 Letter &amp; A4)
+                Graph Paper Size Comparison (8.5 × 11 Letter &amp; A4)
               </h2>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-                Need a full-page blank graph paper template ready to print? All GridPaper PDFs are authored in real
-                physical points (72 pt/in) with clean 0.5-inch (Letter) or 10 mm (A4) margins so grids never stretch or
-                clip at the edges.
+              <p className="mt-2.5 text-[14.5px] leading-relaxed text-slate-600">
+                Every GridPaper PDF is authored in exact physical points (1 in = 72 pt = 25.4 mm). Choose standard
+                binder margins (0.5 in / 10 mm) or switch to <strong>Full Page</strong> (3 mm border) for maximum
+                edge-to-edge squares without stretching.
               </p>
 
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-[13.5px]">
+                <table className="w-full border-collapse text-left text-[13px]">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-500">
-                      <th className="py-2 pr-4 font-semibold">Grid Size</th>
-                      <th className="py-2 pr-4 font-semibold">Exact Metric</th>
-                      <th className="py-2 pr-4 font-semibold">8.5 × 11 Letter</th>
-                      <th className="py-2 font-semibold">Best For</th>
+                      <th className="py-2 pr-3 font-semibold">Template Size</th>
+                      <th className="py-2 pr-3 font-semibold">Metric</th>
+                      <th className="py-2 pr-3 font-semibold">8.5 × 11 Letter</th>
+                      <th className="py-2 font-semibold">Primary Use</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700">
                     <tr>
-                      <td className="py-2 pr-4 font-semibold">
+                      <td className="py-2 pr-3 font-semibold">
                         <Link href="/quarter-inch-graph-paper" className="text-blue-600 hover:underline">
-                          1/4 Inch (4×4)
+                          1/4 Inch (4×4 Standard)
                         </Link>
                       </td>
-                      <td className="py-2 pr-4">6.35 mm</td>
-                      <td className="py-2 pr-4">30 × 40 squares</td>
-                      <td className="py-2">Algebra, geometry, general plotting</td>
+                      <td className="py-2 pr-3">6.35 mm</td>
+                      <td className="py-2 pr-3">30 × 40 (Full: 33×43)</td>
+                      <td className="py-2">Algebra, geometry, daily plotting</td>
                     </tr>
                     <tr>
-                      <td className="py-2 pr-4 font-semibold">
+                      <td className="py-2 pr-3 font-semibold">
                         <Link href="/half-inch-graph-paper" className="text-blue-600 hover:underline">
-                          1/2 Inch (Large)
+                          1/2 Inch (Large Square)
                         </Link>
                       </td>
-                      <td className="py-2 pr-4">12.7 mm</td>
-                      <td className="py-2 pr-4">15 × 20 squares</td>
-                      <td className="py-2">Elementary math, large square grids</td>
+                      <td className="py-2 pr-3">12.7 mm</td>
+                      <td className="py-2 pr-3">15 × 20 squares</td>
+                      <td className="py-2">Elementary math, large digit grids</td>
                     </tr>
                     <tr>
-                      <td className="py-2 pr-4 font-semibold">
+                      <td className="py-2 pr-3 font-semibold">
                         <Link href="/one-inch-graph-paper" className="text-blue-600 hover:underline">
                           1 Inch (Extra Large)
                         </Link>
                       </td>
-                      <td className="py-2 pr-4">25.4 mm</td>
-                      <td className="py-2 pr-4">7 × 10 squares</td>
-                      <td className="py-2">RPG battle maps, counting tiles</td>
+                      <td className="py-2 pr-3">25.4 mm</td>
+                      <td className="py-2 pr-3">7 × 10 squares</td>
+                      <td className="py-2">28mm RPG battle maps, counting mats</td>
                     </tr>
                     <tr>
-                      <td className="py-2 pr-4 font-semibold">
-                        <Link href="/centimeter-graph-paper" className="text-blue-600 hover:underline">
-                          1 cm Metric
+                      <td className="py-2 pr-3 font-semibold">
+                        <Link href="/eighth-inch-graph-paper" className="text-blue-600 hover:underline">
+                          1/8 Inch (Small Square)
                         </Link>
                       </td>
-                      <td className="py-2 pr-4">10.0 mm</td>
-                      <td className="py-2 pr-4">19 × 25 (A4: 19×27)</td>
-                      <td className="py-2">Area &amp; perimeter, metric science</td>
+                      <td className="py-2 pr-3">3.175 mm</td>
+                      <td className="py-2 pr-3">60 × 80 squares</td>
+                      <td className="py-2">Detailed architectural &amp; CAD sketches</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 pr-3 font-semibold">
+                        <Link href="/centimeter-graph-paper" className="text-blue-600 hover:underline">
+                          1 cm Centimeter
+                        </Link>
+                      </td>
+                      <td className="py-2 pr-3">10.0 mm</td>
+                      <td className="py-2 pr-3">19 × 25 (A4: 19×27)</td>
+                      <td className="py-2">1 cm² area, perimeter, metric labs</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 pr-3 font-semibold">
+                        <Link href="/5mm-graph-paper" className="text-blue-600 hover:underline">
+                          5 mm &amp; 1 mm Metric
+                        </Link>
+                      </td>
+                      <td className="py-2 pr-3">5.0 / 1.0 mm</td>
+                      <td className="py-2 pr-3">A4: 38 × 55 (5 mm)</td>
+                      <td className="py-2">Engineering pads, scientific plots</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 pr-3 font-semibold">
+                        <Link href="/coordinate-plane" className="text-blue-600 hover:underline">
+                          Coordinate &amp; Numbered
+                        </Link>
+                      </td>
+                      <td className="py-2 pr-3">6.35 mm</td>
+                      <td className="py-2 pr-3">4-Quad, 1st-Quad, 6-Up</td>
+                      <td className="py-2">X &amp; Y axis graphing, numbered grids</td>
                     </tr>
                   </tbody>
                 </table>
