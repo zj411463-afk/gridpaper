@@ -41,7 +41,7 @@ export function ExportButtons({ scene, config, fileStem, title, stacked = false 
   const handlePng = async () => {
     setBusy('png');
     try {
-      await exportSceneToPng(scene, `${safeStem}.png`, 200);
+      await exportSceneToPng(scene, `${safeStem}.png`, 300);
       trackEvent('download_png', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
     } finally {
       setBusy(null);

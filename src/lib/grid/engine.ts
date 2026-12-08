@@ -50,6 +50,7 @@ export const LINE_COLORS = [
 ] as const;
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
+const round4 = (v: number): number => Math.round(v * 10000) / 10000;
 
 export function darkenHex(hex: string, factor = 0.7): string {
   const clean = hex.startsWith('#') ? hex.slice(1) : hex;
@@ -88,7 +89,7 @@ export function buildGridScene(config: GridConfig): GridScene {
   const defaultMargin = config.paper === 'a4' || config.paper === 'a3' ? 10 : 12.7;
   const margin = config.marginMm ?? defaultMargin;
   const top = config.header ? margin + 13 : margin;
-  const bottom = config.calibration ? margin + 8 : margin;
+  const bottom = config.calibration ? Math.max(margin + 8, 12.5) : margin;
   const X0 = margin;
   const Y0 = top;
   const X1 = W - margin;
@@ -116,13 +117,13 @@ export function buildGridScene(config: GridConfig): GridScene {
   ) => {
     commands.push({
       kind: 'line',
-      x1: round2(x1),
-      y1: round2(y1),
-      x2: round2(x2),
-      y2: round2(y2),
-      width: round2(width),
+      x1: round4(x1),
+      y1: round4(y1),
+      x2: round4(x2),
+      y2: round4(y2),
+      width: round4(width),
       color,
-      dashMm: opts?.dashMm ? round2(opts.dashMm) : undefined,
+      dashMm: opts?.dashMm ? round4(opts.dashMm) : undefined,
       opacity: opts?.opacity,
       clip: opts?.clip,
     });
@@ -139,10 +140,10 @@ export function buildGridScene(config: GridConfig): GridScene {
   ) => {
     commands.push({
       kind: 'text',
-      x: round2(x),
-      y: round2(y),
+      x: round4(x),
+      y: round4(y),
       text,
-      size: round2(size),
+      size: round4(size),
       color,
       anchor,
       italic,
@@ -152,12 +153,12 @@ export function buildGridScene(config: GridConfig): GridScene {
   const pushCircle = (cx: number, cy: number, r: number, fill?: string, stroke?: string, strokeWidth?: number, clip?: boolean) => {
     commands.push({
       kind: 'circle',
-      cx: round2(cx),
-      cy: round2(cy),
-      r: round2(r),
+      cx: round4(cx),
+      cy: round4(cy),
+      r: round4(r),
       fill,
       stroke,
-      strokeWidth: strokeWidth ? round2(strokeWidth) : undefined,
+      strokeWidth: strokeWidth ? round4(strokeWidth) : undefined,
       clip,
     });
   };
@@ -171,15 +172,15 @@ export function buildGridScene(config: GridConfig): GridScene {
   ) => {
     commands.push({
       kind: 'rect',
-      x: round2(x),
-      y: round2(y),
-      w: round2(w),
-      h: round2(h),
+      x: round4(x),
+      y: round4(y),
+      w: round4(w),
+      h: round4(h),
       stroke: opts.stroke,
-      strokeWidth: opts.strokeWidth ? round2(opts.strokeWidth) : undefined,
+      strokeWidth: opts.strokeWidth ? round4(opts.strokeWidth) : undefined,
       fill: opts.fill,
       opacity: opts.opacity,
-      rx: opts.rx ? round2(opts.rx) : undefined,
+      rx: opts.rx ? round4(opts.rx) : undefined,
       clip: opts.clip,
     });
   };
@@ -188,9 +189,9 @@ export function buildGridScene(config: GridConfig): GridScene {
     commands.push({
       kind: 'triangle',
       points: [
-        [round2(x), round2(y)],
-        [round2(x - scale * 5), round2(y - scale * 2.5)],
-        [round2(x - scale * 5), round2(y + scale * 2.5)],
+        [round4(x), round4(y)],
+        [round4(x - scale * 5), round4(y - scale * 2.5)],
+        [round4(x - scale * 5), round4(y + scale * 2.5)],
       ],
       fill: color,
     });
@@ -200,9 +201,9 @@ export function buildGridScene(config: GridConfig): GridScene {
     commands.push({
       kind: 'triangle',
       points: [
-        [round2(x), round2(y)],
-        [round2(x + scale * 5), round2(y - scale * 2.5)],
-        [round2(x + scale * 5), round2(y + scale * 2.5)],
+        [round4(x), round4(y)],
+        [round4(x + scale * 5), round4(y - scale * 2.5)],
+        [round4(x + scale * 5), round4(y + scale * 2.5)],
       ],
       fill: color,
     });
@@ -212,9 +213,9 @@ export function buildGridScene(config: GridConfig): GridScene {
     commands.push({
       kind: 'triangle',
       points: [
-        [round2(x), round2(y)],
-        [round2(x - scale * 2.5), round2(y + scale * 5)],
-        [round2(x + scale * 2.5), round2(y + scale * 5)],
+        [round4(x), round4(y)],
+        [round4(x - scale * 2.5), round4(y + scale * 5)],
+        [round4(x + scale * 2.5), round4(y + scale * 5)],
       ],
       fill: color,
     });
@@ -224,9 +225,9 @@ export function buildGridScene(config: GridConfig): GridScene {
     commands.push({
       kind: 'triangle',
       points: [
-        [round2(x), round2(y)],
-        [round2(x - scale * 2.5), round2(y - scale * 5)],
-        [round2(x + scale * 2.5), round2(y - scale * 5)],
+        [round4(x), round4(y)],
+        [round4(x - scale * 2.5), round4(y - scale * 5)],
+        [round4(x + scale * 2.5), round4(y - scale * 5)],
       ],
       fill: color,
     });
@@ -457,12 +458,13 @@ export function buildGridScene(config: GridConfig): GridScene {
           );
         }
       }
-      let n = 0;
-      for (let rr = ps; rr <= Rr + 1e-6; rr += ps, n++) {
-        const b = config.major && (n + 1) % 5 === 0;
+      const ringCount = Math.floor(Rr / ps + 1e-6);
+      for (let i = 1; i <= ringCount; i++) {
+        const rr = i * ps;
+        const b = config.major && i % 5 === 0;
         pushCircle(cx, cy, rr, undefined, b ? cd : c, b ? bw : lw);
       }
-      info = `${n} rings · 15° spokes`;
+      info = `${ringCount} rings · 15° spokes`;
       break;
     }
     case 'semilog':
@@ -488,8 +490,9 @@ export function buildGridScene(config: GridConfig): GridScene {
           pushLine(X0 + p, Y0, X0 + p, Y1, b ? bw : lw, b ? cd : c);
         }
       } else {
-        let i = 0;
-        for (let x = X0; x <= X1 + 1e-6; x += lsStep, i++) {
+        const cols = Math.floor(AW / lsStep + 1e-6);
+        for (let i = 0; i <= cols; i++) {
+          const x = X0 + i * lsStep;
           const b = config.major && lsMajor > 0 && i % lsMajor === 0;
           pushLine(x, Y0, x, Y1, b ? bw : lw, b ? cd : c);
         }
@@ -517,10 +520,15 @@ export function buildGridScene(config: GridConfig): GridScene {
       const h = (is * Math.sqrt(3)) / 2;
       const t = Math.tan(Math.PI / 6);
       const span = AH + AW * t;
-      for (let x = X0; x <= X1 + 1e-6; x += h) {
+      const vCols = Math.floor(AW / h + 1e-6);
+      for (let i = 0; i <= vCols; i++) {
+        const x = X0 + i * h;
         pushLine(x, Y0, x, Y1, lw, c, { clip: true });
       }
-      for (let k = -span; k <= span; k += is) {
+      const mMin = Math.floor(-span / is);
+      const mMax = Math.ceil(span / is);
+      for (let m = mMin; m <= mMax; m++) {
+        const k = m * is;
         pushLine(X0, Y0 + k, X1, Y0 + k + AW * t, lw, c, { clip: true });
         pushLine(X0, Y0 + k, X1, Y0 + k - AW * t, lw, c, { clip: true });
       }
@@ -531,10 +539,13 @@ export function buildGridScene(config: GridConfig): GridScene {
       const is = Math.max(s, 3.175);
       const h = (is * Math.sqrt(3)) / 2;
       const r = 0.22 + config.weight * 0.14;
-      let n = 0;
-      for (let x = X0; x <= X1 + 1e-6; x += h, n++) {
-        for (let y = Y0 + (n % 2 ? is / 2 : 0); y <= Y1 + 1e-6; y += is) {
-          pushCircle(x, y, r, cd);
+      const vCols = Math.floor(AW / h + 1e-6);
+      for (let n = 0; n <= vCols; n++) {
+        const x = X0 + n * h;
+        const yOff = n % 2 ? is / 2 : 0;
+        const vRows = Math.floor((AH - yOff) / is + 1e-6);
+        for (let j = 0; j <= vRows; j++) {
+          pushCircle(x, Y0 + yOff + j * is, r, cd);
         }
       }
       info = 'triangular dot lattice';
@@ -544,10 +555,15 @@ export function buildGridScene(config: GridConfig): GridScene {
       const ts = Math.max(s, 3);
       const h = (ts * Math.sqrt(3)) / 2;
       const q = AH / Math.sqrt(3);
-      for (let y = Y1; y >= Y0 - 1e-6; y -= h) {
+      const hRows = Math.floor(AH / h + 1e-6);
+      for (let j = 0; j <= hRows; j++) {
+        const y = Y1 - j * h;
         pushLine(X0, y, X1, y, lw, c, { clip: true });
       }
-      for (let x = X0 - q - ts; x <= X1 + q + ts; x += ts) {
+      const mMin = Math.floor(-(q + ts) / ts);
+      const mMax = Math.ceil((AW + q + ts) / ts);
+      for (let m = mMin; m <= mMax; m++) {
+        const x = X0 + m * ts;
         pushLine(x, Y1, x + q, Y0, lw, c, { clip: true });
         pushLine(x, Y1, x - q, Y0, lw, c, { clip: true });
       }
@@ -559,14 +575,19 @@ export function buildGridScene(config: GridConfig): GridScene {
       const r = hs * 0.6;
       const w = Math.sqrt(3) * r;
       let n = 0;
-      for (let row = 0, y = Y0; y < Y1 + r; y += 1.5 * r, row++) {
-        for (let x = X0 + (row % 2 ? w / 2 : 0); x < X1 + w; x += w) {
+      const rowMax = Math.ceil((AH + r) / (1.5 * r));
+      const colMax = Math.ceil((AW + w) / w);
+      for (let row = 0; row <= rowMax; row++) {
+        const y = Y0 + row * 1.5 * r;
+        const xStart = X0 + (row % 2 ? w / 2 : 0);
+        for (let col = 0; col <= colMax; col++) {
+          const x = xStart + col * w;
           const pts: [number, number][] = [];
           for (let i = 0; i < 6; i++) {
             const a = (Math.PI / 180) * (60 * i - 30);
-            pts.push([round2(x + r * Math.cos(a)), round2(y + r * Math.sin(a))]);
+            pts.push([round4(x + r * Math.cos(a)), round4(y + r * Math.sin(a))]);
           }
-          commands.push({ kind: 'polygon', points: pts, stroke: c, strokeWidth: round2(lw * 1.2), clip: true });
+          commands.push({ kind: 'polygon', points: pts, stroke: c, strokeWidth: round4(lw * 1.2), clip: true });
           n++;
         }
       }
@@ -575,7 +596,10 @@ export function buildGridScene(config: GridConfig): GridScene {
     }
     case 'diamond': {
       const ds = Math.max(s, 3);
-      for (let x = X0 - AH; x <= X1 + 1e-6; x += ds) {
+      const mMin = Math.floor(-AH / ds);
+      const mMax = Math.ceil(AW / ds);
+      for (let m = mMin; m <= mMax; m++) {
+        const x = X0 + m * ds;
         pushLine(x, Y1, x + AH, Y0, lw, c, { clip: true });
         pushLine(x, Y0, x + AH, Y1, lw, c, { clip: true });
       }
@@ -795,36 +819,36 @@ export function buildGridScene(config: GridConfig): GridScene {
         {
           kind: 'triangle',
           points: [
-            [round2(cx), round2(g.y0 - 0.4)],
-            [round2(cx - a / 2), round2(g.y0 - 0.4 - a)],
-            [round2(cx + a / 2), round2(g.y0 - 0.4 - a)],
+            [round4(cx), round4(g.y0 - 0.4)],
+            [round4(cx - a / 2), round4(g.y0 - 0.4 - a)],
+            [round4(cx + a / 2), round4(g.y0 - 0.4 - a)],
           ],
           fill: cd,
         },
         {
           kind: 'triangle',
           points: [
-            [round2(cx), round2(g.y1 + 0.4)],
-            [round2(cx - a / 2), round2(g.y1 + 0.4 + a)],
-            [round2(cx + a / 2), round2(g.y1 + 0.4 + a)],
+            [round4(cx), round4(g.y1 + 0.4)],
+            [round4(cx - a / 2), round4(g.y1 + 0.4 + a)],
+            [round4(cx + a / 2), round4(g.y1 + 0.4 + a)],
           ],
           fill: cd,
         },
         {
           kind: 'triangle',
           points: [
-            [round2(g.x0 - 0.4), round2(cy)],
-            [round2(g.x0 - 0.4 - a), round2(cy - a / 2)],
-            [round2(g.x0 - 0.4 - a), round2(cy + a / 2)],
+            [round4(g.x0 - 0.4), round4(cy)],
+            [round4(g.x0 - 0.4 - a), round4(cy - a / 2)],
+            [round4(g.x0 - 0.4 - a), round4(cy + a / 2)],
           ],
           fill: cd,
         },
         {
           kind: 'triangle',
           points: [
-            [round2(g.x1 + 0.4), round2(cy)],
-            [round2(g.x1 + 0.4 + a), round2(cy - a / 2)],
-            [round2(g.x1 + 0.4 + a), round2(cy + a / 2)],
+            [round4(g.x1 + 0.4), round4(cy)],
+            [round4(g.x1 + 0.4 + a), round4(cy - a / 2)],
+            [round4(g.x1 + 0.4 + a), round4(cy + a / 2)],
           ],
           fill: cd,
         },
@@ -1120,7 +1144,7 @@ export function buildGridScene(config: GridConfig): GridScene {
   }
 
   if (config.calibration) {
-    const calY = H - margin - 1.5;
+    const calY = Math.min(H - margin - 1.5, H - 6.5);
     const calColor = '#475569';
     // 50 mm metric calibration ruler (left)
     pushLine(X0, calY, X0 + 50, calY, 0.3, calColor);
@@ -1141,7 +1165,7 @@ export function buildGridScene(config: GridConfig): GridScene {
   return {
     widthMm: W,
     heightMm: H,
-    clipBox: { x: round2(X0), y: round2(Y0), w: round2(AW), h: round2(AH) },
+    clipBox: { x: round4(X0), y: round4(Y0), w: round4(AW), h: round4(AH) },
     commands,
     info,
   };

@@ -1,5 +1,6 @@
 import {
   PDFDocument,
+  PDFName,
   StandardFonts,
   clip,
   closePath,
@@ -31,10 +32,19 @@ export async function generateVectorPdfBytes(scene: GridScene, title = 'GridPape
   doc.setTitle(title);
   doc.setCreator('GridPaper (Vector PDF Generator)');
   doc.setProducer('pdf-lib');
+  // ISO 32000-1 ViewerPreferences: prevent PDF viewers from auto-shrinking to printable area
+  doc.catalog.set(
+    PDFName.of('ViewerPreferences'),
+    doc.context.obj({
+      PrintScaling: PDFName.of('None'),
+    }),
+  );
 
   const pageW = scene.widthMm * MM_TO_PT;
   const pageH = scene.heightMm * MM_TO_PT;
   const page = doc.addPage([pageW, pageH]);
+  page.setCropBox(0, 0, pageW, pageH);
+  page.setTrimBox(0, 0, pageW, pageH);
 
   const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   const fontItalic = await doc.embedFont(StandardFonts.HelveticaOblique);
