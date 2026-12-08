@@ -106,6 +106,36 @@ export const STYLES: StyleDefinition[] = [
     ],
   },
   {
+    id: 'coord10',
+    slug: 'coordinate-plane',
+    name: '-10 to 10 Plane',
+    shortDesc: 'Exact 20×20 coordinate plane from -10 to +10 on both axes',
+    cat: 'math',
+    defaultSizeMm: 6.35,
+    keywords: ['-10 to 10', '20x20', 'algebra', 'quadrants', 'x and y axis', 'numbered'],
+    seoTitle: 'Printable -10 to 10 Coordinate Plane Graph Paper (PDF)',
+    seoDescription: 'Centered -10 to +10 numbered coordinate plane PDF with bold 5-unit gridlines and optional Quadrant I-IV labels.',
+    uses: ['Middle & high school algebra graphing', 'Standard -10 to 10 homework problems', 'Parabola & linear equation plots', 'Geometry reflections & rotations'],
+    faq: [
+      { q: 'What is the grid range on the -10 to 10 plane?', a: 'Exactly 20 × 20 squares centered on the origin (0,0), running from -10 to +10 along both X and Y axes with bold lines every 5 units.' },
+    ],
+  },
+  {
+    id: 'coord4up',
+    slug: 'coordinate-plane',
+    name: '4-Up Coordinate',
+    shortDesc: '4 numbered -10 to 10 coordinate planes on one page (2×2)',
+    cat: 'math',
+    defaultSizeMm: 6.35,
+    keywords: ['4 per page', '4-up', '-10 to 10', 'worksheet', 'homework', 'quiz'],
+    seoTitle: 'Printable 4 Coordinate Planes Per Page (-10 to 10 PDF)',
+    seoDescription: 'Download a printable math worksheet with four numbered -10 to 10 coordinate planes (2×2) on one page.',
+    uses: ['4-problem algebra homework handouts', 'Classroom exit tickets & quizzes', 'Side-by-side function comparison', 'Geometry transformation drills'],
+    faq: [
+      { q: 'How large is each grid on the 4-up sheet?', a: 'Each of the four grids is a full 20 × 20 (-10 to 10) coordinate plane with bold 5-unit intervals and numbered axes.' },
+    ],
+  },
+  {
     id: 'coord1',
     slug: 'first-quadrant-graph-paper',
     name: '1st Quadrant',
@@ -975,10 +1005,12 @@ const P1_STYLE_SLUGS = new Set([
 const STYLE_VARIANTS: Record<string, PresetPageDefinition['variants']> = {
   'coordinate-plane': [
     { id: 'coord4', label: '4 Quadrants (Numbered)', styleId: 'coord4' },
-    { id: 'coord4blank', label: '4 Quadrants (Blank Axes)', styleId: 'coord4blank' },
+    { id: 'coord10', label: '-10 to 10 Plane', styleId: 'coord10' },
+    { id: 'coord4blank', label: 'Blank X/Y Axes', styleId: 'coord4blank' },
     { id: 'coord1', label: '1st Quadrant', styleId: 'coord1' },
-    { id: 'numbered', label: 'Numbered Rows & Cols', styleId: 'numbered' },
+    { id: 'coord4up', label: '4 Grids / Page', styleId: 'coord4up' },
     { id: 'coordmulti', label: '6 Grids / Page', styleId: 'coordmulti' },
+    { id: 'numbered', label: 'Numbered Rows & Cols', styleId: 'numbered' },
   ],
   'logarithmic-graph-paper': [
     { id: 'semilog', label: 'Semi-Log (3 Cycles × Linear)', styleId: 'semilog' },
@@ -1027,8 +1059,9 @@ const P0_STATIC_ASSETS: Record<
     img: '/previews/coordinate-plane.png',
     alt: 'Printable 4-quadrant coordinate plane graph paper with X and Y axis and numbers preview',
     extra: [
+      { label: '10-Page Teacher Pack (Letter)', href: '/pdfs/coordinate-plane-teacher-pack-letter.pdf', styleId: 'coord4' },
       { label: '4-Quad Numbered (Letter)', href: '/pdfs/coordinate-plane-letter.pdf', styleId: 'coord4' },
-      { label: '4-Quad Blank Axis (Letter)', href: '/pdfs/coordinate-plane-blank-letter.pdf', styleId: 'coord4blank' },
+      { label: 'Blank X/Y Axes (Letter)', href: '/pdfs/coordinate-plane-blank-letter.pdf', styleId: 'coord4blank' },
       { label: '1st Quadrant (Letter)', href: '/pdfs/coordinate-plane-1st-quadrant-letter.pdf', styleId: 'coord1' },
       { label: 'Numbered Rows/Cols (Letter)', href: '/pdfs/numbered-grid-letter.pdf', styleId: 'numbered' },
       { label: '6 Grids / Page (Letter)', href: '/pdfs/coordinate-plane-6-per-page-letter.pdf', styleId: 'coordmulti' },

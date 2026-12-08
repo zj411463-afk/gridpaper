@@ -29,13 +29,14 @@ function assertPdfPrintScalingNone(doc, label) {
   assert.equal(scaling?.toString(), '/None', `Expected /PrintScaling /None in ${label}, got ${scaling?.toString()}`);
 }
 
-test('all 43 styles have unique ids and valid canonical slug mappings', () => {
-  assert.equal(STYLES.length, 43);
+test('all 45 styles have unique ids and valid canonical slug mappings', () => {
+  assert.equal(STYLES.length, 45);
   const ids = new Set(STYLES.map((s) => s.id));
-  assert.equal(ids.size, 43);
+  assert.equal(ids.size, 45);
   const nonEmptySlugs = STYLES.map((s) => s.slug).filter(Boolean);
-  // coord4 + coord4blank share /coordinate-plane; semilog + loglog share /logarithmic-graph-paper
-  assert.equal(new Set(nonEmptySlugs).size, nonEmptySlugs.length - 2);
+  // coord4 + coord4blank + coord10 + coord4up share /coordinate-plane (3 duplicates);
+  // semilog + loglog share /logarithmic-graph-paper (1 duplicate) => 4 total shared canonical slugs
+  assert.equal(new Set(nonEmptySlugs).size, nonEmptySlugs.length - 4);
 });
 
 test('P0 convergence includes strictly 7 preset pages and valid relatedSlugs across all pages', () => {
@@ -166,11 +167,13 @@ test('isometric and triangle grids have exact 30/60 degree geometry with zero cu
   }
 });
 
-test('all 4 paper sizes x 2 orientations produce exact PDF MediaBox/CropBox/TrimBox and PrintScaling /None', async () => {
+test('all 6 paper sizes x 2 orientations produce exact PDF MediaBox/CropBox/TrimBox and PrintScaling /None', async () => {
   const expectedPts = {
     letter: [612, 792],
     a4: [210 * MM_TO_PT, 297 * MM_TO_PT],
+    a5: [148 * MM_TO_PT, 210 * MM_TO_PT],
     legal: [612, 1008],
+    tabloid: [792, 1224],
     a3: [297 * MM_TO_PT, 420 * MM_TO_PT],
   };
 
@@ -327,7 +330,38 @@ test('injectPngPhysChunk embeds exact 300 DPI (11811 px/m) pHYs metadata after I
   assert.equal(patched[physOffset + 16], 1); // meters
 });
 
-test('all 43 styles render valid SVG and true-to-scale vector PDF in portrait and landscape', async () => {
+test('multi-page batch PDF and 3-hole binding margin preserve exact scale and compact file size', async () => {
+  const bound = buildGridScene({
+    styleId: 'square',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.8,
+    major: true,
+    header: false,
+    bindingMargin: true,
+  });
+  const vLines = bound.commands
+    .filter((c) => c.kind === 'line' && Math.abs(c.x1 - c.x2) < 1e-6)
+    .map((c) => c.x1)
+    .sort((a, b) => a - b);
+  assert.ok(vLines[0] >= 27.69, `3-hole binding left margin too small: ${vLines[0]} mm`);
+  assert.ok(Math.abs(vLines[1] - vLines[0] - 6.35) < 0.0003, 'Binding margin altered 1/4 in grid pitch');
+
+  const batchBytes = await generateVectorPdfBytes(bound, 'Class Set 25p', 25);
+  assert.ok(batchBytes.byteLength < 30000, `25-page Form XObject PDF unexpectedly large: ${batchBytes.byteLength} B`);
+  const batchDoc = await PDFDocument.load(batchBytes);
+  assert.equal(batchDoc.getPageCount(), 25);
+  assertPdfPrintScalingNone(batchDoc, 'Class Set 25p');
+  for (let i = 0; i < 25; i++) {
+    const p = batchDoc.getPage(i);
+    const mb = p.getMediaBox();
+    assert.ok(Math.abs(mb.width - 612) < 0.005 && Math.abs(mb.height - 792) < 0.005);
+  }
+});
+
+test('all 45 styles render valid SVG and true-to-scale vector PDF in portrait and landscape', async () => {
   for (const st of STYLES) {
     const orient = st.defaultOrient ?? 'p';
     const scene = buildGridScene({
@@ -360,7 +394,7 @@ test('all 43 styles render valid SVG and true-to-scale vector PDF in portrait an
   }
 });
 
-test('all 22 prebuilt static PDFs and 7 preview PNGs exist with exact page sizes and /PrintScaling /None', async () => {
+test('all 23 prebuilt static PDFs (including 10-page Teacher Pack) and 7 preview PNGs exist with exact sizes', async () => {
   const root = process.cwd();
   const p0 = getAllPresetPages().filter((p) => p.tier === 'P0');
   const checkedPdfs = [];
@@ -368,36 +402,40 @@ test('all 22 prebuilt static PDFs and 7 preview PNGs exist with exact page sizes
   for (const preset of p0) {
     assert.ok(existsSync(path.join(root, 'public', preset.previewImage)), `Missing preview ${preset.previewImage}`);
     checkedPdfs.push(
-      [preset.staticPdfLetter, 612, 792],
-      [preset.staticPdfA4, 210 * MM_TO_PT, 297 * MM_TO_PT],
+      [preset.staticPdfLetter, 612, 792, 1],
+      [preset.staticPdfA4, 210 * MM_TO_PT, 297 * MM_TO_PT, 1],
     );
   }
 
   checkedPdfs.push(
-    ['/pdfs/print-calibration-50mm-letter.pdf', 612, 792],
-    ['/pdfs/print-calibration-50mm-a4.pdf', 210 * MM_TO_PT, 297 * MM_TO_PT],
-    ['/pdfs/quarter-inch-full-page-letter.pdf', 612, 792],
-    ['/pdfs/coordinate-plane-blank-letter.pdf', 612, 792],
-    ['/pdfs/coordinate-plane-1st-quadrant-letter.pdf', 612, 792],
-    ['/pdfs/coordinate-plane-6-per-page-letter.pdf', 612, 792],
-    ['/pdfs/numbered-grid-letter.pdf', 612, 792],
-    ['/pdfs/dot-grid-paper-quarter-inch-letter.pdf', 612, 792],
+    ['/pdfs/print-calibration-50mm-letter.pdf', 612, 792, 1],
+    ['/pdfs/print-calibration-50mm-a4.pdf', 210 * MM_TO_PT, 297 * MM_TO_PT, 1],
+    ['/pdfs/quarter-inch-full-page-letter.pdf', 612, 792, 1],
+    ['/pdfs/coordinate-plane-blank-letter.pdf', 612, 792, 1],
+    ['/pdfs/coordinate-plane-1st-quadrant-letter.pdf', 612, 792, 1],
+    ['/pdfs/coordinate-plane-6-per-page-letter.pdf', 612, 792, 1],
+    ['/pdfs/numbered-grid-letter.pdf', 612, 792, 1],
+    ['/pdfs/dot-grid-paper-quarter-inch-letter.pdf', 612, 792, 1],
+    ['/pdfs/coordinate-plane-teacher-pack-letter.pdf', 612, 792, 10],
   );
 
-  assert.equal(checkedPdfs.length, 22);
+  assert.equal(checkedPdfs.length, 23);
 
-  for (const [relPath, expW, expH] of checkedPdfs) {
+  for (const [relPath, expW, expH, expPages] of checkedPdfs) {
     const fullPath = path.join(root, 'public', relPath);
     assert.ok(existsSync(fullPath), `Missing static PDF ${relPath}`);
     const doc = await PDFDocument.load(readFileSync(fullPath));
+    assert.equal(doc.getPageCount(), expPages, `${relPath} page count ${doc.getPageCount()} != ${expPages}`);
     assertPdfPrintScalingNone(doc, relPath);
-    const page = doc.getPage(0);
-    const media = page.getMediaBox();
-    const crop = page.getCropBox();
-    const trim = page.getTrimBox();
-    assert.ok(Math.abs(media.width - expW) < 0.005, `${relPath} MediaBox width ${media.width} != ${expW}`);
-    assert.ok(Math.abs(media.height - expH) < 0.005, `${relPath} MediaBox height ${media.height} != ${expH}`);
-    assert.ok(Math.abs(crop.width - expW) < 0.005 && Math.abs(crop.height - expH) < 0.005, `${relPath} CropBox mismatch`);
-    assert.ok(Math.abs(trim.width - expW) < 0.005 && Math.abs(trim.height - expH) < 0.005, `${relPath} TrimBox mismatch`);
+    for (let pi = 0; pi < expPages; pi++) {
+      const page = doc.getPage(pi);
+      const media = page.getMediaBox();
+      const crop = page.getCropBox();
+      const trim = page.getTrimBox();
+      assert.ok(Math.abs(media.width - expW) < 0.005, `${relPath} p${pi + 1} MediaBox width ${media.width} != ${expW}`);
+      assert.ok(Math.abs(media.height - expH) < 0.005, `${relPath} p${pi + 1} MediaBox height ${media.height} != ${expH}`);
+      assert.ok(Math.abs(crop.width - expW) < 0.005 && Math.abs(crop.height - expH) < 0.005, `${relPath} p${pi + 1} CropBox mismatch`);
+      assert.ok(Math.abs(trim.width - expW) < 0.005 && Math.abs(trim.height - expH) < 0.005, `${relPath} p${pi + 1} TrimBox mismatch`);
+    }
   }
 });

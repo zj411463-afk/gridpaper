@@ -72,7 +72,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-slate-200/80 pt-5 text-[12px] text-slate-400 sm:flex-row sm:items-center">
           <span>© {new Date().getFullYear()} GridPaper · True physical vector scale · Free for personal, classroom &amp; office printing</span>
-          <span>US Letter (8.5 × 11 in) · A4 (210 × 297 mm) · Legal · A3</span>
+          <span>US Letter (8.5 × 11 in) · A4 · A5 · Legal · Tabloid (11 × 17 in) · A3</span>
         </div>
       </div>
     </footer>

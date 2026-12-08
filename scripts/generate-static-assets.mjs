@@ -7,6 +7,7 @@ const {
   getAllPresetPages,
   buildGridScene,
   generateVectorPdfBytes,
+  generateMultiPagePdfBytes,
   renderSceneToSvgDocument,
 } = require('../.tmp-test/index.js');
 
@@ -84,4 +85,23 @@ for (const item of extraPdfs) {
   writeFileSync(path.join(pdfDir, item.name), bytes);
 }
 
-console.log(`Generated ${p0Pages.length * 2 + extraPdfs.length} static PDFs and ${p0Pages.length} preview HTML sheets.`);
+// Generate 10-Page Free Coordinate Plane Teacher Pack PDF (US Letter)
+const teacherPackScenes = [
+  buildGridScene({ styleId: 'coord4', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false }),
+  buildGridScene({ styleId: 'coord10', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false, quadrantLabels: true }),
+  buildGridScene({ styleId: 'coord10', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false, quadrantLabels: false }),
+  buildGridScene({ styleId: 'coord4blank', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false }),
+  buildGridScene({ styleId: 'coord1', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false }),
+  buildGridScene({ styleId: 'coord4up', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false }),
+  buildGridScene({ styleId: 'coordmulti', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false }),
+  buildGridScene({ styleId: 'numbered', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false }),
+  buildGridScene({ styleId: 'coord4', sizeMm: 5, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: false }),
+  buildGridScene({ styleId: 'coord4', sizeMm: 6.35, paper: 'letter', orient: 'p', color: '#93C5FD', weight: 0.85, major: true, header: true, calibration: true }),
+];
+const teacherPackBytes = await generateMultiPagePdfBytes(
+  teacherPackScenes,
+  'GridPaper 10-Page Coordinate Plane Teacher Pack (US Letter)',
+);
+writeFileSync(path.join(pdfDir, 'coordinate-plane-teacher-pack-letter.pdf'), teacherPackBytes);
+
+console.log(`Generated ${p0Pages.length * 2 + extraPdfs.length + 1} static PDFs (including 10-page Teacher Pack) and ${p0Pages.length} preview HTML sheets.`);

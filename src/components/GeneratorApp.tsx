@@ -34,7 +34,11 @@ const DEFAULT_CONFIG: GridConfig = {
   major: true,
   header: false,
   calibration: false,
+  bindingMargin: false,
+  quadrantLabels: false,
 };
+
+const PDF_PAGE_OPTIONS = [1, 2, 5, 10, 25, 50] as const;
 
 const QUICK_INTENT_PRESETS: {
   label: string;
@@ -58,6 +62,10 @@ const QUICK_INTENT_PRESETS: {
 export function GeneratorApp() {
   const [config, setConfig] = useState<GridConfig>(DEFAULT_CONFIG);
   const [marginPreset, setMarginPreset] = useState<MarginPreset>('standard');
+  const [pageCount, setPageCount] = useState<number>(1);
+  const [customMode, setCustomMode] = useState<boolean>(false);
+  const [customVal, setCustomVal] = useState<string>('7');
+  const [customUnit, setCustomUnit] = useState<'mm' | 'in'>('mm');
   const [cat, setCat] = useState<GridCategory | 'all'>('all');
   const [query, setQuery] = useState('');
   const [libraryQuery, setLibraryQuery] = useState('');
@@ -74,9 +82,16 @@ export function GeneratorApp() {
     const colorParam = params.get('color');
     const headerParam = params.get('header');
     const calParam = params.get('cal');
+    const bindParam = params.get('bind');
+    const quadParam = params.get('quad');
+    const pagesParam = params.get('pages');
 
     if (marginParam === 'standard' || marginParam === 'narrow' || marginParam === 'full') {
       setMarginPreset(marginParam);
+    }
+    if (pagesParam && !Number.isNaN(Number(pagesParam))) {
+      const p = Math.max(1, Math.min(50, Math.round(Number(pagesParam))));
+      setPageCount(p);
     }
 
     setConfig((prev) => {
@@ -89,7 +104,14 @@ export function GeneratorApp() {
         if (st.defaultOrient) next.orient = st.defaultOrient;
       }
       if (sizeParam && !Number.isNaN(Number(sizeParam)) && Number(sizeParam) >= 1 && Number(sizeParam) <= 50) {
-        next.sizeMm = Number(sizeParam);
+        const parsedMm = Number(sizeParam);
+        next.sizeMm = parsedMm;
+        const isPreset = GRID_SIZES.some((g) => Math.abs(g.mm - parsedMm) < 0.01);
+        if (!isPreset) {
+          setCustomMode(true);
+          setCustomUnit('mm');
+          setCustomVal(String(parsedMm));
+        }
       }
       if (paperParam && paperParam in PAPERS) {
         next.paper = paperParam;
@@ -102,6 +124,8 @@ export function GeneratorApp() {
       }
       if (headerParam === '1') next.header = true;
       if (calParam === '1') next.calibration = true;
+      if (bindParam === '1') next.bindingMargin = true;
+      if (quadParam === '1') next.quadrantLabels = true;
       return next;
     });
     setHydrated(true);
@@ -118,9 +142,12 @@ export function GeneratorApp() {
     params.set('color', config.color);
     if (config.header) params.set('header', '1');
     if (config.calibration) params.set('cal', '1');
+    if (config.bindingMargin) params.set('bind', '1');
+    if (config.quadrantLabels) params.set('quad', '1');
+    if (pageCount > 1) params.set('pages', String(pageCount));
     const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [config, marginPreset, hydrated]);
+  }, [config, marginPreset, pageCount, hydrated]);
 
   const effectiveConfig = useMemo<GridConfig>(
     () => ({
@@ -225,7 +252,23 @@ export function GeneratorApp() {
   };
 
   const sizeLabel =
-    GRID_SIZES.find((g) => Math.abs(g.mm - config.sizeMm) < 0.01)?.label ?? `${config.sizeMm} mm`;
+    GRID_SIZES.find((g) => Math.abs(g.mm - config.sizeMm) < 0.01)?.label ?? `${Number(config.sizeMm.toFixed(2))} mm`;
+
+  const matchedPresetSize = GRID_SIZES.find((g) => Math.abs(g.mm - config.sizeMm) < 0.01);
+  const activeColorName =
+    LINE_COLORS.find((lc) => lc.hex.toLowerCase() === config.color.toLowerCase())?.name ?? config.color.toUpperCase();
+  const supportsQuadrantLabels =
+    config.styleId === 'coord4' || config.styleId === 'coord4blank' || config.styleId === 'coord10';
+
+  const applyCustomSpacing = (raw: string, unit: 'mm' | 'in') => {
+    setCustomVal(raw);
+    const num = Number(raw);
+    if (!Number.isNaN(num) && num > 0) {
+      const mm = unit === 'in' ? num * 25.4 : num;
+      const clamped = Math.max(1, Math.min(50, Math.round(mm * 1000) / 1000));
+      setConfig((prev) => ({ ...prev, sizeMm: clamped }));
+    }
+  };
 
   const activeTemplateHref = activeStyle.slug ? `/${activeStyle.slug}` : '/quarter-inch-graph-paper';
   const activeFileStem =
@@ -397,8 +440,17 @@ export function GeneratorApp() {
                   </label>
                   <select
                     id="gp-size"
-                    value={config.sizeMm}
-                    onChange={(e) => setConfig((prev) => ({ ...prev, sizeMm: Number(e.target.value) }))}
+                    value={customMode || !matchedPresetSize ? 'custom' : String(matchedPresetSize.mm)}
+                    onChange={(e) => {
+                      if (e.target.value === 'custom') {
+                        setCustomMode(true);
+                        const initVal = customUnit === 'in' ? (config.sizeMm / 25.4).toFixed(2) : String(Number(config.sizeMm.toFixed(2)));
+                        setCustomVal(initVal);
+                      } else {
+                        setCustomMode(false);
+                        setConfig((prev) => ({ ...prev, sizeMm: Number(e.target.value) }));
+                      }
+                    }}
                     className="w-full cursor-pointer rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-[13.5px] font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
                     {GRID_SIZES.map((gs) => (
@@ -406,6 +458,7 @@ export function GeneratorApp() {
                         {gs.label}
                       </option>
                     ))}
+                    <option value="custom">Custom size…</option>
                   </select>
                 </div>
 
@@ -427,6 +480,43 @@ export function GeneratorApp() {
                   </select>
                 </div>
               </div>
+
+              {customMode || !matchedPresetSize ? (
+                <div className="flex items-center gap-2 rounded-[10px] border border-blue-100 bg-blue-50/60 px-3 py-2">
+                  <label htmlFor="gp-custom-spacing" className="shrink-0 text-[12px] font-semibold text-slate-700">
+                    Custom:
+                  </label>
+                  <input
+                    id="gp-custom-spacing"
+                    type="number"
+                    min={customUnit === 'in' ? 0.05 : 1}
+                    max={customUnit === 'in' ? 2 : 50}
+                    step={customUnit === 'in' ? 0.05 : 0.5}
+                    value={customVal}
+                    onChange={(e) => applyCustomSpacing(e.target.value, customUnit)}
+                    className="w-20 rounded-md border border-slate-200 bg-white px-2 py-1 text-[13px] font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                  />
+                  <div className="grid grid-cols-2 rounded-md border border-slate-200 bg-white p-0.5 text-[11.5px]">
+                    {(['mm', 'in'] as const).map((u) => (
+                      <button
+                        key={u}
+                        type="button"
+                        onClick={() => {
+                          setCustomUnit(u);
+                          const converted = u === 'in' ? (config.sizeMm / 25.4).toFixed(2) : String(Number(config.sizeMm.toFixed(2)));
+                          setCustomVal(converted);
+                        }}
+                        className={`cursor-pointer rounded px-2 py-0.5 font-semibold ${
+                          customUnit === u ? 'bg-slate-900 text-white' : 'text-slate-600'
+                        }`}
+                      >
+                        {u}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="ml-auto text-[11.5px] text-slate-500">= {Number(config.sizeMm.toFixed(2))} mm</span>
+                </div>
+              ) : null}
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
@@ -479,12 +569,13 @@ export function GeneratorApp() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-[1fr_118px] items-center gap-3">
+              <div className="grid grid-cols-[1fr_92px_92px] items-end gap-2.5">
                 <div>
-                  <span className="mb-1.5 block text-[11.5px] font-semibold tracking-wider text-slate-600 uppercase">
-                    Line Color
-                  </span>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="mb-1.5 flex items-center justify-between gap-1 text-[11.5px]">
+                    <span className="font-semibold tracking-wider text-slate-600 uppercase">Line Color</span>
+                    <span className="truncate font-medium text-slate-500">{activeColorName}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {LINE_COLORS.map((lc) => {
                       const selected = config.color.toLowerCase() === lc.hex.toLowerCase();
                       return (
@@ -495,7 +586,7 @@ export function GeneratorApp() {
                           title={lc.name}
                           onClick={() => setConfig((prev) => ({ ...prev, color: lc.hex }))}
                           style={{ backgroundColor: lc.hex }}
-                          className={`h-6.5 w-6.5 cursor-pointer rounded-full border-2 border-white transition ${
+                          className={`h-6 w-6 cursor-pointer rounded-full border-2 border-white transition ${
                             selected ? 'ring-2 ring-blue-600' : 'ring-1 ring-slate-200 hover:scale-105'
                           }`}
                         />
@@ -503,7 +594,7 @@ export function GeneratorApp() {
                     })}
                     <label
                       title="Pick custom hex color"
-                      className="relative grid h-6.5 w-6.5 cursor-pointer place-items-center rounded-full border border-dashed border-slate-300 bg-slate-50 text-[12px] font-bold text-slate-500 hover:border-blue-600 hover:text-blue-600"
+                      className="relative grid h-6 w-6 cursor-pointer place-items-center rounded-full border border-dashed border-slate-300 bg-slate-50 text-[11px] font-bold text-slate-500 hover:border-blue-600 hover:text-blue-600"
                     >
                       +
                       <input
@@ -518,8 +609,8 @@ export function GeneratorApp() {
                 </div>
 
                 <div>
-                  <label htmlFor="gp-weight" className="mb-1 block text-[11.5px] font-semibold tracking-wider text-slate-600 uppercase">
-                    Weight · {config.weight.toFixed(1)}
+                  <label htmlFor="gp-weight" className="mb-1 block text-[11px] font-semibold tracking-wider text-slate-600 uppercase">
+                    Wt · {config.weight.toFixed(1)}
                   </label>
                   <input
                     id="gp-weight"
@@ -529,39 +620,77 @@ export function GeneratorApp() {
                     step={0.1}
                     value={config.weight}
                     onChange={(e) => setConfig((prev) => ({ ...prev, weight: Number(e.target.value) }))}
-                    className="mt-1.5 w-full cursor-pointer accent-blue-600"
+                    className="mb-1.5 w-full cursor-pointer accent-blue-600"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="gp-pages" className="mb-1 block text-[11px] font-semibold tracking-wider text-slate-600 uppercase">
+                    PDF Pages
+                  </label>
+                  <select
+                    id="gp-pages"
+                    value={pageCount}
+                    onChange={(e) => setPageCount(Number(e.target.value))}
+                    className="w-full cursor-pointer rounded-[9px] border border-slate-200 bg-white px-2 py-1 text-[12.5px] font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                  >
+                    {PDF_PAGE_OPTIONS.map((cnt) => (
+                      <option key={cnt} value={cnt}>
+                        {cnt === 1 ? '1 page' : `${cnt} pages`}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-0.5">
-                <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-800">
+              <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 pt-0.5">
+                <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
                   <input
                     type="checkbox"
                     checked={config.major}
                     onChange={(e) => setConfig((prev) => ({ ...prev, major: e.target.checked }))}
-                    className="h-4 w-4 rounded accent-blue-600"
+                    className="h-3.5 w-3.5 rounded accent-blue-600"
                   />
-                  {majorEvery > 0 ? `Bold major (every ${majorEvery})` : 'Bold major lines'}
+                  {majorEvery > 0 ? `Bold major (/${majorEvery})` : 'Bold major'}
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-800">
+                <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
                   <input
                     type="checkbox"
                     checked={config.header}
                     onChange={(e) => setConfig((prev) => ({ ...prev, header: e.target.checked }))}
-                    className="h-4 w-4 rounded accent-blue-600"
+                    className="h-3.5 w-3.5 rounded accent-blue-600"
                   />
-                  Name &amp; date header
+                  Name &amp; date
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-800">
+                <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(config.bindingMargin)}
+                    onChange={(e) => setConfig((prev) => ({ ...prev, bindingMargin: e.target.checked }))}
+                    className="h-3.5 w-3.5 rounded accent-blue-600"
+                  />
+                  3-hole punch
+                </label>
+                <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
                   <input
                     type="checkbox"
                     checked={Boolean(config.calibration)}
                     onChange={(e) => setConfig((prev) => ({ ...prev, calibration: e.target.checked }))}
-                    className="h-4 w-4 rounded accent-blue-600"
+                    className="h-3.5 w-3.5 rounded accent-blue-600"
                   />
-                  50 mm / 1 in ruler check
+                  50 mm check
                 </label>
+                {supportsQuadrantLabels ? (
+                  <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(config.quadrantLabels)}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, quadrantLabels: e.target.checked }))}
+                      className="h-3.5 w-3.5 rounded accent-blue-600"
+                    />
+                    Quadrant I–IV
+                  </label>
+                ) : null}
               </div>
             </div>
 
@@ -599,6 +728,7 @@ export function GeneratorApp() {
                   config={effectiveConfig}
                   fileStem={activeFileStem}
                   title={`${activeStyle.name} (${sizeLabel})`}
+                  pageCount={pageCount}
                 />
                 <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[12.5px] text-slate-500">
                   <span className="inline-flex items-center gap-1.5">

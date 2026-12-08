@@ -17,21 +17,30 @@ interface ExportButtonsProps {
   config: GridConfig;
   fileStem: string;
   title: string;
+  pageCount?: number;
   stacked?: boolean;
 }
 
-export function ExportButtons({ scene, config, fileStem, title, stacked = false }: ExportButtonsProps) {
+export function ExportButtons({
+  scene,
+  config,
+  fileStem,
+  title,
+  pageCount = 1,
+  stacked = false,
+}: ExportButtonsProps) {
   const [busy, setBusy] = useState<'pdf' | 'png' | 'svg' | null>(null);
 
   const safeStem = `${fileStem}-${config.paper}-${config.orient}`.replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
+  const pdfFilename = pageCount > 1 ? `${safeStem}-${pageCount}pages.pdf` : `${safeStem}.pdf`;
 
   const handlePdf = async () => {
     setBusy('pdf');
     try {
-      const bytes = await generateVectorPdfBytes(scene, title);
+      const bytes = await generateVectorPdfBytes(scene, title, pageCount);
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
-      triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), `${safeStem}.pdf`);
+      triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), pdfFilename);
       trackEvent('download_pdf', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm, source: 'generator' });
     } finally {
       setBusy(null);
@@ -74,7 +83,11 @@ export function ExportButtons({ scene, config, fileStem, title, stacked = false 
           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-[15.5px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(37,99,235,0.65)] transition hover:bg-blue-700 disabled:opacity-70"
         >
           <Download className="h-4 w-4" />
-          {busy === 'pdf' ? 'Building PDF…' : 'Download Vector PDF'}
+          {busy === 'pdf'
+            ? 'Building PDF…'
+            : pageCount > 1
+              ? `Download ${pageCount}-Page Vector PDF`
+              : 'Download Vector PDF'}
         </button>
         <div className="grid grid-cols-3 gap-2">
           <button
@@ -116,7 +129,7 @@ export function ExportButtons({ scene, config, fileStem, title, stacked = false 
         className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-blue-600 px-6 py-3 text-[15px] font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-70"
       >
         <Download className="h-4 w-4" />
-        {busy === 'pdf' ? 'Building PDF…' : 'Download PDF'}
+        {busy === 'pdf' ? 'Building PDF…' : pageCount > 1 ? `Download PDF (${pageCount}p)` : 'Download PDF'}
       </button>
       <button
         type="button"

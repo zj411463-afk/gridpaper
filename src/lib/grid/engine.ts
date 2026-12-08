@@ -3,7 +3,9 @@ import type { DrawCommand, GridConfig, GridScene, MarginPreset, Orientation, Pap
 export const PAPERS: Record<PaperId, PaperSpec> = {
   letter: { id: 'letter', name: 'Letter', label: 'Letter · 8.5 × 11 in', widthMm: 215.9, heightMm: 279.4 },
   a4: { id: 'a4', name: 'A4', label: 'A4 · 210 × 297 mm', widthMm: 210, heightMm: 297 },
+  a5: { id: 'a5', name: 'A5', label: 'A5 · 148 × 210 mm', widthMm: 148, heightMm: 210 },
   legal: { id: 'legal', name: 'Legal', label: 'Legal · 8.5 × 14 in', widthMm: 215.9, heightMm: 355.6 },
+  tabloid: { id: 'tabloid', name: 'Tabloid', label: 'Tabloid · 11 × 17 in', widthMm: 279.4, heightMm: 431.8 },
   a3: { id: 'a3', name: 'A3', label: 'A3 · 297 × 420 mm', widthMm: 297, heightMm: 420 },
 };
 
@@ -14,17 +16,25 @@ export const MARGIN_PRESETS: { id: MarginPreset; label: string; shortLabel: stri
 ];
 
 export function getMarginMm(paper: PaperId, preset: MarginPreset = 'standard'): number {
-  const isMetric = paper === 'a4' || paper === 'a3';
+  const isMetric = paper === 'a4' || paper === 'a3' || paper === 'a5';
   if (preset === 'full') return 3;
   if (preset === 'narrow') return isMetric ? 5 : 6.35;
   return isMetric ? 10 : 12.7;
 }
 
-export function formatMarginLabel(paper: PaperId, preset: MarginPreset = 'standard'): string {
-  const isMetric = paper === 'a4' || paper === 'a3';
-  if (preset === 'full') return '3 mm (Full Page)';
-  if (preset === 'narrow') return isMetric ? '5 mm (Narrow)' : '0.25 in (6.35 mm)';
-  return isMetric ? '10 mm' : '0.5 in (12.7 mm)';
+export function formatMarginLabel(paper: PaperId, preset: MarginPreset = 'standard', bindingMargin = false): string {
+  const isMetric = paper === 'a4' || paper === 'a3' || paper === 'a5';
+  const base =
+    preset === 'full'
+      ? '3 mm (Full Page)'
+      : preset === 'narrow'
+        ? isMetric
+          ? '5 mm (Narrow)'
+          : '0.25 in (6.35 mm)'
+        : isMetric
+          ? '10 mm'
+          : '0.5 in (12.7 mm)';
+  return bindingMargin ? `${base} + 15 mm left punch` : base;
 }
 
 export const GRID_SIZES = [
@@ -40,10 +50,10 @@ export const GRID_SIZES = [
 ] as const;
 
 export const LINE_COLORS = [
-  { name: 'Sky Blue', hex: '#93C5FD' },
-  { name: 'Cool Gray', hex: '#B6C2D2' },
-  { name: 'Slate Black', hex: '#64748B' },
-  { name: 'Mint Green', hex: '#86C9A0' },
+  { name: 'Classic Blue', hex: '#93C5FD' },
+  { name: 'Low-Ink Gray', hex: '#B6C2D2' },
+  { name: 'Copier Black', hex: '#64748B' },
+  { name: 'Engineering Green', hex: '#86C9A0' },
   { name: 'Coral Red', hex: '#F4A3B0' },
   { name: 'Warm Amber', hex: '#E7B94A' },
   { name: 'Soft Violet', hex: '#A99BF0' },
@@ -86,11 +96,12 @@ export function getPaperDimensions(paper: PaperId, orient: Orientation): [number
 
 export function buildGridScene(config: GridConfig): GridScene {
   const [W, H] = getPaperDimensions(config.paper, config.orient);
-  const defaultMargin = config.paper === 'a4' || config.paper === 'a3' ? 10 : 12.7;
+  const defaultMargin = config.paper === 'a4' || config.paper === 'a3' || config.paper === 'a5' ? 10 : 12.7;
   const margin = config.marginMm ?? defaultMargin;
+  const leftMargin = config.bindingMargin ? margin + 15 : margin;
   const top = config.header ? margin + 13 : margin;
   const bottom = config.calibration ? Math.max(margin + 8, 12.5) : margin;
-  const X0 = margin;
+  const X0 = leftMargin;
   const Y0 = top;
   const X1 = W - margin;
   const Y1 = H - bottom;
@@ -386,7 +397,86 @@ export function buildGridScene(config: GridConfig): GridScene {
           }
         }
       }
+      if (config.quadrantLabels) {
+        const qFs = Math.min(4.2, Math.max(2.6, Math.min(g.x1 - cx, cy - g.y0) * 0.06));
+        pushText((cx + g.x1) / 2, (g.y0 + cy) / 2, 'I', qFs, '#94A3B8', 'middle');
+        pushText((g.x0 + cx) / 2, (g.y0 + cy) / 2, 'II', qFs, '#94A3B8', 'middle');
+        pushText((g.x0 + cx) / 2, (cy + g.y1) / 2, 'III', qFs, '#94A3B8', 'middle');
+        pushText((cx + g.x1) / 2, (cy + g.y1) / 2, 'IV', qFs, '#94A3B8', 'middle');
+      }
       info = config.styleId === 'coord4' ? '4 quadrants · labeled x/y' : '4 quadrants · blank x/y';
+      break;
+    }
+    case 'coord10': {
+      const unit = Math.min(Math.max(s, 4), AW / 20, AH / 20);
+      const cols = 20;
+      const rows = 20;
+      const gx0 = X0 + (AW - cols * unit) / 2;
+      const gy0 = Y0 + (AH - rows * unit) / 2;
+      const g = { cols, rows, x0: gx0, y0: gy0, x1: gx0 + cols * unit, y1: gy0 + rows * unit, sx: unit, sy: unit };
+      drawRectGrid(g, config.major ? 5 : 0);
+      const cx = g.x0 + 10 * unit;
+      const cy = g.y0 + 10 * unit;
+      const fs = Math.min(2.6, unit * 0.36 + 0.5);
+      const step = unit >= 6 ? 2 : 5;
+      pushLine(g.x0, cy, g.x1, cy, bw * 1.3, AX);
+      pushLine(cx, g.y0, cx, g.y1, bw * 1.3, AX);
+      pushArrowRight(g.x1, cy);
+      pushArrowLeft(g.x0, cy);
+      pushArrowUp(cx, g.y0);
+      pushArrowDown(cx, g.y1);
+      pushText(g.x1 - 1.2, cy - 1.8, 'x', Math.max(2.8, fs * 1.15), AX, 'end', true);
+      pushText(cx + 2.2, g.y0 + 3.2, 'y', Math.max(2.8, fs * 1.15), AX, 'start', true);
+      for (let i = -10; i <= 10; i += step) {
+        if (i !== 0 && Math.abs(i) < 10) {
+          pushText(cx + i * unit, cy + fs + 1, String(i), fs, '#475569', 'middle');
+        }
+      }
+      for (let j = -10; j <= 10; j += step) {
+        if (j !== 0 && Math.abs(j) < 10) {
+          pushText(cx - 1.2, cy - j * unit + fs * 0.35, String(j), fs, '#475569', 'end');
+        }
+      }
+      if (config.quadrantLabels) {
+        const qFs = Math.min(4.2, unit * 0.55);
+        pushText(cx + 5 * unit, cy - 5 * unit, 'I', qFs, '#94A3B8', 'middle');
+        pushText(cx - 5 * unit, cy - 5 * unit, 'II', qFs, '#94A3B8', 'middle');
+        pushText(cx - 5 * unit, cy + 5 * unit, 'III', qFs, '#94A3B8', 'middle');
+        pushText(cx + 5 * unit, cy + 5 * unit, 'IV', qFs, '#94A3B8', 'middle');
+      }
+      info = '-10 to 10 · 20 × 20 plane';
+      break;
+    }
+    case 'coord4up': {
+      const pc = 2;
+      const pr = 2;
+      const n = 20;
+      const cw = AW / pc;
+      const ch = AH / pr;
+      const ss = (Math.min(cw, ch) * 0.84) / n;
+      const fs = Math.min(2.1, ss * 0.45);
+      for (let b = 0; b < pr; b++) {
+        for (let a = 0; a < pc; a++) {
+          const gx = X0 + a * cw + (cw - n * ss) / 2;
+          const gy = Y0 + b * ch + (ch - n * ss) / 2 + ch * 0.03;
+          const g = { cols: n, rows: n, x0: gx, y0: gy, x1: gx + n * ss, y1: gy + n * ss, sx: ss, sy: ss };
+          drawRectGrid(g, config.major ? 5 : 0);
+          const cx = gx + 10 * ss;
+          const cy = gy + 10 * ss;
+          pushLine(gx, cy, g.x1, cy, bw * 1.1, AX);
+          pushLine(cx, gy, cx, g.y1, bw * 1.1, AX);
+          pushArrowRight(g.x1, cy, bw * 0.8);
+          pushArrowLeft(gx, cy, bw * 0.8);
+          pushArrowUp(cx, gy, bw * 0.8);
+          pushArrowDown(cx, g.y1, bw * 0.8);
+          for (const v of [-5, 5]) {
+            pushText(cx + v * ss, cy + fs + 0.8, String(v), fs, '#475569', 'middle');
+            pushText(cx - 0.9, cy - v * ss + fs * 0.35, String(v), fs, '#475569', 'end');
+          }
+          pushText(gx, gy - 1.4, `${b * pc + a + 1}.`, Math.min(3.1, ss * 0.8), '#475569');
+        }
+      }
+      info = '4 planes · -10 to 10';
       break;
     }
     case 'coord1': {

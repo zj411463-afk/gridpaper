@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, Package } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import {
   LINE_COLORS,
@@ -27,6 +27,16 @@ const DEFAULT_SPACING_CHOICES = [
   { label: '1/2 in', mm: 12.7 },
 ];
 
+const PAPER_PILLS: { id: PaperId; short: string }[] = [
+  { id: 'letter', short: 'Letter' },
+  { id: 'a4', short: 'A4' },
+  { id: 'a5', short: 'A5' },
+  { id: 'legal', short: 'Legal' },
+  { id: 'tabloid', short: '11×17' },
+];
+
+const PAGE_COPY_CHOICES = [1, 5, 10, 25] as const;
+
 export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition }) {
   const [paper, setPaper] = useState<PaperId>(preset.config.paper ?? 'letter');
   const [orient, setOrient] = useState<Orientation>(preset.config.orient ?? 'p');
@@ -34,10 +44,14 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
   const [sizeMm, setSizeMm] = useState<number>(preset.config.sizeMm ?? 6.35);
   const [color, setColor] = useState<string>(preset.config.color ?? '#93C5FD');
   const [styleId, setStyleId] = useState<string>(preset.config.styleId ?? 'square');
+  const [pageCount, setPageCount] = useState<number>(1);
+  const [bindingMargin, setBindingMargin] = useState<boolean>(false);
+  const [quadrantLabels, setQuadrantLabels] = useState<boolean>(false);
   const [calibration, setCalibration] = useState<boolean>(false);
 
   const spacingChoices = preset.spacingChoices ?? DEFAULT_SPACING_CHOICES;
   const marginMm = getMarginMm(paper, marginPreset);
+  const supportsQuadrantLabels = styleId === 'coord4' || styleId === 'coord4blank' || styleId === 'coord10';
 
   const config: GridConfig = useMemo(
     () => ({
@@ -50,9 +64,23 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       major: preset.config.major ?? true,
       header: false,
       calibration,
+      bindingMargin,
+      quadrantLabels: supportsQuadrantLabels && quadrantLabels,
       marginMm,
     }),
-    [preset.config.major, styleId, paper, orient, sizeMm, color, calibration, marginMm],
+    [
+      preset.config.major,
+      styleId,
+      paper,
+      orient,
+      sizeMm,
+      color,
+      calibration,
+      bindingMargin,
+      supportsQuadrantLabels,
+      quadrantLabels,
+      marginMm,
+    ],
   );
 
   const scene = useMemo(() => buildGridScene(config), [config]);
@@ -67,7 +95,10 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
     };
   }, [scene.widthMm, scene.heightMm, orient]);
 
-  const generatorUrl = `/?style=${encodeURIComponent(config.styleId)}&size=${config.sizeMm}&paper=${config.paper}&orient=${config.orient}&margin=${marginPreset}&color=${encodeURIComponent(config.color)}#generator`;
+  const activeColorName =
+    LINE_COLORS.find((lc) => lc.hex.toLowerCase() === color.toLowerCase())?.name ?? color.toUpperCase();
+
+  const generatorUrl = `/?style=${encodeURIComponent(config.styleId)}&size=${config.sizeMm}&paper=${config.paper}&orient=${config.orient}&margin=${marginPreset}&color=${encodeURIComponent(config.color)}${bindingMargin ? '&bind=1' : ''}${quadrantLabels && supportsQuadrantLabels ? '&quad=1' : ''}${pageCount > 1 ? `&pages=${pageCount}` : ''}#generator`;
 
   const fileStem = useMemo(() => {
     let stem = preset.slug;
@@ -101,10 +132,10 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
           />
         </div>
 
-        <aside className="flex flex-col gap-4.5 self-start rounded-[18px] border border-slate-200 bg-white p-5 sm:p-6 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.2)] lg:sticky lg:top-20">
+        <aside className="flex flex-col gap-4 self-start rounded-[18px] border border-slate-200 bg-white p-5 sm:p-6 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.2)] lg:sticky lg:top-20">
           {preset.variants && preset.variants.length > 0 ? (
             <div>
-              <span className="mb-2 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
                 Template Layout
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -117,7 +148,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
                       if (v.sizeMm) setSizeMm(v.sizeMm);
                       trackEvent('select_template', { style_id: v.styleId, page_path: `/${preset.slug}` });
                     }}
-                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] transition ${
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-[12.5px] transition ${
                       styleId === v.styleId
                         ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
                         : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
@@ -130,29 +161,29 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <div>
-              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-                Paper Size
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {(['letter', 'a4', 'legal'] as const).map((pid) => (
-                  <button
-                    key={pid}
-                    type="button"
-                    onClick={() => setPaper(pid)}
-                    className={`cursor-pointer rounded-full border px-3 py-1 text-[13px] transition ${
-                      paper === pid
-                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
-                        : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
-                    }`}
-                  >
-                    {PAPERS[pid].name}
-                  </button>
-                ))}
-              </div>
+          <div>
+            <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+              Paper Size
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {PAPER_PILLS.map((pp) => (
+                <button
+                  key={pp.id}
+                  type="button"
+                  onClick={() => setPaper(pp.id)}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[12.5px] transition ${
+                    paper === pp.id
+                      ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
+                      : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
+                  }`}
+                >
+                  {pp.short}
+                </button>
+              ))}
             </div>
+          </div>
 
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
                 Orientation
@@ -173,30 +204,6 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
                     }`}
                   >
                     {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            <div>
-              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-                Spacing
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {spacingChoices.map((sc) => (
-                  <button
-                    key={sc.label}
-                    type="button"
-                    onClick={() => setSizeMm(sc.mm)}
-                    className={`cursor-pointer rounded-full border px-3 py-1 text-[13px] transition ${
-                      Math.abs(sizeMm - sc.mm) < 0.05
-                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
-                        : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
-                    }`}
-                  >
-                    {sc.label}
                   </button>
                 ))}
               </div>
@@ -225,10 +232,55 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             </div>
           </div>
 
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                Spacing
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {spacingChoices.map((sc) => (
+                  <button
+                    key={sc.label}
+                    type="button"
+                    onClick={() => setSizeMm(sc.mm)}
+                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[12.5px] transition ${
+                      Math.abs(sizeMm - sc.mm) < 0.05
+                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
+                        : 'border-slate-200 bg-white font-medium text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    {sc.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
+                PDF Pages (Class Set)
+              </span>
+              <div className="grid grid-cols-4 rounded-[10px] border border-slate-200 bg-slate-50 p-0.5">
+                {PAGE_COPY_CHOICES.map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => setPageCount(cnt)}
+                    className={`cursor-pointer rounded-[7px] py-1 text-[12px] transition ${
+                      pageCount === cnt ? 'bg-white font-semibold text-slate-900 shadow-xs' : 'font-medium text-slate-600'
+                    }`}
+                  >
+                    {cnt}p
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div>
-            <span className="mb-1.5 block text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
-              Line Color
-            </span>
+            <div className="mb-1.5 flex items-center justify-between text-[12px]">
+              <span className="font-semibold tracking-wider text-slate-600 uppercase">Line Color</span>
+              <span className="font-medium text-slate-500">{activeColorName}</span>
+            </div>
             <div className="flex flex-wrap gap-2.5">
               {LINE_COLORS.map((lc) => {
                 const selected = color.toLowerCase() === lc.hex.toLowerCase();
@@ -249,23 +301,71 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-slate-700">
-            <input
-              type="checkbox"
-              checked={calibration}
-              onChange={(e) => setCalibration(e.target.checked)}
-              className="h-4 w-4 rounded accent-blue-600"
-            />
-            Include 50 mm / 1 in ruler check
-          </label>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-slate-700">
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={bindingMargin}
+                onChange={(e) => setBindingMargin(e.target.checked)}
+                className="h-4 w-4 rounded accent-blue-600"
+              />
+              3-hole punch margin (+15 mm)
+            </label>
+            {supportsQuadrantLabels ? (
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={quadrantLabels}
+                  onChange={(e) => setQuadrantLabels(e.target.checked)}
+                  className="h-4 w-4 rounded accent-blue-600"
+                />
+                Quadrant I–IV labels
+              </label>
+            ) : null}
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={calibration}
+                onChange={(e) => setCalibration(e.target.checked)}
+                className="h-4 w-4 rounded accent-blue-600"
+              />
+              50 mm / 1 in ruler check
+            </label>
+          </div>
 
           <ExportButtons
             scene={scene}
             config={config}
             fileStem={fileStem}
             title={preset.h1}
+            pageCount={pageCount}
             stacked
           />
+
+          {preset.slug === 'coordinate-plane' ? (
+            <a
+              href="/pdfs/coordinate-plane-teacher-pack-letter.pdf"
+              download
+              onClick={() =>
+                trackEvent('download_pdf', {
+                  style_id: 'coord_teacher_pack',
+                  paper: 'letter',
+                  size_mm: 6.35,
+                  source: 'static_pack',
+                })
+              }
+              className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/75 px-3.5 py-2.5 text-[12.5px] transition hover:border-blue-400 hover:bg-blue-50"
+            >
+              <span className="flex items-center gap-2.5">
+                <Package className="h-4 w-4 shrink-0 text-blue-600" />
+                <span>
+                  <strong className="block text-slate-900">Free 10-Page Coordinate Teacher Pack</strong>
+                  <span className="text-slate-600">−10 to 10, Blank, 1st-Quad, 4-Up, 6-Up &amp; Numbered</span>
+                </span>
+              </span>
+              <span className="shrink-0 font-bold text-blue-600">PDF ↓</span>
+            </a>
+          ) : null}
 
           {(preset.extraStaticPdfs && preset.extraStaticPdfs.length > 0) ||
           (preset.staticPdfLetter && preset.staticPdfA4) ? (
@@ -347,7 +447,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
           ) : null}
 
           <div className="flex items-center justify-between text-[13px]">
-            <span className="text-slate-500">More options (header, line weight)</span>
+            <span className="text-slate-500">Custom spacing, header &amp; weight</span>
             <Link href={generatorUrl} className="font-semibold text-blue-600 hover:underline">
               Open in Generator →
             </Link>
@@ -359,9 +459,11 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             <dt className="text-slate-400">Paper Size</dt>
             <dd className="text-right font-semibold text-slate-800">{PAPERS[paper].label}</dd>
             <dt className="text-slate-400">Margin</dt>
-            <dd className="text-right font-semibold text-slate-800">{formatMarginLabel(paper, marginPreset)}</dd>
+            <dd className="text-right font-semibold text-slate-800">
+              {formatMarginLabel(paper, marginPreset, bindingMargin)}
+            </dd>
             <dt className="text-slate-400">Export Format</dt>
-            <dd className="text-right font-semibold text-slate-800">Vector PDF / PNG / SVG</dd>
+            <dd className="text-right font-semibold text-slate-800">Vector PDF (1–50p) / 300 DPI PNG / SVG</dd>
             <dt className="text-slate-400">License</dt>
             <dd className="text-right font-semibold text-slate-800">Free personal &amp; classroom</dd>
           </dl>

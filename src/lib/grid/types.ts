@@ -1,6 +1,6 @@
 export type GridCategory = 'math' | 'draw' | 'write' | 'craft' | 'plan';
 
-export type PaperId = 'letter' | 'a4' | 'legal' | 'a3';
+export type PaperId = 'letter' | 'a4' | 'a5' | 'legal' | 'tabloid' | 'a3';
 export type Orientation = 'p' | 'l';
 export type MarginPreset = 'standard' | 'narrow' | 'full';
 
@@ -22,6 +22,8 @@ export interface GridConfig {
   major: boolean;
   header: boolean;
   calibration?: boolean;
+  bindingMargin?: boolean;
+  quadrantLabels?: boolean;
   marginMm?: number;
 }
 

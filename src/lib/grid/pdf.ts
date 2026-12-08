@@ -1,6 +1,8 @@
 import {
   PDFDocument,
+  PDFFont,
   PDFName,
+  PDFPage,
   StandardFonts,
   clip,
   closePath,
@@ -27,28 +29,8 @@ function hexToRgb(hex: string) {
   return rgb(r, g, b);
 }
 
-export async function generateVectorPdfBytes(scene: GridScene, title = 'GridPaper'): Promise<Uint8Array> {
-  const doc = await PDFDocument.create();
-  doc.setTitle(title);
-  doc.setCreator('GridPaper (Vector PDF Generator)');
-  doc.setProducer('pdf-lib');
-  // ISO 32000-1 ViewerPreferences: prevent PDF viewers from auto-shrinking to printable area
-  doc.catalog.set(
-    PDFName.of('ViewerPreferences'),
-    doc.context.obj({
-      PrintScaling: PDFName.of('None'),
-    }),
-  );
-
-  const pageW = scene.widthMm * MM_TO_PT;
+function drawSceneOnPage(page: PDFPage, scene: GridScene, fontRegular: PDFFont, fontItalic: PDFFont): void {
   const pageH = scene.heightMm * MM_TO_PT;
-  const page = doc.addPage([pageW, pageH]);
-  page.setCropBox(0, 0, pageW, pageH);
-  page.setTrimBox(0, 0, pageW, pageH);
-
-  const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
-  const fontItalic = await doc.embedFont(StandardFonts.HelveticaOblique);
-
   const toPt = (mm: number) => mm * MM_TO_PT;
   const toY = (mm: number) => pageH - mm * MM_TO_PT;
 
@@ -177,6 +159,63 @@ export async function generateVectorPdfBytes(scene: GridScene, title = 'GridPape
     for (const cmd of clipped) drawCmd(cmd);
 
     page.pushOperators(popGraphicsState());
+  }
+}
+
+async function createBasePdfDocument(title: string) {
+  const doc = await PDFDocument.create();
+  doc.setTitle(title);
+  doc.setCreator('GridPaper (Vector PDF Generator)');
+  doc.setProducer('pdf-lib');
+  // ISO 32000-1 ViewerPreferences: prevent PDF viewers from auto-shrinking to printable area
+  doc.catalog.set(
+    PDFName.of('ViewerPreferences'),
+    doc.context.obj({
+      PrintScaling: PDFName.of('None'),
+    }),
+  );
+  const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
+  const fontItalic = await doc.embedFont(StandardFonts.HelveticaOblique);
+  return { doc, fontRegular, fontItalic };
+}
+
+export async function generateMultiPagePdfBytes(scenes: GridScene[], title = 'GridPaper Pack'): Promise<Uint8Array> {
+  const { doc, fontRegular, fontItalic } = await createBasePdfDocument(title);
+  for (const scene of scenes) {
+    const pageW = scene.widthMm * MM_TO_PT;
+    const pageH = scene.heightMm * MM_TO_PT;
+    const page = doc.addPage([pageW, pageH]);
+    page.setCropBox(0, 0, pageW, pageH);
+    page.setTrimBox(0, 0, pageW, pageH);
+    drawSceneOnPage(page, scene, fontRegular, fontItalic);
+  }
+  return doc.save();
+}
+
+export async function generateVectorPdfBytes(
+  scene: GridScene,
+  title = 'GridPaper',
+  pageCount = 1,
+): Promise<Uint8Array> {
+  const copies = Math.max(1, Math.min(50, Math.round(pageCount)));
+  const { doc, fontRegular, fontItalic } = await createBasePdfDocument(title);
+
+  const pageW = scene.widthMm * MM_TO_PT;
+  const pageH = scene.heightMm * MM_TO_PT;
+  const firstPage = doc.addPage([pageW, pageH]);
+  firstPage.setCropBox(0, 0, pageW, pageH);
+  firstPage.setTrimBox(0, 0, pageW, pageH);
+  drawSceneOnPage(firstPage, scene, fontRegular, fontItalic);
+
+  if (copies > 1) {
+    // Reuse page 1 as a single shared Form XObject so 50-page class sets stay tiny and fast
+    const embedded = await doc.embedPage(firstPage);
+    for (let i = 1; i < copies; i++) {
+      const p = doc.addPage([pageW, pageH]);
+      p.setCropBox(0, 0, pageW, pageH);
+      p.setTrimBox(0, 0, pageW, pageH);
+      p.drawPage(embedded, { x: 0, y: 0, width: pageW, height: pageH });
+    }
   }
 
   return doc.save();
