@@ -165,6 +165,28 @@ export function BattleMapPosterStudio() {
             }
           }
         }
+      } else if (preset.styleId === 'iso') {
+        const s = pxPerSq;
+        const dx = (s * Math.sqrt(3)) / 2;
+        const slope = Math.tan(Math.PI / 6);
+        ctx.lineWidth = pxPerSq === 140 ? 1.8 : 1.1;
+        for (let x = 0; x <= cw; x += dx) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, ch);
+          ctx.stroke();
+        }
+        const span = ch + cw * slope;
+        for (let b = -cw * slope; b <= span; b += s) {
+          ctx.beginPath();
+          ctx.moveTo(0, b);
+          ctx.lineTo(cw, b + cw * slope);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, b);
+          ctx.lineTo(cw, b - cw * slope);
+          ctx.stroke();
+        }
       } else {
         for (let i = 0; i <= cols; i++) {
           const x = i * pxPerSq;

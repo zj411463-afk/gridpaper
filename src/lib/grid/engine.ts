@@ -217,10 +217,30 @@ function translateAndClipCommand(
     return { ...cmd, cx: round4(cmd.cx + dx), cy: round4(cmd.cy + dy), clip: false };
   }
   if (cmd.kind === 'polygon') {
+    if (cmd.clip) {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (const [px, py] of cmd.points) {
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+      if (
+        maxX < clipBox.x ||
+        minX > clipBox.x + clipBox.w ||
+        maxY < clipBox.y ||
+        minY > clipBox.y + clipBox.h
+      ) {
+        return null;
+      }
+    }
     return {
       ...cmd,
       points: cmd.points.map(([px, py]) => [round4(px + dx), round4(py + dy)] as [number, number]),
-      clip: false,
+      clip: cmd.clip ?? false,
     };
   }
   if (cmd.kind === 'triangle') {
@@ -264,7 +284,9 @@ export function buildPosterTileScenes(config: GridConfig, tileCols: number, tile
 
       for (const cmd of master.commands) {
         const clippedCmd: DrawCommand =
-          cmd.kind === 'line' || cmd.kind === 'rect' || cmd.kind === 'circle' ? { ...cmd, clip: true } : cmd;
+          cmd.kind === 'line' || cmd.kind === 'rect' || cmd.kind === 'circle' || cmd.kind === 'polygon'
+            ? { ...cmd, clip: true }
+            : cmd;
         if (cmd.kind === 'text') {
           if (
             cmd.x < sliceBox.x ||
@@ -842,8 +864,9 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
       // Blank Trigonometric Unit Circle practice worksheet (16 standard angles: 0..330 deg)
       const cx = X0 + AW / 2;
       const cy = Y0 + AH / 2;
-      const R = Math.min(AW, AH) * 0.33;
-      const axisLen = R * 1.24;
+      // Keep R <= AW*0.255 so outer ( __ , __ ) blanks at 0° and 180° stay comfortably inside printable margins
+      const R = Math.min(AW * 0.255, AH * 0.295);
+      const axisLen = R * 1.22;
 
       // Subtle background grid behind the unit circle for sketching reference
       const bgStep = Math.max(5, R / 8);
@@ -861,8 +884,8 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
       pushArrowLeft(cx - axisLen, cy);
       pushArrowUp(cx, cy - axisLen);
       pushArrowDown(cx, cy + axisLen);
-      pushText(cx + axisLen - 1, cy - 2.2, 'x', 3.0, AX, 'end', true);
-      pushText(cx + 2.4, cy - axisLen + 3.2, 'y', 3.0, AX, 'start', true);
+      pushText(cx + axisLen - 1, cy - 2.2, 'x', 2.8, AX, 'end', true);
+      pushText(cx + 2.2, cy - axisLen + 3.0, 'y', 2.8, AX, 'start', true);
 
       // Main Unit Circle
       pushCircle(cx, cy, R, undefined, AX, bw * 1.35);
@@ -881,28 +904,28 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
           pushLine(cx, cy, px, py, lw * 1.15, cd, { dashMm: 1.8 });
         }
         // Rim dot
-        pushCircle(px, py, 1.1, AX);
+        pushCircle(px, py, 1.0, AX);
 
-        // Degree / radian fill-in blank inside the circle
+        // Compact degree fill-in blank inside the circle (never overlaps adjacent 15° rays)
         const innerR = R * 0.72;
         const ix = cx + innerR * cosA;
         const iy = cy - innerR * sinA;
         if (deg % 90 !== 0) {
-          pushText(ix, iy + 0.8, '___° / ___', 2.0, '#64748B', 'middle');
+          pushText(ix, iy + 0.7, '__°', 1.9, '#64748B', 'middle');
         }
 
-        // Coordinate ( __ , __ ) blank box outside the circle
-        const outerR = deg % 90 === 0 ? R * 1.34 : R * 1.22;
+        // Coordinate ( __ , __ ) blank outside the circle
+        const outerR = deg % 90 === 0 ? R * 1.29 : R * 1.17;
         const ox = cx + outerR * cosA;
         const oy = cy - outerR * sinA;
         const anchor: 'start' | 'middle' | 'end' =
           Math.abs(cosA) < 0.15 ? 'middle' : cosA > 0 ? 'start' : 'end';
-        const nudgeX = anchor === 'start' ? 1.5 : anchor === 'end' ? -1.5 : 0;
-        pushText(ox + nudgeX, oy + 0.9, '( ___ , ___ )', 2.2, '#475569', anchor);
+        const nudgeX = anchor === 'start' ? 1.2 : anchor === 'end' ? -1.2 : 0;
+        pushText(ox + nudgeX, oy + 0.8, '( ___ , ___ )', 2.1, '#475569', anchor);
       }
 
       // Bottom legend prompt for students
-      pushText(cx, Y1 - 2.5, 'Fill in degrees, radians (pi), and exact (cos, sin) coordinates for all 16 unit circle angles', 2.4, '#64748B', 'middle');
+      pushText(cx, Y1 - 2.5, 'Fill in degrees, radians (pi), and exact (cos, sin) coordinates for all 16 unit circle angles', 2.3, '#64748B', 'middle');
       info = 'Unit Circle · 16 angles (0°–360°)';
       break;
     }

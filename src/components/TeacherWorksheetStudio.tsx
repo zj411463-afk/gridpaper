@@ -52,7 +52,7 @@ const TEACHER_PRESETS = [
     desc: 'Unnumbered 4-quadrant axes so students label their own scale.',
   },
   {
-    id: 'coord6up',
+    id: 'coordmulti',
     label: '6 Grids / Page',
     badge: 'Quiz Sheet',
     sizeMm: 5,

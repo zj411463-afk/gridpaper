@@ -396,11 +396,22 @@ export function EinkNotebookStudio() {
                         strokeWidth={1.6}
                       />
                       <rect x={44} y={108} width={44} height={4.5} fill={contrast.accent} />
-                      <text x={44} y={142} fontSize={20} fontWeight={700} fill="#0F172A">
-                        {(title || 'Digital Notebook').slice(0, 24)}
+                      <text
+                        x={44}
+                        y={142}
+                        fontSize={Math.max(11.5, Math.min(20, Math.floor(420 / Math.max(18, (title || 'Digital Notebook').length))))}
+                        fontWeight={700}
+                        fill="#0F172A"
+                      >
+                        {title || 'Digital Notebook'}
                       </text>
-                      <text x={44} y={164} fontSize={10.5} fill="#64748B">
-                        {(subtitle || devSpec.name).slice(0, 44)}
+                      <text
+                        x={44}
+                        y={164}
+                        fontSize={Math.max(8, Math.min(10.5, Math.floor(440 / Math.max(36, (subtitle || devSpec.name).length))))}
+                        fill="#64748B"
+                      >
+                        {subtitle || devSpec.name}
                       </text>
                       <g
                         onClick={() => setPreview({ kind: 'index' })}

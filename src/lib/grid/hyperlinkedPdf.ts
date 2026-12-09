@@ -338,18 +338,27 @@ export async function generateHyperlinkedNotebookPdfBytes(config: HyperlinkedNot
 
     const coverTitle = safeWinAnsi(config.title.trim() || 'Digital Field Notebook');
     const coverSub = safeWinAnsi(config.subtitle.trim() || `${dev.name} · ${config.sectionCount} Hyperlinked Sections`);
+    const maxCoverTextW = W - (pad + 10 * MM_TO_PT) * 2;
+    let titleSize = 24;
+    while (titleSize > 13 && fontBold.widthOfTextAtSize(coverTitle, titleSize) > maxCoverTextW) {
+      titleSize -= 1;
+    }
+    let subSize = 11;
+    while (subSize > 8 && fontRegular.widthOfTextAtSize(coverSub, subSize) > maxCoverTextW) {
+      subSize -= 0.5;
+    }
 
     p.drawText(coverTitle, {
       x: pad + 10 * MM_TO_PT,
       y: H - 72 * MM_TO_PT,
-      size: 24,
+      size: titleSize,
       font: fontBold,
       color: inkDark,
     });
     p.drawText(coverSub, {
       x: pad + 10 * MM_TO_PT,
       y: H - 84 * MM_TO_PT,
-      size: 11,
+      size: subSize,
       font: fontRegular,
       color: inkMuted,
     });

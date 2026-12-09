@@ -711,3 +711,59 @@ test('unitcircle worksheet with custom headerTitle and numbered hex crawl (0101)
   const hexDoc = await PDFDocument.load(hexPdf);
   assertPdfPrintScalingNone(hexDoc, 'Hex Crawl 0101');
 });
+
+test('regression guards: unitcircle margin bounds, hex poster polygon culling, and coordmulti 6-up planes', () => {
+  // 1. Unit Circle outer labels stay comfortably inside printable margins on US Letter
+  const uc = buildGridScene({
+    styleId: 'unitcircle',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#1E293B',
+    weight: 1.05,
+    major: true,
+    header: true,
+  });
+  const outerLabels = uc.commands.filter((c) => c.kind === 'text' && c.text === '( ___ , ___ )');
+  assert.equal(outerLabels.length, 16, 'Unit circle should have exactly 16 coordinate blanks');
+  for (const lbl of outerLabels) {
+    assert.ok(lbl.x >= uc.clipBox.x + 14, `Unit circle label too close to left edge: ${lbl.x} vs ${uc.clipBox.x}`);
+    assert.ok(lbl.x <= uc.clipBox.x + uc.clipBox.w - 14, `Unit circle label too close to right edge: ${lbl.x} vs ${uc.clipBox.x + uc.clipBox.w}`);
+  }
+
+  // 2. Hex poster tiling culls off-tile polygons and preserves clip: true on tile polygons
+  const hexTiles = buildPosterTileScenes(
+    {
+      styleId: 'hex',
+      sizeMm: 25.4,
+      paper: 'letter',
+      orient: 'p',
+      color: '#64748B',
+      weight: 0.9,
+      major: true,
+      header: false,
+      hexCoords: true,
+    },
+    2,
+    2,
+  );
+  assert.equal(hexTiles.length, 4);
+  for (let i = 0; i < 4; i++) {
+    const polys = hexTiles[i].commands.filter((c) => c.kind === 'polygon');
+    assert.ok(polys.length > 20 && polys.length < 180, `Tile ${i + 1} polygon count unexpected (culling check): ${polys.length}`);
+    assert.ok(polys.every((p) => p.clip === true), `Tile ${i + 1} hex polygons must keep clip: true`);
+  }
+
+  // 3. coordmulti renders 6 mini coordinate planes (not fallback square grid)
+  const sixUp = buildGridScene({
+    styleId: 'coordmulti',
+    sizeMm: 5,
+    paper: 'letter',
+    orient: 'p',
+    color: '#1E293B',
+    weight: 1,
+    major: true,
+    header: true,
+  });
+  assert.ok(sixUp.info.includes('6'), `Expected 6-up coordinate plane info, got: ${sixUp.info}`);
+});
