@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
-import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 
 const require = createRequire(import.meta.url);
 const {
@@ -22,6 +22,7 @@ const {
   injectPngPhysChunk,
 } = require('../.tmp-test/index.js');
 const { generateVectorPdfBytes, generateMultiPagePdfBytes, MM_TO_PT } = require('../.tmp-test/pdf.js');
+const { generateHyperlinkedNotebookPdfBytes, EINK_DEVICES } = require('../.tmp-test/hyperlinkedPdf.js');
 
 function assertPdfPrintScalingNone(doc, label) {
   const vp = doc.catalog.lookup(PDFName.of('ViewerPreferences'));
@@ -613,5 +614,47 @@ test('multi-page poster tiling (2x2 and 3x2) produces exact tiled scenes with tr
     assertPdfPrintScalingNone(doc, `Poster ${cols}x${rows}`);
     const mb = doc.getPage(0).getMediaBox();
     assert.ok(Math.abs(mb.width - 612) < 0.01 && Math.abs(mb.height - 792) < 0.01);
+  }
+});
+
+test('hyperlinked E-Ink & GoodNotes notebook PDF embeds exact device ratio, PrintScaling /None, and real /Link annotations', async () => {
+  for (const [device, template, tabSide] of [
+    ['remarkable2', 'dot5', 'right'],
+    ['rmpp', 'cornell', 'left'],
+    ['ipad', 'iso', 'right'],
+  ]) {
+    const bytes = await generateHyperlinkedNotebookPdfBytes({
+      device,
+      template,
+      title: '2027 Field Notebook',
+      subtitle: 'Minimalist E-Ink Grid',
+      sectionCount: 8,
+      pagesPerSection: 4,
+      sectionTitles: ['Inbox', 'Projects', 'Meetings', 'Daily', 'Ideas', 'Reading', 'Goals', 'Archive'],
+      tabSide,
+      lineColor: '#475569',
+      accentColor: '#0F172A',
+    });
+
+    const doc = await PDFDocument.load(bytes);
+    assert.equal(doc.getPageCount(), 34, `Expected 2 + 8*4 = 34 pages for ${device}`);
+    assertPdfPrintScalingNone(doc, `hyperlinked-${device}`);
+
+    const dev = EINK_DEVICES[device];
+    const mb = doc.getPage(0).getMediaBox();
+    assert.ok(Math.abs(mb.width - dev.widthMm * MM_TO_PT) < 0.02, `${device} width mismatch: ${mb.width}`);
+    assert.ok(Math.abs(mb.height - dev.heightMm * MM_TO_PT) < 0.02, `${device} height mismatch: ${mb.height}`);
+
+    // Verify Cover has 1 clickable Link annotation (Open Master Index)
+    const coverAnnots = doc.getPage(0).node.lookup(PDFName.of('Annots'));
+    assert.ok(coverAnnots instanceof PDFArray && coverAnnots.size() === 1, `${device} Cover should have 1 Link annotation`);
+
+    // Verify Master Index has 9 sidebar tabs + 8 section rows + 1 back-to-cover link = 18 Links
+    const indexAnnots = doc.getPage(1).node.lookup(PDFName.of('Annots'));
+    assert.ok(indexAnnots instanceof PDFArray && indexAnnots.size() === 18, `${device} Index should have 18 Links, got ${indexAnnots?.size?.()}`);
+
+    // Verify a middle section page has 9 sidebar tabs + Index + Prev + Next = 12 Links
+    const midAnnots = doc.getPage(5).node.lookup(PDFName.of('Annots'));
+    assert.ok(midAnnots instanceof PDFArray && midAnnots.size() === 12, `${device} Section page should have 12 Links, got ${midAnnots?.size?.()}`);
   }
 });

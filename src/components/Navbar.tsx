@@ -5,7 +5,7 @@ export function Navbar({ active }: { active?: string }) {
     { label: 'All Styles', href: '/#library', key: 'all' },
     { label: '1/4 Inch', href: '/quarter-inch-graph-paper', key: 'quarter-inch-graph-paper' },
     { label: 'Coordinate', href: '/coordinate-plane', key: 'coordinate-plane' },
-    { label: 'Dot Grid', href: '/dot-grid-paper', key: 'dot-grid-paper' },
+    { label: 'E-Ink PDF', href: '/eink-notebook', key: 'eink-notebook' },
     { label: 'Teachers', href: '/teacher-worksheets', key: 'teacher-worksheets' },
     { label: 'D&D Poster', href: '/battle-map-poster', key: 'battle-map-poster' },
     { label: 'Online Board', href: '/online-graph-paper', key: 'online-graph-paper' },

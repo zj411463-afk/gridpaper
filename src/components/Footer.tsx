@@ -77,11 +77,11 @@ export function Footer() {
           <div>
             <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Studios &amp; Print Accuracy</h3>
             <ul className="mt-2.5 space-y-1.5">
+              <li><Link href="/eink-notebook" className="font-semibold text-slate-900 hover:underline">Hyperlinked E-Ink &amp; iPad PDF</Link></li>
               <li><Link href="/teacher-worksheets" className="font-semibold text-blue-600 hover:underline">Teacher Math &amp; Trig Studio</Link></li>
               <li><Link href="/battle-map-poster" className="font-semibold text-emerald-700 hover:underline">D&amp;D Battle Map &amp; Poster Tiling</Link></li>
               <li><Link href="/online-graph-paper" className="font-semibold text-violet-700 hover:underline">Online Graph Paper Board</Link></li>
               <li><Link href="/guides/how-to-print-graph-paper-at-actual-size" className="hover:text-blue-600">100% Actual Size Print Guide</Link></li>
-              <li><a href="/pdfs/print-calibration-50mm-letter.pdf" download className="hover:text-blue-600">50 mm Calibration PDF (Letter)</a></li>
               <li><Link href="/#library" className="hover:text-blue-600">Browse All {STYLES.length} Templates</Link></li>
             </ul>
           </div>

@@ -14,35 +14,67 @@ export function SpecialtyHubsSection() {
               Dedicated Studios · 100% Free
             </span>
             <h2 id="specialty-hubs-heading" className="mt-1.5 text-[20px] font-extrabold tracking-tight text-slate-900 sm:text-[22px]">
-              Specialty Hubs: Classrooms, D&amp;D Poster Maps &amp; Online Board
+              Specialty Hubs: Classrooms, D&amp;D Maps, E-Ink Notebooks &amp; Online Board
             </h2>
           </div>
           <p className="text-[13px] text-slate-500">
-            Focused, standalone workspaces for teachers, tabletop RPG DMs, digital tablets, and browser drawing.
+            Focused, standalone workspaces—no sign-up, no watermark, exact vector scale.
           </p>
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {/* Card 1: Teacher Studio */}
+        <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Card 1: Hyperlinked E-Ink & GoodNotes Notebook */}
           <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-100 text-[18px]" aria-hidden="true">
-                🎓
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-[16px] text-white" aria-hidden="true">
+                📑
               </span>
-              <div>
-                <h3 className="text-[15px] font-bold text-slate-900">Teacher Math &amp; Trig Studio</h3>
-                <p className="text-[12px] text-slate-500">Name/Date headers · -20 to 20 · -2π to 2π</p>
+              <div className="min-w-0">
+                <h3 className="truncate text-[14.5px] font-bold text-slate-900">Hyperlinked E-Ink PDF</h3>
+                <p className="truncate text-[11.5px] text-slate-500">reMarkable · Scribe · GoodNotes</p>
               </div>
             </div>
             <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-600">
-              Dedicated classroom worksheet maker with Name / Date / Class headers, extended -20 to 20 algebra planes, labeled π/2 trig axes, and 1–50 page class sets.
+              Build a custom multi-section PDF notebook with clickable sidebar tabs, Master Index &amp; exact device ratios—zero lag, 100% free.
+            </p>
+            <div className="mt-auto flex flex-col gap-1.5 pt-3.5 text-[12.5px] font-semibold">
+              <Link
+                href="/eink-notebook"
+                className="flex items-center justify-between rounded-lg bg-slate-900 px-3 py-2 text-white transition hover:bg-slate-800"
+              >
+                <span>Build Hyperlinked Notebook</span>
+                <span>→</span>
+              </Link>
+              <a
+                href="/?style=dot&size=5&paper=a4&twoup=1#generator"
+                className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 transition hover:border-slate-900"
+              >
+                <span>2-Up A5 BuJo Cut-Sheet</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Card 2: Teacher Studio */}
+          <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-100 text-[17px]" aria-hidden="true">
+                🎓
+              </span>
+              <div className="min-w-0">
+                <h3 className="truncate text-[14.5px] font-bold text-slate-900">Teacher Math &amp; Trig</h3>
+                <p className="truncate text-[11.5px] text-slate-500">Name/Date · -20~20 · -2π~2π</p>
+              </div>
+            </div>
+            <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-600">
+              Classroom worksheet maker with Name / Date / Class headers, -20 to 20 planes, π/2 trig axes, and 1–30 page class sets.
             </p>
             <div className="mt-auto flex flex-col gap-1.5 pt-3.5 text-[12.5px] font-semibold">
               <Link
                 href="/teacher-worksheets"
                 className="flex items-center justify-between rounded-lg bg-blue-600 px-3 py-2 text-white transition hover:bg-blue-700"
               >
-                <span>Open Teacher Worksheet Studio</span>
+                <span>Open Teacher Studio</span>
                 <span>→</span>
               </Link>
               <a
@@ -50,32 +82,32 @@ export function SpecialtyHubsSection() {
                 download
                 className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 transition hover:border-blue-600 hover:text-blue-700"
               >
-                <span>Download 10-Page Teacher Pack PDF</span>
+                <span>10-Page Teacher Pack PDF</span>
                 <span>↓</span>
               </a>
             </div>
           </div>
 
-          {/* Card 2: D&D Battle Map & Poster Tiling Studio */}
+          {/* Card 3: D&D Battle Map & Poster Tiling Studio */}
           <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-100 text-[18px]" aria-hidden="true">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-100 text-[17px]" aria-hidden="true">
                 🗺️
               </span>
-              <div>
-                <h3 className="text-[15px] font-bold text-slate-900">D&amp;D Battle Map &amp; Poster Tiling</h3>
-                <p className="text-[12px] text-slate-500">2×2 / 3×2 / 3×3 Tiled PDFs · 24×36&quot; Arch D</p>
+              <div className="min-w-0">
+                <h3 className="truncate text-[14.5px] font-bold text-slate-900">D&amp;D Poster Tiling</h3>
+                <p className="truncate text-[11.5px] text-slate-500">2×2 / 3×2 / 3×3 · 24×36&quot; Arch D</p>
               </div>
             </div>
             <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-600">
-              Dedicated RPG &amp; DIY poster studio: tile true 1-inch (28 mm) battle maps across 4–9 home Letter/A4 sheets with corner trim marks, or export 24×36&quot; blueprints.
+              Tile true 1-inch (28 mm) RPG battle maps across 4–9 home Letter/A4 sheets with corner trim marks, or export 24×36&quot; blueprints.
             </p>
             <div className="mt-auto flex flex-col gap-1.5 pt-3.5 text-[12.5px] font-semibold">
               <Link
                 href="/battle-map-poster"
                 className="flex items-center justify-between rounded-lg bg-emerald-600 px-3 py-2 text-white transition hover:bg-emerald-700"
               >
-                <span>Open D&amp;D Poster Tiling Studio</span>
+                <span>Open D&amp;D Poster Studio</span>
                 <span>→</span>
               </Link>
               <a
@@ -88,35 +120,35 @@ export function SpecialtyHubsSection() {
             </div>
           </div>
 
-          {/* Card 3: Online Drawing Board & Digital E-Ink */}
+          {/* Card 4: Online Drawing Board */}
           <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-100 text-[18px]" aria-hidden="true">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-100 text-[17px]" aria-hidden="true">
                 ✏️
               </span>
-              <div>
-                <h3 className="text-[15px] font-bold text-slate-900">Online Board &amp; E-Ink Tablets</h3>
-                <p className="text-[12px] text-slate-500">Draw in browser · reMarkable · 2-Up A5</p>
+              <div className="min-w-0">
+                <h3 className="truncate text-[14.5px] font-bold text-slate-900">Online Graph Board</h3>
+                <p className="truncate text-[11.5px] text-slate-500">Fill Cells · Snap Lines · Export</p>
               </div>
             </div>
             <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-600">
-              Color cells, snap straight lines, and add text labels directly in your browser—or export crisp high-contrast templates for E-Ink tablets &amp; A5 notebooks.
+              Color squares, snap straight lines, toggle X/Y axes, and add text labels directly in your browser—then export Vector PDF or PNG.
             </p>
             <div className="mt-auto flex flex-col gap-1.5 pt-3.5 text-[12.5px] font-semibold">
               <Link
                 href="/online-graph-paper"
                 className="flex items-center justify-between rounded-lg bg-violet-600 px-3 py-2 text-white transition hover:bg-violet-700"
               >
-                <span>Open Online Graph Paper Board</span>
+                <span>Open Online Board</span>
                 <span>→</span>
               </Link>
-              <a
-                href="/?style=dot&size=5&paper=a4&twoup=1#generator"
+              <Link
+                href="/coordinate-plane"
                 className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 transition hover:border-violet-600 hover:text-violet-700"
               >
-                <span>2-Up A5 BuJo Cut-Sheet (A4)</span>
+                <span>Printable X/Y Coordinate PDFs</span>
                 <span>→</span>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
