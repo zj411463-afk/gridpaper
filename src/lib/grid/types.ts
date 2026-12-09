@@ -1,6 +1,16 @@
 export type GridCategory = 'math' | 'draw' | 'write' | 'craft' | 'plan';
 
-export type PaperId = 'letter' | 'a4' | 'a5' | 'legal' | 'tabloid' | 'a3';
+export type PaperId =
+  | 'letter'
+  | 'a4'
+  | 'a5'
+  | 'legal'
+  | 'tabloid'
+  | 'a3'
+  | 'remarkable'
+  | 'supernote'
+  | 'scribe'
+  | 'ipad';
 export type Orientation = 'p' | 'l';
 export type MarginPreset = 'standard' | 'narrow' | 'full';
 
@@ -10,6 +20,7 @@ export interface PaperSpec {
   label: string;
   widthMm: number;
   heightMm: number;
+  category?: 'print' | 'digital';
 }
 
 export interface GridConfig {
@@ -23,6 +34,10 @@ export interface GridConfig {
   header: boolean;
   calibration?: boolean;
   bindingMargin?: boolean;
+  bindingSide?: 'left' | 'right';
+  duplexMirror?: boolean;
+  twoUpA5?: boolean;
+  opacity?: number;
   quadrantLabels?: boolean;
   marginMm?: number;
 }

@@ -31,11 +31,18 @@ const PAPER_PILLS: { id: PaperId; short: string }[] = [
   { id: 'letter', short: 'Letter' },
   { id: 'a4', short: 'A4' },
   { id: 'a5', short: 'A5' },
-  { id: 'legal', short: 'Legal' },
   { id: 'tabloid', short: '11×17' },
+  { id: 'remarkable', short: 'reMarkable' },
+  { id: 'ipad', short: 'iPad' },
 ];
 
 const PAGE_COPY_CHOICES = [1, 5, 10, 25] as const;
+
+const OPACITY_CHOICES = [
+  { label: 'Faint 45%', value: 0.45 },
+  { label: 'Soft 75%', value: 0.75 },
+  { label: '100%', value: 1 },
+] as const;
 
 export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition }) {
   const [paper, setPaper] = useState<PaperId>(preset.config.paper ?? 'letter');
@@ -45,7 +52,11 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
   const [color, setColor] = useState<string>(preset.config.color ?? '#93C5FD');
   const [styleId, setStyleId] = useState<string>(preset.config.styleId ?? 'square');
   const [pageCount, setPageCount] = useState<number>(1);
+  const [header, setHeader] = useState<boolean>(false);
   const [bindingMargin, setBindingMargin] = useState<boolean>(false);
+  const [duplexMirror, setDuplexMirror] = useState<boolean>(false);
+  const [twoUpA5, setTwoUpA5] = useState<boolean>(false);
+  const [opacity, setOpacity] = useState<number>(1);
   const [quadrantLabels, setQuadrantLabels] = useState<boolean>(false);
   const [calibration, setCalibration] = useState<boolean>(false);
 
@@ -62,9 +73,12 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       color,
       weight: 0.85,
       major: preset.config.major ?? true,
-      header: false,
+      header,
       calibration,
       bindingMargin,
+      duplexMirror: bindingMargin && duplexMirror,
+      twoUpA5: (paper === 'a4' || paper === 'letter') && twoUpA5,
+      opacity,
       quadrantLabels: supportsQuadrantLabels && quadrantLabels,
       marginMm,
     }),
@@ -75,8 +89,12 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       orient,
       sizeMm,
       color,
+      header,
       calibration,
       bindingMargin,
+      duplexMirror,
+      twoUpA5,
+      opacity,
       supportsQuadrantLabels,
       quadrantLabels,
       marginMm,
@@ -84,16 +102,23 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
   );
 
   const scene = useMemo(() => buildGridScene(config), [config]);
+  const evenScene = useMemo(() => {
+    if (!config.bindingMargin || !config.duplexMirror || pageCount <= 1 || config.twoUpA5) {
+      return undefined;
+    }
+    return buildGridScene({ ...config, bindingSide: 'right' });
+  }, [config, pageCount]);
 
   const previewSize = useMemo(() => {
-    const maxW = orient === 'l' ? 560 : 420;
+    const isWide = scene.widthMm > scene.heightMm;
+    const maxW = isWide ? 560 : 420;
     const maxH = 540;
     const scale = Math.min(maxW / scene.widthMm, maxH / scene.heightMm);
     return {
       width: Math.round(scene.widthMm * scale),
       height: Math.round(scene.heightMm * scale),
     };
-  }, [scene.widthMm, scene.heightMm, orient]);
+  }, [scene.widthMm, scene.heightMm]);
 
   const activeColorName =
     LINE_COLORS.find((lc) => lc.hex.toLowerCase() === color.toLowerCase())?.name ?? color.toUpperCase();
@@ -278,26 +303,46 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
 
           <div>
             <div className="mb-1.5 flex items-center justify-between text-[12px]">
-              <span className="font-semibold tracking-wider text-slate-600 uppercase">Line Color</span>
-              <span className="font-medium text-slate-500">{activeColorName}</span>
+              <span className="font-semibold tracking-wider text-slate-600 uppercase">Line Color &amp; Opacity</span>
+              <span className="font-medium text-slate-500">
+                {activeColorName} · {Math.round(opacity * 100)}%
+              </span>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              {LINE_COLORS.map((lc) => {
-                const selected = color.toLowerCase() === lc.hex.toLowerCase();
-                return (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                {LINE_COLORS.map((lc) => {
+                  const selected = color.toLowerCase() === lc.hex.toLowerCase();
+                  return (
+                    <button
+                      key={lc.hex}
+                      type="button"
+                      aria-label={lc.name}
+                      title={lc.name}
+                      onClick={() => setColor(lc.hex)}
+                      style={{ backgroundColor: lc.hex }}
+                      className={`h-6 w-6 cursor-pointer rounded-full border-2 border-white transition ${
+                        selected ? 'ring-2 ring-blue-600' : 'ring-1 ring-slate-200 hover:scale-105'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              <div className="grid grid-cols-3 rounded-[9px] border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
+                {OPACITY_CHOICES.map((oc) => (
                   <button
-                    key={lc.hex}
+                    key={oc.label}
                     type="button"
-                    aria-label={lc.name}
-                    title={lc.name}
-                    onClick={() => setColor(lc.hex)}
-                    style={{ backgroundColor: lc.hex }}
-                    className={`h-7 w-7 cursor-pointer rounded-full border-2 border-white transition ${
-                      selected ? 'ring-2 ring-blue-600' : 'ring-1 ring-slate-200 hover:scale-105'
+                    onClick={() => setOpacity(oc.value)}
+                    className={`cursor-pointer rounded-[6px] px-2 py-0.5 transition ${
+                      Math.abs(opacity - oc.value) < 0.02
+                        ? 'bg-white font-semibold text-slate-900 shadow-xs'
+                        : 'font-medium text-slate-600'
                     }`}
-                  />
-                );
-              })}
+                  >
+                    {oc.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -305,12 +350,46 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
-                checked={bindingMargin}
-                onChange={(e) => setBindingMargin(e.target.checked)}
+                checked={header}
+                onChange={(e) => setHeader(e.target.checked)}
                 className="h-4 w-4 rounded accent-blue-600"
               />
-              3-hole punch margin (+15 mm)
+              Name &amp; Date header
             </label>
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={bindingMargin}
+                onChange={(e) => {
+                  setBindingMargin(e.target.checked);
+                  if (!e.target.checked) setDuplexMirror(false);
+                }}
+                className="h-4 w-4 rounded accent-blue-600"
+              />
+              3-hole punch (+15 mm)
+            </label>
+            {bindingMargin && pageCount > 1 ? (
+              <label className="flex cursor-pointer items-center gap-2 font-medium text-blue-700">
+                <input
+                  type="checkbox"
+                  checked={duplexMirror}
+                  onChange={(e) => setDuplexMirror(e.target.checked)}
+                  className="h-4 w-4 rounded accent-blue-600"
+                />
+                Mirror even pages
+              </label>
+            ) : null}
+            {paper === 'a4' || paper === 'letter' ? (
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={twoUpA5}
+                  onChange={(e) => setTwoUpA5(e.target.checked)}
+                  className="h-4 w-4 rounded accent-blue-600"
+                />
+                2-Up {paper === 'a4' ? 'A5' : 'Half-Letter'} cut-sheet
+              </label>
+            ) : null}
             {supportsQuadrantLabels ? (
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -335,8 +414,9 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
 
           <ExportButtons
             scene={scene}
+            evenScene={evenScene}
             config={config}
-            fileStem={fileStem}
+            fileStem={config.twoUpA5 ? `${fileStem}-2up` : fileStem}
             title={preset.h1}
             pageCount={pageCount}
             stacked
@@ -460,7 +540,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             <dd className="text-right font-semibold text-slate-800">{PAPERS[paper].label}</dd>
             <dt className="text-slate-400">Margin</dt>
             <dd className="text-right font-semibold text-slate-800">
-              {formatMarginLabel(paper, marginPreset, bindingMargin)}
+              {formatMarginLabel(paper, marginPreset, bindingMargin, duplexMirror && pageCount > 1)}
             </dd>
             <dt className="text-slate-400">Export Format</dt>
             <dd className="text-right font-semibold text-slate-800">Vector PDF (1–50p) / 300 DPI PNG / SVG</dd>
@@ -472,8 +552,9 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
 
       <MobileStickyExportBar
         scene={scene}
+        evenScene={evenScene}
         config={config}
-        fileStem={marginPreset !== 'standard' ? `${preset.slug}-${marginPreset}` : preset.slug}
+        fileStem={config.twoUpA5 ? `${fileStem}-2up` : fileStem}
         title={preset.h1}
         pageCount={pageCount}
       />

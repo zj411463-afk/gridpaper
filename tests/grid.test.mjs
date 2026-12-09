@@ -14,6 +14,7 @@ const {
   getAllPresetPages,
   findPresetBySlug,
   buildGridScene,
+  blendWithWhite,
   getMajorInterval,
   getMarginMm,
   renderSceneToSvgDocument,
@@ -166,7 +167,7 @@ test('isometric and triangle grids have exact 30/60 degree geometry with zero cu
   }
 });
 
-test('all 6 paper sizes x 2 orientations produce exact PDF MediaBox/CropBox/TrimBox and PrintScaling /None', async () => {
+test('all 10 paper sizes (6 print + 4 digital) x 2 orientations produce exact PDF MediaBox/CropBox/TrimBox and PrintScaling /None', async () => {
   const expectedPts = {
     letter: [612, 792],
     a4: [210 * MM_TO_PT, 297 * MM_TO_PT],
@@ -174,6 +175,10 @@ test('all 6 paper sizes x 2 orientations produce exact PDF MediaBox/CropBox/Trim
     legal: [612, 1008],
     tabloid: [792, 1224],
     a3: [297 * MM_TO_PT, 420 * MM_TO_PT],
+    remarkable: [157 * MM_TO_PT, 209 * MM_TO_PT],
+    supernote: [157 * MM_TO_PT, 210 * MM_TO_PT],
+    scribe: [155 * MM_TO_PT, 207 * MM_TO_PT],
+    ipad: [165 * MM_TO_PT, 220 * MM_TO_PT],
   };
 
   for (const paper of Object.keys(PAPERS)) {
@@ -437,4 +442,96 @@ test('all 23 prebuilt static PDFs (including 10-page Teacher Pack) and 7 preview
       assert.ok(Math.abs(trim.width - expW) < 0.005 && Math.abs(trim.height - expH) < 0.005, `${relPath} p${pi + 1} TrimBox mismatch`);
     }
   }
+});
+
+test('digital tablet & E-Ink presets, 3mm/4mm spacing, and opacity blending generate valid vector PDFs', async () => {
+  assert.equal(blendWithWhite('#1E293B', 1), '#1E293B');
+  const faded = blendWithWhite('#000000', 0.5);
+  assert.equal(faded, '#808080', `Expected #808080 at 50% opacity, got ${faded}`);
+
+  for (const paper of ['remarkable', 'supernote', 'scribe', 'ipad']) {
+    for (const sizeMm of [3, 4]) {
+      const scene = buildGridScene({
+        styleId: 'dot',
+        sizeMm,
+        paper,
+        orient: 'p',
+        color: '#1E293B',
+        opacity: 0.75,
+        weight: 0.85,
+        major: false,
+        header: false,
+      });
+      assert.ok(scene.commands.length > 200, `${paper} ${sizeMm}mm should draw dense dot matrix`);
+      const pdfBytes = await generateVectorPdfBytes(scene, `${paper}-${sizeMm}mm`);
+      const doc = await PDFDocument.load(pdfBytes);
+      assertPdfPrintScalingNone(doc, `${paper}-${sizeMm}mm`);
+      const media = doc.getPage(0).getMediaBox();
+      assert.ok(Math.abs(media.width - PAPERS[paper].widthMm * MM_TO_PT) < 0.01);
+      assert.ok(Math.abs(media.height - PAPERS[paper].heightMm * MM_TO_PT) < 0.01);
+    }
+  }
+});
+
+test('2-Up A5 and Half-Letter cut-sheets produce landscape PDFs with exact center cut line and clipped halves', async () => {
+  for (const [paper, expW, expH] of [
+    ['a4', 297, 210],
+    ['letter', 279.4, 215.9],
+  ]) {
+    for (const styleId of ['dot', 'square', 'iso']) {
+      const scene = buildGridScene({
+        styleId,
+        sizeMm: 5,
+        paper,
+        orient: 'p',
+        color: '#93C5FD',
+        opacity: 0.6,
+        weight: 0.85,
+        major: true,
+        header: false,
+        twoUpA5: true,
+      });
+      assert.equal(scene.widthMm, expW);
+      assert.equal(scene.heightMm, expH);
+      const midX = Math.round((expW / 2) * 10000) / 10000;
+      const cutLine = scene.commands.find(
+        (c) => c.kind === 'line' && Math.abs(c.x1 - midX) < 0.001 && Math.abs(c.x2 - midX) < 0.001 && c.dashMm,
+      );
+      assert.ok(cutLine, `Missing dashed center cut line for 2-Up ${paper} ${styleId}`);
+      // Ensure no diagonal line crosses the center cut line
+      const crossing = scene.commands.filter(
+        (c) => c.kind === 'line' && ((c.x1 < midX - 0.1 && c.x2 > midX + 0.1) || (c.x2 < midX - 0.1 && c.x1 > midX + 0.1)),
+      );
+      assert.equal(crossing.length, 0, `Lines crossed center cut line on 2-Up ${paper} ${styleId}`);
+    }
+  }
+});
+
+test('duplex mirror binding margins alternate left/right across odd and even pages in compact PDF', async () => {
+  const base = {
+    styleId: 'square',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.85,
+    major: true,
+    header: false,
+    bindingMargin: true,
+    duplexMirror: true,
+    marginMm: 12.7,
+  };
+  const oddScene = buildGridScene({ ...base, bindingSide: 'left' });
+  const evenScene = buildGridScene({ ...base, bindingSide: 'right' });
+
+  assert.ok(Math.abs(oddScene.clipBox.x - 27.7) < 0.001, `Odd page left margin should be 27.7 mm, got ${oddScene.clipBox.x}`);
+  assert.ok(Math.abs(evenScene.clipBox.x - 12.7) < 0.001, `Even page left margin should be 12.7 mm, got ${evenScene.clipBox.x}`);
+  const evenRightMargin = evenScene.widthMm - (evenScene.clipBox.x + evenScene.clipBox.w);
+  assert.ok(Math.abs(evenRightMargin - 27.7) < 0.001, `Even page right margin should be 27.7 mm, got ${evenRightMargin}`);
+
+  const pdfBytes = await generateVectorPdfBytes(oddScene, 'Duplex Mirror 6p', 6, evenScene);
+  const doc = await PDFDocument.load(pdfBytes);
+  assert.equal(doc.getPageCount(), 6);
+  assertPdfPrintScalingNone(doc, 'Duplex Mirror 6p');
+  assert.ok(pdfBytes.length < 25000, `Expected compact 6-page duplex PDF < 25 KB, got ${pdfBytes.length}`);
 });

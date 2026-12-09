@@ -10,6 +10,7 @@ import type { GridConfig, GridScene } from '@/lib/grid/types';
 
 interface ExportButtonsProps {
   scene: GridScene;
+  evenScene?: GridScene;
   config: GridConfig;
   fileStem: string;
   title: string;
@@ -19,6 +20,7 @@ interface ExportButtonsProps {
 
 export function ExportButtons({
   scene,
+  evenScene,
   config,
   fileStem,
   title,
@@ -34,7 +36,7 @@ export function ExportButtons({
     setBusy('pdf');
     try {
       const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
-      const bytes = await generateVectorPdfBytes(scene, title, pageCount);
+      const bytes = await generateVectorPdfBytes(scene, title, pageCount, evenScene);
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
       triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), pdfFilename);
@@ -158,6 +160,7 @@ export function ExportButtons({
 
 export function MobileStickyExportBar({
   scene,
+  evenScene,
   config,
   fileStem,
   title,
@@ -172,7 +175,7 @@ export function MobileStickyExportBar({
     setBusy(true);
     try {
       const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
-      const bytes = await generateVectorPdfBytes(scene, title, pageCount);
+      const bytes = await generateVectorPdfBytes(scene, title, pageCount, evenScene);
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
       triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), pdfFilename);

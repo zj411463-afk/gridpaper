@@ -35,6 +35,9 @@ const DEFAULT_CONFIG: GridConfig = {
   header: false,
   calibration: false,
   bindingMargin: false,
+  duplexMirror: false,
+  twoUpA5: false,
+  opacity: 1,
   quadrantLabels: false,
 };
 
@@ -135,6 +138,12 @@ export function GeneratorApp() {
       if (calParam === '1') next.calibration = true;
       if (bindParam === '1') next.bindingMargin = true;
       if (quadParam === '1') next.quadrantLabels = true;
+      if (params.get('twoup') === '1') next.twoUpA5 = true;
+      if (params.get('duplex') === '1') next.duplexMirror = true;
+      const opParam = params.get('opacity');
+      if (opParam && !Number.isNaN(Number(opParam))) {
+        next.opacity = Math.max(0.2, Math.min(1, Number(opParam)));
+      }
       return next;
     });
     setHydrated(true);
@@ -152,6 +161,9 @@ export function GeneratorApp() {
     if (config.header) params.set('header', '1');
     if (config.calibration) params.set('cal', '1');
     if (config.bindingMargin) params.set('bind', '1');
+    if (config.duplexMirror) params.set('duplex', '1');
+    if (config.twoUpA5) params.set('twoup', '1');
+    if ((config.opacity ?? 1) < 0.99) params.set('opacity', String(config.opacity));
     if (config.quadrantLabels) params.set('quad', '1');
     if (pageCount > 1) params.set('pages', String(pageCount));
     const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
@@ -168,17 +180,24 @@ export function GeneratorApp() {
 
   const activeStyle = useMemo(() => findStyleById(config.styleId), [config.styleId]);
   const scene = useMemo(() => buildGridScene(effectiveConfig), [effectiveConfig]);
+  const evenScene = useMemo(() => {
+    if (!effectiveConfig.bindingMargin || !effectiveConfig.duplexMirror || pageCount <= 1 || effectiveConfig.twoUpA5) {
+      return undefined;
+    }
+    return buildGridScene({ ...effectiveConfig, bindingSide: 'right' });
+  }, [effectiveConfig, pageCount]);
   const majorEvery = useMemo(() => getMajorInterval(config.sizeMm), [config.sizeMm]);
 
   const previewSize = useMemo(() => {
-    const maxW = config.orient === 'l' ? 540 : 390;
+    const isWide = scene.widthMm > scene.heightMm;
+    const maxW = isWide ? 540 : 390;
     const maxH = 510;
     const scale = Math.min(maxW / scene.widthMm, maxH / scene.heightMm);
     return {
       width: Math.round(scene.widthMm * scale),
       height: Math.round(scene.heightMm * scale),
     };
-  }, [scene.widthMm, scene.heightMm, config.orient]);
+  }, [scene.widthMm, scene.heightMm]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredStyles = useMemo(() => {
@@ -364,7 +383,7 @@ export function GeneratorApp() {
             className="mt-7 grid overflow-hidden rounded-[18px] border border-slate-200 bg-white text-left shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-20px_rgba(15,23,42,0.18)] lg:grid-cols-[415px_1fr]"
           >
             {/* Left Controls */}
-            <div className="flex flex-col gap-3.5 border-b border-slate-200 p-5 sm:p-6 lg:border-r lg:border-b-0">
+            <div className="flex min-w-0 flex-col gap-3.5 border-b border-slate-200 p-5 sm:p-6 lg:border-r lg:border-b-0">
               <div>
                 <div className="mb-2 flex items-center justify-between text-[12px] font-semibold tracking-wider text-slate-600 uppercase">
                   <span>Paper &amp; Table Style ({STYLES.length})</span>
@@ -504,14 +523,34 @@ export function GeneratorApp() {
                   <select
                     id="gp-paper"
                     value={config.paper}
-                    onChange={(e) => setConfig((prev) => ({ ...prev, paper: e.target.value as PaperId }))}
+                    onChange={(e) => {
+                      const nextPaper = e.target.value as PaperId;
+                      setConfig((prev) => ({
+                        ...prev,
+                        paper: nextPaper,
+                        twoUpA5: nextPaper === 'a4' || nextPaper === 'letter' ? prev.twoUpA5 : false,
+                      }));
+                    }}
                     className="w-full cursor-pointer rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-[13.5px] font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
                   >
-                    {Object.values(PAPERS).map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label}
-                      </option>
-                    ))}
+                    <optgroup label="Print Paper">
+                      {Object.values(PAPERS)
+                        .filter((p) => p.category !== 'digital')
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="Digital Tablets &amp; E-Ink">
+                      {Object.values(PAPERS)
+                        .filter((p) => p.category === 'digital')
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                    </optgroup>
                   </select>
                 </div>
               </div>
@@ -604,7 +643,7 @@ export function GeneratorApp() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-[1fr_92px_92px] items-end gap-2.5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_144px_86px] sm:items-end sm:gap-2">
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-1 text-[11.5px]">
                     <span className="font-semibold tracking-wider text-slate-600 uppercase">Line Color</span>
@@ -643,20 +682,37 @@ export function GeneratorApp() {
                   </div>
                 </div>
 
-                <div>
-                  <label htmlFor="gp-weight" className="mb-1 block text-[11px] font-semibold tracking-wider text-slate-600 uppercase">
-                    Wt · {config.weight.toFixed(1)}
-                  </label>
-                  <input
-                    id="gp-weight"
-                    type="range"
-                    min={0.4}
-                    max={1.8}
-                    step={0.1}
-                    value={config.weight}
-                    onChange={(e) => setConfig((prev) => ({ ...prev, weight: Number(e.target.value) }))}
-                    className="mb-1.5 w-full cursor-pointer accent-blue-600"
-                  />
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="gp-weight" className="mb-1 block text-[11px] font-semibold tracking-wider text-slate-600 uppercase">
+                      Wt · {config.weight.toFixed(1)}
+                    </label>
+                    <input
+                      id="gp-weight"
+                      type="range"
+                      min={0.4}
+                      max={1.8}
+                      step={0.1}
+                      value={config.weight}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, weight: Number(e.target.value) }))}
+                      className="mb-1.5 w-full cursor-pointer accent-blue-600"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="gp-opacity" className="mb-1 block text-[11px] font-semibold tracking-wider text-slate-600 uppercase">
+                      Op · {Math.round((config.opacity ?? 1) * 100)}%
+                    </label>
+                    <input
+                      id="gp-opacity"
+                      type="range"
+                      min={0.2}
+                      max={1}
+                      step={0.05}
+                      value={config.opacity ?? 1}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, opacity: Number(e.target.value) }))}
+                      className="mb-1.5 w-full cursor-pointer accent-blue-600"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -701,11 +757,39 @@ export function GeneratorApp() {
                   <input
                     type="checkbox"
                     checked={Boolean(config.bindingMargin)}
-                    onChange={(e) => setConfig((prev) => ({ ...prev, bindingMargin: e.target.checked }))}
+                    onChange={(e) =>
+                      setConfig((prev) => ({
+                        ...prev,
+                        bindingMargin: e.target.checked,
+                        duplexMirror: e.target.checked ? prev.duplexMirror : false,
+                      }))
+                    }
                     className="h-3.5 w-3.5 rounded accent-blue-600"
                   />
                   3-hole punch
                 </label>
+                {config.bindingMargin && pageCount > 1 ? (
+                  <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-blue-700">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(config.duplexMirror)}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, duplexMirror: e.target.checked }))}
+                      className="h-3.5 w-3.5 rounded accent-blue-600"
+                    />
+                    Mirror even pages
+                  </label>
+                ) : null}
+                {config.paper === 'a4' || config.paper === 'letter' ? (
+                  <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-slate-800">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(config.twoUpA5)}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, twoUpA5: e.target.checked }))}
+                      className="h-3.5 w-3.5 rounded accent-blue-600"
+                    />
+                    2-Up {config.paper === 'a4' ? 'A5' : 'Half-Letter'} cut-sheet
+                  </label>
+                ) : null}
                 <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
                   <input
                     type="checkbox"
@@ -730,7 +814,7 @@ export function GeneratorApp() {
             </div>
 
             {/* Right Preview Stage */}
-            <div className="stage-dots flex flex-col items-center justify-between p-5 sm:p-7">
+            <div className="stage-dots flex min-w-0 flex-col items-center justify-between p-5 sm:p-7">
               <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-2 text-[12.5px] text-slate-500">
                 <span>
                   Preview ·{' '}
@@ -760,8 +844,9 @@ export function GeneratorApp() {
               <div className="mt-5 flex flex-col items-center gap-3">
                 <ExportButtons
                   scene={scene}
+                  evenScene={evenScene}
                   config={effectiveConfig}
-                  fileStem={activeFileStem}
+                  fileStem={config.twoUpA5 ? `${activeFileStem}-2up` : activeFileStem}
                   title={`${activeStyle.name} (${sizeLabel})`}
                   pageCount={pageCount}
                 />
@@ -922,8 +1007,9 @@ export function GeneratorApp() {
 
       <MobileStickyExportBar
         scene={scene}
-        config={config}
-        fileStem={activeFileStem}
+        evenScene={evenScene}
+        config={effectiveConfig}
+        fileStem={config.twoUpA5 ? `${activeFileStem}-2up` : activeFileStem}
         title={activeStyle.name}
         pageCount={pageCount}
       />

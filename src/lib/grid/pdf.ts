@@ -196,6 +196,7 @@ export async function generateVectorPdfBytes(
   scene: GridScene,
   title = 'MMGrid',
   pageCount = 1,
+  evenScene?: GridScene,
 ): Promise<Uint8Array> {
   const copies = Math.max(1, Math.min(50, Math.round(pageCount)));
   const { doc, fontRegular, fontItalic } = await createBasePdfDocument(title);
@@ -208,13 +209,32 @@ export async function generateVectorPdfBytes(
   drawSceneOnPage(firstPage, scene, fontRegular, fontItalic);
 
   if (copies > 1) {
-    // Reuse page 1 as a single shared Form XObject so 50-page class sets stay tiny and fast
-    const embedded = await doc.embedPage(firstPage);
-    for (let i = 1; i < copies; i++) {
-      const p = doc.addPage([pageW, pageH]);
-      p.setCropBox(0, 0, pageW, pageH);
-      p.setTrimBox(0, 0, pageW, pageH);
-      p.drawPage(embedded, { x: 0, y: 0, width: pageW, height: pageH });
+    if (evenScene) {
+      // Duplex mirror mode: embed odd page 1 & even page 2 as 2 shared Form XObjects
+      const secondPage = doc.addPage([pageW, pageH]);
+      secondPage.setCropBox(0, 0, pageW, pageH);
+      secondPage.setTrimBox(0, 0, pageW, pageH);
+      drawSceneOnPage(secondPage, evenScene, fontRegular, fontItalic);
+
+      if (copies > 2) {
+        const oddEmbedded = await doc.embedPage(firstPage);
+        const evenEmbedded = await doc.embedPage(secondPage);
+        for (let i = 2; i < copies; i++) {
+          const p = doc.addPage([pageW, pageH]);
+          p.setCropBox(0, 0, pageW, pageH);
+          p.setTrimBox(0, 0, pageW, pageH);
+          p.drawPage(i % 2 === 0 ? oddEmbedded : evenEmbedded, { x: 0, y: 0, width: pageW, height: pageH });
+        }
+      }
+    } else {
+      // Reuse page 1 as a single shared Form XObject so 50-page class sets stay tiny and fast
+      const embedded = await doc.embedPage(firstPage);
+      for (let i = 1; i < copies; i++) {
+        const p = doc.addPage([pageW, pageH]);
+        p.setCropBox(0, 0, pageW, pageH);
+        p.setTrimBox(0, 0, pageW, pageH);
+        p.drawPage(embedded, { x: 0, y: 0, width: pageW, height: pageH });
+      }
     }
   }
 

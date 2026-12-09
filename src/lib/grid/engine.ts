@@ -1,12 +1,16 @@
 import type { DrawCommand, GridConfig, GridScene, MarginPreset, Orientation, PaperId, PaperSpec } from './types';
 
 export const PAPERS: Record<PaperId, PaperSpec> = {
-  letter: { id: 'letter', name: 'Letter', label: 'Letter · 8.5 × 11 in', widthMm: 215.9, heightMm: 279.4 },
-  a4: { id: 'a4', name: 'A4', label: 'A4 · 210 × 297 mm', widthMm: 210, heightMm: 297 },
-  a5: { id: 'a5', name: 'A5', label: 'A5 · 148 × 210 mm', widthMm: 148, heightMm: 210 },
-  legal: { id: 'legal', name: 'Legal', label: 'Legal · 8.5 × 14 in', widthMm: 215.9, heightMm: 355.6 },
-  tabloid: { id: 'tabloid', name: 'Tabloid', label: 'Tabloid · 11 × 17 in', widthMm: 279.4, heightMm: 431.8 },
-  a3: { id: 'a3', name: 'A3', label: 'A3 · 297 × 420 mm', widthMm: 297, heightMm: 420 },
+  letter: { id: 'letter', name: 'Letter', label: 'Letter · 8.5 × 11 in', widthMm: 215.9, heightMm: 279.4, category: 'print' },
+  a4: { id: 'a4', name: 'A4', label: 'A4 · 210 × 297 mm', widthMm: 210, heightMm: 297, category: 'print' },
+  a5: { id: 'a5', name: 'A5', label: 'A5 · 148 × 210 mm', widthMm: 148, heightMm: 210, category: 'print' },
+  legal: { id: 'legal', name: 'Legal', label: 'Legal · 8.5 × 14 in', widthMm: 215.9, heightMm: 355.6, category: 'print' },
+  tabloid: { id: 'tabloid', name: 'Tabloid', label: 'Tabloid · 11 × 17 in', widthMm: 279.4, heightMm: 431.8, category: 'print' },
+  a3: { id: 'a3', name: 'A3', label: 'A3 · 297 × 420 mm', widthMm: 297, heightMm: 420, category: 'print' },
+  remarkable: { id: 'remarkable', name: 'reMarkable', label: 'reMarkable 2 / Paper Pro (3:4)', widthMm: 157, heightMm: 209, category: 'digital' },
+  supernote: { id: 'supernote', name: 'Supernote', label: 'Supernote A5X / Manta (3:4)', widthMm: 157, heightMm: 210, category: 'digital' },
+  scribe: { id: 'scribe', name: 'Kindle Scribe', label: 'Kindle Scribe (3:4)', widthMm: 155, heightMm: 207, category: 'digital' },
+  ipad: { id: 'ipad', name: 'iPad / GoodNotes', label: 'iPad / GoodNotes (3:4)', widthMm: 165, heightMm: 220, category: 'digital' },
 };
 
 export const MARGIN_PRESETS: { id: MarginPreset; label: string; shortLabel: string }[] = [
@@ -15,15 +19,35 @@ export const MARGIN_PRESETS: { id: MarginPreset; label: string; shortLabel: stri
   { id: 'full', label: 'Full Page', shortLabel: 'Full Page' },
 ];
 
+export function isMetricPaper(paper: PaperId): boolean {
+  return (
+    paper === 'a4' ||
+    paper === 'a3' ||
+    paper === 'a5' ||
+    paper === 'remarkable' ||
+    paper === 'supernote' ||
+    paper === 'scribe' ||
+    paper === 'ipad'
+  );
+}
+
 export function getMarginMm(paper: PaperId, preset: MarginPreset = 'standard'): number {
-  const isMetric = paper === 'a4' || paper === 'a3' || paper === 'a5';
+  const isMetric = isMetricPaper(paper);
+  const isDigital = PAPERS[paper]?.category === 'digital';
   if (preset === 'full') return 3;
   if (preset === 'narrow') return isMetric ? 5 : 6.35;
+  if (isDigital) return 8;
   return isMetric ? 10 : 12.7;
 }
 
-export function formatMarginLabel(paper: PaperId, preset: MarginPreset = 'standard', bindingMargin = false): string {
-  const isMetric = paper === 'a4' || paper === 'a3' || paper === 'a5';
+export function formatMarginLabel(
+  paper: PaperId,
+  preset: MarginPreset = 'standard',
+  bindingMargin = false,
+  duplexMirror = false,
+): string {
+  const isMetric = isMetricPaper(paper);
+  const isDigital = PAPERS[paper]?.category === 'digital';
   const base =
     preset === 'full'
       ? '3 mm (Full Page)'
@@ -31,10 +55,13 @@ export function formatMarginLabel(paper: PaperId, preset: MarginPreset = 'standa
         ? isMetric
           ? '5 mm (Narrow)'
           : '0.25 in (6.35 mm)'
-        : isMetric
-          ? '10 mm'
-          : '0.5 in (12.7 mm)';
-  return bindingMargin ? `${base} + 15 mm left punch` : base;
+        : isDigital
+          ? '8 mm (Tablet)'
+          : isMetric
+            ? '10 mm'
+            : '0.5 in (12.7 mm)';
+  if (!bindingMargin) return base;
+  return duplexMirror ? `${base} + 15 mm duplex mirror` : `${base} + 15 mm left punch`;
 }
 
 export const GRID_SIZES = [
@@ -45,6 +72,8 @@ export const GRID_SIZES = [
   { label: '1 inch', mm: 25.4, unit: 'in' },
   { label: '1 mm', mm: 1, unit: 'mm' },
   { label: '2 mm', mm: 2, unit: 'mm' },
+  { label: '3 mm', mm: 3, unit: 'mm' },
+  { label: '4 mm', mm: 4, unit: 'mm' },
   { label: '5 mm', mm: 5, unit: 'mm' },
   { label: '1 cm', mm: 10, unit: 'mm' },
 ] as const;
@@ -53,6 +82,7 @@ export const LINE_COLORS = [
   { name: 'Classic Blue', hex: '#93C5FD' },
   { name: 'Low-Ink Gray', hex: '#B6C2D2' },
   { name: 'Copier Black', hex: '#64748B' },
+  { name: 'E-Ink High Contrast', hex: '#1E293B' },
   { name: 'Engineering Green', hex: '#86C9A0' },
   { name: 'Coral Red', hex: '#F4A3B0' },
   { name: 'Warm Amber', hex: '#E7B94A' },
@@ -61,6 +91,17 @@ export const LINE_COLORS = [
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 const round4 = (v: number): number => Math.round(v * 10000) / 10000;
+
+export function blendWithWhite(hex: string, opacity = 1): string {
+  const alpha = Math.max(0.15, Math.min(1, opacity));
+  if (alpha >= 0.999) return hex;
+  const clean = hex.startsWith('#') ? hex.slice(1) : hex;
+  const n = parseInt(clean, 16);
+  const r = Math.round(((n >> 16) & 255) * alpha + 255 * (1 - alpha));
+  const g = Math.round(((n >> 8) & 255) * alpha + 255 * (1 - alpha));
+  const b = Math.round((n & 255) * alpha + 255 * (1 - alpha));
+  return `#${[r, g, b].map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('')}`;
+}
 
 export function darkenHex(hex: string, factor = 0.7): string {
   const clean = hex.startsWith('#') ? hex.slice(1) : hex;
@@ -80,6 +121,8 @@ export function getMajorInterval(sizeMm: number): number {
     [25.4, 0],  // 1 inch -> no sub-grid bolding needed
     [1, 10],    // 1 mm -> every 1 cm (10 squares)
     [2, 5],     // 2 mm -> every 1 cm (5 squares)
+    [3, 5],     // 3 mm -> every 15 mm (5 squares)
+    [4, 5],     // 4 mm -> every 20 mm (5 squares)
     [5, 2],     // 5 mm -> every 1 cm (2 squares)
     [10, 5],    // 1 cm -> every 5 cm (5 squares)
   ];
@@ -94,22 +137,188 @@ export function getPaperDimensions(paper: PaperId, orient: Orientation): [number
   return orient === 'l' ? [spec.heightMm, spec.widthMm] : [spec.widthMm, spec.heightMm];
 }
 
+function clipSegmentToBox(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  box: { x: number; y: number; w: number; h: number },
+): [number, number, number, number] | null {
+  const xmin = box.x;
+  const xmax = box.x + box.w;
+  const ymin = box.y;
+  const ymax = box.y + box.h;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  let t0 = 0;
+  let t1 = 1;
+  const checks: [number, number][] = [
+    [-dx, x1 - xmin],
+    [dx, xmax - x1],
+    [-dy, y1 - ymin],
+    [dy, ymax - y1],
+  ];
+  for (const [p, q] of checks) {
+    if (Math.abs(p) < 1e-9) {
+      if (q < 0) return null;
+    } else {
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return null;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return null;
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+  return [round4(x1 + t0 * dx), round4(y1 + t0 * dy), round4(x1 + t1 * dx), round4(y1 + t1 * dy)];
+}
+
+function translateAndClipCommand(
+  cmd: DrawCommand,
+  clipBox: { x: number; y: number; w: number; h: number },
+  dx: number,
+): DrawCommand | null {
+  if (cmd.kind === 'line') {
+    let { x1, y1, x2, y2 } = cmd;
+    if (cmd.clip) {
+      const clipped = clipSegmentToBox(x1, y1, x2, y2, clipBox);
+      if (!clipped) return null;
+      [x1, y1, x2, y2] = clipped;
+    }
+    return { ...cmd, x1: round4(x1 + dx), x2: round4(x2 + dx), clip: false };
+  }
+  if (cmd.kind === 'rect') {
+    if (cmd.clip) {
+      const rx1 = Math.max(cmd.x, clipBox.x);
+      const ry1 = Math.max(cmd.y, clipBox.y);
+      const rx2 = Math.min(cmd.x + cmd.w, clipBox.x + clipBox.w);
+      const ry2 = Math.min(cmd.y + cmd.h, clipBox.y + clipBox.h);
+      if (rx2 <= rx1 || ry2 <= ry1) return null;
+      return { ...cmd, x: round4(rx1 + dx), y: round4(ry1), w: round4(rx2 - rx1), h: round4(ry2 - ry1), clip: false };
+    }
+    return { ...cmd, x: round4(cmd.x + dx), clip: false };
+  }
+  if (cmd.kind === 'circle') {
+    if (cmd.clip) {
+      if (
+        cmd.cx + cmd.r < clipBox.x ||
+        cmd.cx - cmd.r > clipBox.x + clipBox.w ||
+        cmd.cy + cmd.r < clipBox.y ||
+        cmd.cy - cmd.r > clipBox.y + clipBox.h
+      ) {
+        return null;
+      }
+    }
+    return { ...cmd, cx: round4(cmd.cx + dx), clip: false };
+  }
+  if (cmd.kind === 'polygon') {
+    return {
+      ...cmd,
+      points: cmd.points.map(([px, py]) => [round4(px + dx), py] as [number, number]),
+      clip: false,
+    };
+  }
+  if (cmd.kind === 'triangle') {
+    return {
+      ...cmd,
+      points: [
+        [round4(cmd.points[0][0] + dx), cmd.points[0][1]],
+        [round4(cmd.points[1][0] + dx), cmd.points[1][1]],
+        [round4(cmd.points[2][0] + dx), cmd.points[2][1]],
+      ],
+      clip: false,
+    };
+  }
+  return { ...cmd, x: round4(cmd.x + dx) };
+}
+
 export function buildGridScene(config: GridConfig): GridScene {
+  if (config.twoUpA5 && (config.paper === 'a4' || config.paper === 'letter')) {
+    const [fullW, fullH] = getPaperDimensions(config.paper, 'l');
+    const halfW = round4(fullW / 2);
+    const halfMargin = config.marginMm !== undefined ? Math.min(config.marginMm, 10) : config.paper === 'a4' ? 8 : 9.5;
+    const leftHalf = buildSingleSheetScene(
+      { ...config, twoUpA5: false, orient: 'p', marginMm: halfMargin, bindingSide: 'left' },
+      halfW,
+      fullH,
+    );
+    const rightHalf = buildSingleSheetScene(
+      {
+        ...config,
+        twoUpA5: false,
+        orient: 'p',
+        marginMm: halfMargin,
+        bindingSide: config.duplexMirror ? 'right' : 'left',
+      },
+      halfW,
+      fullH,
+    );
+    const combined: DrawCommand[] = [];
+    for (const cmd of leftHalf.commands) {
+      const mapped = translateAndClipCommand(cmd, leftHalf.clipBox, 0);
+      if (mapped) combined.push(mapped);
+    }
+    for (const cmd of rightHalf.commands) {
+      const mapped = translateAndClipCommand(cmd, rightHalf.clipBox, halfW);
+      if (mapped) combined.push(mapped);
+    }
+    // Subtle center cut line + top/bottom trim marks at x = halfW
+    combined.push({
+      kind: 'line',
+      x1: halfW,
+      y1: 4,
+      x2: halfW,
+      y2: round4(fullH - 4),
+      width: 0.18,
+      color: '#94A3B8',
+      dashMm: 2.5,
+      clip: false,
+    });
+    combined.push({ kind: 'line', x1: halfW, y1: 0, x2: halfW, y2: 3.5, width: 0.25, color: '#64748B', clip: false });
+    combined.push({
+      kind: 'line',
+      x1: halfW,
+      y1: round4(fullH - 3.5),
+      x2: halfW,
+      y2: fullH,
+      width: 0.25,
+      color: '#64748B',
+      clip: false,
+    });
+    const halfName = config.paper === 'a4' ? 'A5' : 'Half-Letter';
+    return {
+      widthMm: fullW,
+      heightMm: fullH,
+      clipBox: { x: 0, y: 0, w: fullW, h: fullH },
+      commands: combined,
+      info: `2-Up ${halfName} · ${leftHalf.info} (×2)`,
+    };
+  }
+
   const [W, H] = getPaperDimensions(config.paper, config.orient);
-  const defaultMargin = config.paper === 'a4' || config.paper === 'a3' || config.paper === 'a5' ? 10 : 12.7;
+  return buildSingleSheetScene(config, W, H);
+}
+
+function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridScene {
+  const defaultMargin = getMarginMm(config.paper, 'standard');
   const margin = config.marginMm ?? defaultMargin;
-  const leftMargin = config.bindingMargin ? margin + 15 : margin;
+  const bindingSide = config.bindingSide ?? 'left';
+  const leftMargin = config.bindingMargin && bindingSide === 'left' ? margin + 15 : margin;
+  const rightMargin = config.bindingMargin && bindingSide === 'right' ? margin + 15 : margin;
   const top = config.header ? margin + 13 : margin;
   const bottom = config.calibration ? Math.max(margin + 8, 12.5) : margin;
   const X0 = leftMargin;
   const Y0 = top;
-  const X1 = W - margin;
+  const X1 = W - rightMargin;
   const Y1 = H - bottom;
   const AW = X1 - X0;
   const AH = Y1 - Y0;
 
-  const c = config.color;
-  const cd = darkenHex(c, 0.7);
+  const opacity = config.opacity ?? 1;
+  const c = blendWithWhite(config.color, opacity);
+  const cd = blendWithWhite(darkenHex(config.color, 0.7), opacity);
   const lw = config.weight * 0.2;
   const bw = config.weight * 0.45;
   const s = config.sizeMm;
@@ -1241,7 +1450,7 @@ export function buildGridScene(config: GridConfig): GridScene {
     for (let mm = 0; mm <= 50; mm += 10) {
       pushLine(X0 + mm, calY - 1.8, X0 + mm, calY, 0.3, calColor);
     }
-    pushText(X0 + 52, calY - 0.3, '50 mm scale check (print at 100%)', 2.4, calColor);
+    pushText(X0 + 52, calY - 0.3, AW < 130 ? '50 mm' : '50 mm scale check (print at 100%)', 2.4, calColor);
 
     // 1 inch (25.4 mm) imperial calibration ruler (right)
     const ix = X1 - 25.4;
