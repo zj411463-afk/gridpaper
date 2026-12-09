@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Download, FileText, Link2, Search, X } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
+import { NameDateControls } from './NameDateControls';
 import { SpecialtyHubsSection } from './SpecialtyHubsSection';
 import {
   CATEGORIES,
@@ -780,15 +781,25 @@ export function GeneratorApp() {
                   />
                   {majorEvery > 0 ? `Bold major (/${majorEvery})` : 'Bold major'}
                 </label>
-                <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
-                  <input
-                    type="checkbox"
-                    checked={config.header}
-                    onChange={(e) => setConfig((prev) => ({ ...prev, header: e.target.checked }))}
-                    className="h-3.5 w-3.5 rounded accent-blue-600"
+                <div className="w-full rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                  <NameDateControls
+                    compact
+                    showName={config.showName ?? config.header}
+                    showDate={config.showDate ?? config.header}
+                    namePos={config.namePos ?? 'top-left'}
+                    datePos={config.datePos ?? 'top-right'}
+                    onChange={(next) =>
+                      setConfig((prev) => ({
+                        ...prev,
+                        header: next.showName || next.showDate,
+                        showName: next.showName,
+                        showDate: next.showDate,
+                        namePos: next.namePos,
+                        datePos: next.datePos,
+                      }))
+                    }
                   />
-                  Name &amp; date
-                </label>
+                </div>
                 <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
                   <input
                     type="checkbox"

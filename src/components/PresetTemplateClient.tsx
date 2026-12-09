@@ -12,12 +12,14 @@ import {
   formatMarginLabel,
   getMarginMm,
   type GridConfig,
+  type HeaderSlot,
   type MarginPreset,
   type Orientation,
   type PaperId,
   type PresetPageDefinition,
 } from '@/lib/grid';
 import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
+import { NameDateControls } from './NameDateControls';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
 
 const DEFAULT_SPACING_CHOICES = [
@@ -52,7 +54,10 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
   const [color, setColor] = useState<string>(preset.config.color ?? '#93C5FD');
   const [styleId, setStyleId] = useState<string>(preset.config.styleId ?? 'square');
   const [pageCount, setPageCount] = useState<number>(1);
-  const [header, setHeader] = useState<boolean>(false);
+  const [showName, setShowName] = useState<boolean>(false);
+  const [showDate, setShowDate] = useState<boolean>(false);
+  const [namePos, setNamePos] = useState<HeaderSlot>('top-left');
+  const [datePos, setDatePos] = useState<HeaderSlot>('top-right');
   const [bindingMargin, setBindingMargin] = useState<boolean>(false);
   const [duplexMirror, setDuplexMirror] = useState<boolean>(false);
   const [twoUpA5, setTwoUpA5] = useState<boolean>(false);
@@ -74,7 +79,11 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       color,
       weight: 0.85,
       major: preset.config.major ?? true,
-      header,
+      header: showName || showDate,
+      showName,
+      showDate,
+      namePos,
+      datePos,
       calibration,
       bindingMargin,
       duplexMirror: bindingMargin && duplexMirror,
@@ -90,7 +99,10 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       orient,
       sizeMm,
       color,
-      header,
+      showName,
+      showDate,
+      namePos,
+      datePos,
       calibration,
       bindingMargin,
       duplexMirror,
@@ -347,16 +359,23 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             </div>
           </div>
 
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5">
+            <NameDateControls
+              compact
+              showName={showName}
+              showDate={showDate}
+              namePos={namePos}
+              datePos={datePos}
+              onChange={(next) => {
+                setShowName(next.showName);
+                setShowDate(next.showDate);
+                setNamePos(next.namePos);
+                setDatePos(next.datePos);
+              }}
+            />
+          </div>
+
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-slate-700">
-            <label className="flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                checked={header}
-                onChange={(e) => setHeader(e.target.checked)}
-                className="h-4 w-4 rounded accent-blue-600"
-              />
-              Name &amp; Date header
-            </label>
             <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"

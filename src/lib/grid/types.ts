@@ -16,6 +16,7 @@ export type PaperId =
 export type Orientation = 'p' | 'l';
 export type MarginPreset = 'standard' | 'narrow' | 'full';
 export type PosterTilePreset = '1x1' | '2x2' | '3x2' | '3x3';
+export type HeaderSlot = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 export interface PaperSpec {
   id: PaperId;
@@ -35,6 +36,10 @@ export interface GridConfig {
   weight: number;
   major: boolean;
   header: boolean;
+  showName?: boolean;
+  showDate?: boolean;
+  namePos?: HeaderSlot;
+  datePos?: HeaderSlot;
   headerTitle?: string;
   hexCoords?: boolean;
   calibration?: boolean;

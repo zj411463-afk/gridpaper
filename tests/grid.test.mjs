@@ -689,7 +689,8 @@ test('unitcircle worksheet with custom headerTitle and numbered hex crawl (0101)
     headerTitle: 'Pre-Calculus Unit 3 Quiz',
   });
   assert.ok(uc.commands.some((c) => c.kind === 'text' && c.text === 'Pre-Calculus Unit 3 Quiz'));
-  assert.ok(uc.commands.some((c) => c.kind === 'text' && c.text === 'Period'));
+  assert.ok(uc.commands.some((c) => c.kind === 'text' && c.text === 'Name'));
+  assert.ok(uc.commands.some((c) => c.kind === 'text' && c.text === 'Date'));
   assert.ok(uc.commands.some((c) => c.kind === 'text' && c.text === '( ___ , ___ )'));
   const ucPdf = await generateVectorPdfBytes(uc, 'Unit Circle Quiz');
   const ucDoc = await PDFDocument.load(ucPdf);
@@ -766,4 +767,43 @@ test('regression guards: unitcircle margin bounds, hex poster polygon culling, a
     header: true,
   });
   assert.ok(sixUp.info.includes('6'), `Expected 6-up coordinate plane info, got: ${sixUp.info}`);
+});
+
+test('separate Name and Date placement (top/bottom, left/right) and mutual-exclusion collision guard', () => {
+  const base = {
+    styleId: 'square',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.85,
+    major: true,
+    header: false,
+  };
+
+  // Name only (top-right)
+  const nameOnly = buildGridScene({ ...base, showName: true, showDate: false, namePos: 'top-right' });
+  const nameCmd = nameOnly.commands.find((c) => c.kind === 'text' && c.text === 'Name');
+  assert.ok(nameCmd && nameCmd.x > nameOnly.widthMm / 2 && nameCmd.y < 30, 'Name should render at top-right');
+  assert.equal(nameOnly.commands.some((c) => c.kind === 'text' && c.text === 'Date'), false, 'Date should not render');
+
+  // Date only (bottom-left)
+  const dateOnly = buildGridScene({ ...base, showName: false, showDate: true, datePos: 'bottom-left' });
+  const dateCmd = dateOnly.commands.find((c) => c.kind === 'text' && c.text === 'Date');
+  assert.ok(dateCmd && dateCmd.x < dateOnly.widthMm / 2 && dateCmd.y > dateOnly.heightMm - 25, 'Date should render at bottom-left');
+  assert.equal(dateOnly.commands.some((c) => c.kind === 'text' && c.text === 'Name'), false, 'Name should not render');
+
+  // Mutual exclusion guard: if both are set to bottom-left, Date auto-resolves to bottom-right
+  const conflict = buildGridScene({
+    ...base,
+    showName: true,
+    showDate: true,
+    namePos: 'bottom-left',
+    datePos: 'bottom-left',
+  });
+  const cName = conflict.commands.find((c) => c.kind === 'text' && c.text === 'Name');
+  const cDate = conflict.commands.find((c) => c.kind === 'text' && c.text === 'Date');
+  assert.ok(cName && cDate, 'Both Name and Date should render');
+  assert.ok(cName.x < conflict.widthMm / 2 && cDate.x > conflict.widthMm / 2, 'Name and Date must never collide in same corner');
+  assert.ok(cName.y > conflict.heightMm - 25 && cDate.y > conflict.heightMm - 25, 'Both should stay on bottom edge');
 });

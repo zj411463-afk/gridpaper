@@ -417,9 +417,35 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
   const bindingSide = config.bindingSide ?? 'left';
   const leftMargin = config.bindingMargin && bindingSide === 'left' ? margin + 15 : margin;
   const rightMargin = config.bindingMargin && bindingSide === 'right' ? margin + 15 : margin;
-  const hasCustomTitle = Boolean(config.header && config.headerTitle?.trim());
-  const top = config.header ? margin + (hasCustomTitle ? 19 : 13) : margin;
-  const bottom = config.calibration ? Math.max(margin + 8, 12.5) : margin;
+  const effectiveShowName = config.showName ?? config.header;
+  const effectiveShowDate = config.showDate ?? config.header;
+  const namePos = config.namePos ?? 'top-left';
+  let datePos = config.datePos ?? 'top-right';
+  if (effectiveShowName && effectiveShowDate && namePos === datePos) {
+    // Guarantee Name and Date can never collide in the exact same corner
+    const opposite: Record<string, typeof datePos> = {
+      'top-left': 'top-right',
+      'top-right': 'top-left',
+      'bottom-left': 'bottom-right',
+      'bottom-right': 'bottom-left',
+    };
+    datePos = opposite[namePos] ?? 'top-right';
+  }
+  const hasTopName = effectiveShowName && namePos.startsWith('top-');
+  const hasTopDate = effectiveShowDate && datePos.startsWith('top-');
+  const hasBottomName = effectiveShowName && namePos.startsWith('bottom-');
+  const hasBottomDate = effectiveShowDate && datePos.startsWith('bottom-');
+  const hasTopFields = hasTopName || hasTopDate;
+  const hasBottomFields = hasBottomName || hasBottomDate;
+  const hasCustomTitle = Boolean((config.header || effectiveShowName || effectiveShowDate) && config.headerTitle?.trim());
+
+  const top = hasCustomTitle
+    ? margin + (hasTopFields ? 19 : 11)
+    : hasTopFields
+      ? margin + 13
+      : margin;
+  const bottomBase = config.calibration ? Math.max(margin + 8, 12.5) : margin;
+  const bottom = hasBottomFields ? bottomBase + 11 : bottomBase;
   const X0 = leftMargin;
   const Y0 = top;
   const X1 = W - rightMargin;
@@ -618,23 +644,35 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
 
   const dashLen = lw * 4;
 
-  if (config.header) {
-    if (hasCustomTitle) {
-      pushText(X0, margin + 5, config.headerTitle!.trim().slice(0, 64), 4.4, '#0F172A');
-      const hy = margin + 12.5;
-      pushText(X0, hy, 'Name', 3.2);
-      pushLine(X0 + 10.5, hy + 0.8, X0 + AW * 0.48, hy + 0.8, 0.25, '#94A3B8');
-      pushText(X0 + AW * 0.51, hy, 'Period', 3.2);
-      pushLine(X0 + AW * 0.51 + 11.5, hy + 0.8, X0 + AW * 0.72, hy + 0.8, 0.25, '#94A3B8');
-      pushText(X0 + AW * 0.75, hy, 'Date', 3.2);
-      pushLine(X0 + AW * 0.75 + 8.5, hy + 0.8, X1, hy + 0.8, 0.25, '#94A3B8');
+  const drawFieldSlot = (label: 'Name' | 'Date', slot: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right', y: number, paired: boolean) => {
+    const isLeft = slot.endsWith('-left');
+    const fs = 3.3;
+    const labelW = label === 'Name' ? 11 : 9;
+    if (isLeft) {
+      const lineEnd = paired ? X0 + AW * 0.52 : X0 + AW * 0.46;
+      pushText(X0, y, label, fs);
+      pushLine(X0 + labelW, y + 0.8, lineEnd, y + 0.8, 0.25, '#94A3B8');
     } else {
-      const hy = margin + 7;
-      pushText(X0, hy, 'Name', 3.4);
-      pushLine(X0 + 11, hy + 0.8, X0 + AW * 0.55, hy + 0.8, 0.25, '#94A3B8');
-      pushText(X0 + AW * 0.6, hy, 'Date', 3.4);
-      pushLine(X0 + AW * 0.6 + 9, hy + 0.8, X1, hy + 0.8, 0.25, '#94A3B8');
+      const startX = paired ? X0 + AW * 0.58 : X0 + AW * 0.56;
+      pushText(startX, y, label, fs);
+      pushLine(startX + labelW, y + 0.8, X1, y + 0.8, 0.25, '#94A3B8');
     }
+  };
+
+  if (hasCustomTitle) {
+    pushText(X0, margin + 5, config.headerTitle!.trim().slice(0, 64), 4.4, '#0F172A');
+  }
+  if (hasTopFields) {
+    const topY = hasCustomTitle ? margin + 12.5 : margin + 7;
+    const bothTop = hasTopName && hasTopDate;
+    if (hasTopName) drawFieldSlot('Name', namePos, topY, bothTop);
+    if (hasTopDate) drawFieldSlot('Date', datePos, topY, bothTop);
+  }
+  if (hasBottomFields) {
+    const botY = config.calibration ? H - bottomBase - 3.5 : H - margin - 3.5;
+    const bothBottom = hasBottomName && hasBottomDate;
+    if (hasBottomName) drawFieldSlot('Name', namePos, botY, bothBottom);
+    if (hasBottomDate) drawFieldSlot('Date', datePos, botY, bothBottom);
   }
 
   let info = '';

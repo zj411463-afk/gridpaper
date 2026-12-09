@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
+import { NameDateControls } from './NameDateControls';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
 import {
   LINE_COLORS,
@@ -11,6 +12,7 @@ import {
   findStyleById,
   getMarginMm,
   type GridConfig,
+  type HeaderSlot,
   type MarginPreset,
   type PaperId,
 } from '@/lib/grid';
@@ -72,7 +74,10 @@ export function TeacherWorksheetStudio() {
   const [marginPreset, setMarginPreset] = useState<MarginPreset>('standard');
   const [color, setColor] = useState<string>('#64748B');
   const [copierMode, setCopierMode] = useState<boolean>(true);
-  const [header, setHeader] = useState<boolean>(true);
+  const [showName, setShowName] = useState<boolean>(true);
+  const [showDate, setShowDate] = useState<boolean>(true);
+  const [namePos, setNamePos] = useState<HeaderSlot>('top-left');
+  const [datePos, setDatePos] = useState<HeaderSlot>('top-right');
   const [headerTitle, setHeaderTitle] = useState<string>('');
   const [quadrantLabels, setQuadrantLabels] = useState<boolean>(true);
   const [bindingMargin, setBindingMargin] = useState<boolean>(false);
@@ -92,14 +97,18 @@ export function TeacherWorksheetStudio() {
       color: copierMode ? '#1E293B' : color,
       weight: copierMode ? 1.05 : 0.85,
       major: true,
-      header,
-      headerTitle: header ? headerTitle : undefined,
+      header: showName || showDate,
+      showName,
+      showDate,
+      namePos,
+      datePos,
+      headerTitle: headerTitle.trim() ? headerTitle : undefined,
       quadrantLabels: supportsQuadrantLabels ? quadrantLabels : false,
       bindingMargin,
       duplexMirror: bindingMargin ? duplexMirror : false,
       marginMm: getMarginMm(paper, marginPreset),
     }),
-    [styleId, sizeMm, paper, color, copierMode, header, headerTitle, supportsQuadrantLabels, quadrantLabels, bindingMargin, duplexMirror, marginPreset],
+    [styleId, sizeMm, paper, color, copierMode, showName, showDate, namePos, datePos, headerTitle, supportsQuadrantLabels, quadrantLabels, bindingMargin, duplexMirror, marginPreset],
   );
 
   const scene = useMemo(() => buildGridScene(config), [config]);
@@ -217,29 +226,32 @@ export function TeacherWorksheetStudio() {
                 <span>Photocopier High-Contrast Black (won&apos;t fade on Xerox)</span>
               </label>
 
-              <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={header}
-                  onChange={(e) => setHeader(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600"
+              <div className="border-t border-slate-200/80 pt-2">
+                <NameDateControls
+                  showName={showName}
+                  showDate={showDate}
+                  namePos={namePos}
+                  datePos={datePos}
+                  onChange={(next) => {
+                    setShowName(next.showName);
+                    setShowDate(next.showDate);
+                    setNamePos(next.namePos);
+                    setDatePos(next.datePos);
+                  }}
                 />
-                <span>Name / Period / Date header line</span>
-              </label>
+              </div>
 
-              {header ? (
-                <div className="pl-6">
-                  <input
-                    type="text"
-                    maxLength={60}
-                    value={headerTitle}
-                    onChange={(e) => setHeaderTitle(e.target.value)}
-                    placeholder="Optional worksheet title (e.g. Algebra 1 — Unit 4 Quiz)"
-                    aria-label="Optional worksheet title"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12.5px] text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-              ) : null}
+              <div className="pt-1">
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={headerTitle}
+                  onChange={(e) => setHeaderTitle(e.target.value)}
+                  placeholder="Optional worksheet title (e.g. Algebra 1 — Unit 4 Quiz)"
+                  aria-label="Optional worksheet title"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12.5px] text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
 
               {supportsQuadrantLabels ? (
                 <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-slate-700">
