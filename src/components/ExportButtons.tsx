@@ -11,6 +11,7 @@ import type { GridConfig, GridScene } from '@/lib/grid/types';
 interface ExportButtonsProps {
   scene: GridScene;
   evenScene?: GridScene;
+  posterScenes?: GridScene[];
   config: GridConfig;
   fileStem: string;
   title: string;
@@ -21,6 +22,7 @@ interface ExportButtonsProps {
 export function ExportButtons({
   scene,
   evenScene,
+  posterScenes,
   config,
   fileStem,
   title,
@@ -29,14 +31,25 @@ export function ExportButtons({
 }: ExportButtonsProps) {
   const [busy, setBusy] = useState<'pdf' | 'png' | 'svg' | null>(null);
 
+  const isPoster = Boolean(posterScenes && posterScenes.length > 1);
   const safeStem = `${fileStem}-${config.paper}-${config.orient}`.replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
-  const pdfFilename = pageCount > 1 ? `${safeStem}-${pageCount}pages.pdf` : `${safeStem}.pdf`;
+  const pdfFilename = isPoster
+    ? `${safeStem}-${posterScenes!.length}tile-poster.pdf`
+    : pageCount > 1
+      ? `${safeStem}-${pageCount}pages.pdf`
+      : `${safeStem}.pdf`;
 
   const handlePdf = async () => {
     setBusy('pdf');
     try {
-      const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
-      const bytes = await generateVectorPdfBytes(scene, title, pageCount, evenScene);
+      let bytes: Uint8Array;
+      if (isPoster) {
+        const { generateMultiPagePdfBytes } = await import('@/lib/grid/pdf');
+        bytes = await generateMultiPagePdfBytes(posterScenes!, `${title} (${posterScenes!.length}-Tile Poster)`);
+      } else {
+        const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
+        bytes = await generateVectorPdfBytes(scene, title, pageCount, evenScene);
+      }
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
       triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), pdfFilename);
@@ -84,9 +97,11 @@ export function ExportButtons({
           <Download className="h-4 w-4" />
           {busy === 'pdf'
             ? 'Building PDF…'
-            : pageCount > 1
-              ? `Download ${pageCount}-Page Vector PDF`
-              : 'Download Vector PDF'}
+            : isPoster
+              ? `Download ${posterScenes!.length}-Tile Poster PDF`
+              : pageCount > 1
+                ? `Download ${pageCount}-Page Vector PDF`
+                : 'Download Vector PDF'}
         </button>
         <div className="grid grid-cols-3 gap-2">
           <button
@@ -128,7 +143,13 @@ export function ExportButtons({
         className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-blue-600 px-6 py-3 text-[15px] font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-70"
       >
         <Download className="h-4 w-4" />
-        {busy === 'pdf' ? 'Building PDF…' : pageCount > 1 ? `Download PDF (${pageCount}p)` : 'Download PDF'}
+        {busy === 'pdf'
+          ? 'Building PDF…'
+          : isPoster
+            ? `Download ${posterScenes!.length}-Tile Poster PDF`
+            : pageCount > 1
+              ? `Download PDF (${pageCount}p)`
+              : 'Download PDF'}
       </button>
       <button
         type="button"
@@ -161,6 +182,7 @@ export function ExportButtons({
 export function MobileStickyExportBar({
   scene,
   evenScene,
+  posterScenes,
   config,
   fileStem,
   title,
@@ -168,14 +190,25 @@ export function MobileStickyExportBar({
 }: Omit<ExportButtonsProps, 'stacked'>) {
   const [busy, setBusy] = useState(false);
 
+  const isPoster = Boolean(posterScenes && posterScenes.length > 1);
   const safeStem = `${fileStem}-${config.paper}-${config.orient}`.replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
-  const pdfFilename = pageCount > 1 ? `${safeStem}-${pageCount}pages.pdf` : `${safeStem}.pdf`;
+  const pdfFilename = isPoster
+    ? `${safeStem}-${posterScenes!.length}tile-poster.pdf`
+    : pageCount > 1
+      ? `${safeStem}-${pageCount}pages.pdf`
+      : `${safeStem}.pdf`;
 
   const handlePdf = async () => {
     setBusy(true);
     try {
-      const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
-      const bytes = await generateVectorPdfBytes(scene, title, pageCount, evenScene);
+      let bytes: Uint8Array;
+      if (isPoster) {
+        const { generateMultiPagePdfBytes } = await import('@/lib/grid/pdf');
+        bytes = await generateMultiPagePdfBytes(posterScenes!, `${title} (${posterScenes!.length}-Tile Poster)`);
+      } else {
+        const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
+        bytes = await generateVectorPdfBytes(scene, title, pageCount, evenScene);
+      }
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
       triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), pdfFilename);
@@ -204,7 +237,13 @@ export function MobileStickyExportBar({
         className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[14.5px] font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-70"
       >
         <Download className="h-4 w-4" />
-        {busy ? 'Building PDF…' : pageCount > 1 ? `Download PDF (${pageCount}p)` : 'Download Free PDF'}
+        {busy
+          ? 'Building PDF…'
+          : isPoster
+            ? `Download ${posterScenes!.length}-Tile Poster`
+            : pageCount > 1
+              ? `Download PDF (${pageCount}p)`
+              : 'Download Free PDF'}
       </button>
       <button
         type="button"

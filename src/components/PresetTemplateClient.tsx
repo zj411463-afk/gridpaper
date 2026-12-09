@@ -62,7 +62,8 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
 
   const spacingChoices = preset.spacingChoices ?? DEFAULT_SPACING_CHOICES;
   const marginMm = getMarginMm(paper, marginPreset);
-  const supportsQuadrantLabels = styleId === 'coord4' || styleId === 'coord4blank' || styleId === 'coord10';
+  const supportsQuadrantLabels =
+    styleId === 'coord4' || styleId === 'coord4blank' || styleId === 'coord10' || styleId === 'coord20';
 
   const config: GridConfig = useMemo(
     () => ({

@@ -12,6 +12,7 @@ import {
   PAPERS,
   STYLES,
   buildGridScene,
+  buildPosterTileScenes,
   findStyleById,
   getMajorInterval,
   getMarginMm,
@@ -20,6 +21,7 @@ import {
   type MarginPreset,
   type Orientation,
   type PaperId,
+  type PosterTilePreset,
 } from '@/lib/grid';
 import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
@@ -42,6 +44,13 @@ const DEFAULT_CONFIG: GridConfig = {
 };
 
 const PDF_PAGE_OPTIONS = [1, 2, 5, 10, 25, 50] as const;
+
+const POSTER_TILE_OPTIONS: { id: PosterTilePreset; label: string; cols: number; rows: number }[] = [
+  { id: '1x1', label: '1×1 (Single)', cols: 1, rows: 1 },
+  { id: '2x2', label: '2×2 (4 sheets)', cols: 2, rows: 2 },
+  { id: '3x2', label: '3×2 (6 sheets)', cols: 3, rows: 2 },
+  { id: '3x3', label: '3×3 (9 sheets)', cols: 3, rows: 3 },
+];
 
 const INSTANT_STATIC_PDFS = [
   { label: '1/4" Letter PDF', href: '/pdfs/quarter-inch-graph-paper-letter.pdf', styleId: 'square', paper: 'letter', sizeMm: 6.35 },
@@ -75,6 +84,7 @@ export function GeneratorApp() {
   const [config, setConfig] = useState<GridConfig>(DEFAULT_CONFIG);
   const [marginPreset, setMarginPreset] = useState<MarginPreset>('standard');
   const [pageCount, setPageCount] = useState<number>(1);
+  const [posterTiles, setPosterTiles] = useState<PosterTilePreset>('1x1');
   const [customMode, setCustomMode] = useState<boolean>(false);
   const [customVal, setCustomVal] = useState<string>('7');
   const [customUnit, setCustomUnit] = useState<'mm' | 'in'>('mm');
@@ -97,6 +107,7 @@ export function GeneratorApp() {
     const bindParam = params.get('bind');
     const quadParam = params.get('quad');
     const pagesParam = params.get('pages');
+    const posterParam = params.get('poster') as PosterTilePreset | null;
 
     if (marginParam === 'standard' || marginParam === 'narrow' || marginParam === 'full') {
       setMarginPreset(marginParam);
@@ -104,6 +115,9 @@ export function GeneratorApp() {
     if (pagesParam && !Number.isNaN(Number(pagesParam))) {
       const p = Math.max(1, Math.min(50, Math.round(Number(pagesParam))));
       setPageCount(p);
+    }
+    if (posterParam === '2x2' || posterParam === '3x2' || posterParam === '3x3') {
+      setPosterTiles(posterParam);
     }
 
     setConfig((prev) => {
@@ -166,9 +180,10 @@ export function GeneratorApp() {
     if ((config.opacity ?? 1) < 0.99) params.set('opacity', String(config.opacity));
     if (config.quadrantLabels) params.set('quad', '1');
     if (pageCount > 1) params.set('pages', String(pageCount));
+    if (posterTiles !== '1x1') params.set('poster', posterTiles);
     const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [config, marginPreset, pageCount, hydrated]);
+  }, [config, marginPreset, pageCount, posterTiles, hydrated]);
 
   const effectiveConfig = useMemo<GridConfig>(
     () => ({
@@ -179,13 +194,30 @@ export function GeneratorApp() {
   );
 
   const activeStyle = useMemo(() => findStyleById(config.styleId), [config.styleId]);
-  const scene = useMemo(() => buildGridScene(effectiveConfig), [effectiveConfig]);
+  const posterSpec = useMemo(
+    () => POSTER_TILE_OPTIONS.find((o) => o.id === posterTiles) ?? POSTER_TILE_OPTIONS[0],
+    [posterTiles],
+  );
+  const posterScenes = useMemo(() => {
+    if (posterSpec.cols <= 1 && posterSpec.rows <= 1) return undefined;
+    return buildPosterTileScenes(effectiveConfig, posterSpec.cols, posterSpec.rows);
+  }, [effectiveConfig, posterSpec.cols, posterSpec.rows]);
+  const scene = useMemo(
+    () => (posterScenes && posterScenes.length > 0 ? posterScenes[0] : buildGridScene(effectiveConfig)),
+    [posterScenes, effectiveConfig],
+  );
   const evenScene = useMemo(() => {
-    if (!effectiveConfig.bindingMargin || !effectiveConfig.duplexMirror || pageCount <= 1 || effectiveConfig.twoUpA5) {
+    if (
+      !effectiveConfig.bindingMargin ||
+      !effectiveConfig.duplexMirror ||
+      pageCount <= 1 ||
+      effectiveConfig.twoUpA5 ||
+      Boolean(posterScenes)
+    ) {
       return undefined;
     }
     return buildGridScene({ ...effectiveConfig, bindingSide: 'right' });
-  }, [effectiveConfig, pageCount]);
+  }, [effectiveConfig, pageCount, posterScenes]);
   const majorEvery = useMemo(() => getMajorInterval(config.sizeMm), [config.sizeMm]);
 
   const previewSize = useMemo(() => {
@@ -286,7 +318,10 @@ export function GeneratorApp() {
   const activeColorName =
     LINE_COLORS.find((lc) => lc.hex.toLowerCase() === config.color.toLowerCase())?.name ?? config.color.toUpperCase();
   const supportsQuadrantLabels =
-    config.styleId === 'coord4' || config.styleId === 'coord4blank' || config.styleId === 'coord10';
+    config.styleId === 'coord4' ||
+    config.styleId === 'coord4blank' ||
+    config.styleId === 'coord10' ||
+    config.styleId === 'coord20';
 
   const applyCustomSpacing = (raw: string, unit: 'mm' | 'in') => {
     setCustomVal(raw);
@@ -784,10 +819,31 @@ export function GeneratorApp() {
                     <input
                       type="checkbox"
                       checked={Boolean(config.twoUpA5)}
-                      onChange={(e) => setConfig((prev) => ({ ...prev, twoUpA5: e.target.checked }))}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setConfig((prev) => ({ ...prev, twoUpA5: checked }));
+                        if (checked) setPosterTiles('1x1');
+                      }}
                       className="h-3.5 w-3.5 rounded accent-blue-600"
                     />
                     2-Up {config.paper === 'a4' ? 'A5' : 'Half-Letter'} cut-sheet
+                  </label>
+                ) : null}
+                {PAPERS[config.paper].category !== 'digital' && !config.twoUpA5 ? (
+                  <label className="flex items-center gap-1.5 text-[12.5px] text-slate-800">
+                    <span className="font-medium text-slate-600">Poster Tile:</span>
+                    <select
+                      aria-label="Poster tiling"
+                      value={posterTiles}
+                      onChange={(e) => setPosterTiles(e.target.value as PosterTilePreset)}
+                      className="cursor-pointer rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[12px] font-semibold text-slate-900 focus:border-blue-600 focus:outline-none"
+                    >
+                      {POSTER_TILE_OPTIONS.map((pt) => (
+                        <option key={pt.id} value={pt.id}>
+                          {pt.label}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                 ) : null}
                 <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-slate-800">
@@ -845,6 +901,7 @@ export function GeneratorApp() {
                 <ExportButtons
                   scene={scene}
                   evenScene={evenScene}
+                  posterScenes={posterScenes}
                   config={effectiveConfig}
                   fileStem={config.twoUpA5 ? `${activeFileStem}-2up` : activeFileStem}
                   title={`${activeStyle.name} (${sizeLabel})`}
@@ -1008,6 +1065,7 @@ export function GeneratorApp() {
       <MobileStickyExportBar
         scene={scene}
         evenScene={evenScene}
+        posterScenes={posterScenes}
         config={effectiveConfig}
         fileStem={config.twoUpA5 ? `${activeFileStem}-2up` : activeFileStem}
         title={activeStyle.name}

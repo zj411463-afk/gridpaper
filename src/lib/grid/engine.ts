@@ -7,6 +7,8 @@ export const PAPERS: Record<PaperId, PaperSpec> = {
   legal: { id: 'legal', name: 'Legal', label: 'Legal · 8.5 × 14 in', widthMm: 215.9, heightMm: 355.6, category: 'print' },
   tabloid: { id: 'tabloid', name: 'Tabloid', label: 'Tabloid · 11 × 17 in', widthMm: 279.4, heightMm: 431.8, category: 'print' },
   a3: { id: 'a3', name: 'A3', label: 'A3 · 297 × 420 mm', widthMm: 297, heightMm: 420, category: 'print' },
+  archc: { id: 'archc', name: 'Arch C', label: 'Arch C Blueprint · 18 × 24 in', widthMm: 457.2, heightMm: 609.6, category: 'print' },
+  archd: { id: 'archd', name: 'Arch D', label: 'Arch D Blueprint · 24 × 36 in', widthMm: 609.6, heightMm: 914.4, category: 'print' },
   remarkable: { id: 'remarkable', name: 'reMarkable', label: 'reMarkable 2 / Paper Pro (3:4)', widthMm: 157, heightMm: 209, category: 'digital' },
   supernote: { id: 'supernote', name: 'Supernote', label: 'Supernote A5X / Manta (3:4)', widthMm: 157, heightMm: 210, category: 'digital' },
   scribe: { id: 'scribe', name: 'Kindle Scribe', label: 'Kindle Scribe (3:4)', widthMm: 155, heightMm: 207, category: 'digital' },
@@ -179,6 +181,7 @@ function translateAndClipCommand(
   cmd: DrawCommand,
   clipBox: { x: number; y: number; w: number; h: number },
   dx: number,
+  dy = 0,
 ): DrawCommand | null {
   if (cmd.kind === 'line') {
     let { x1, y1, x2, y2 } = cmd;
@@ -187,7 +190,7 @@ function translateAndClipCommand(
       if (!clipped) return null;
       [x1, y1, x2, y2] = clipped;
     }
-    return { ...cmd, x1: round4(x1 + dx), x2: round4(x2 + dx), clip: false };
+    return { ...cmd, x1: round4(x1 + dx), y1: round4(y1 + dy), x2: round4(x2 + dx), y2: round4(y2 + dy), clip: false };
   }
   if (cmd.kind === 'rect') {
     if (cmd.clip) {
@@ -196,9 +199,9 @@ function translateAndClipCommand(
       const rx2 = Math.min(cmd.x + cmd.w, clipBox.x + clipBox.w);
       const ry2 = Math.min(cmd.y + cmd.h, clipBox.y + clipBox.h);
       if (rx2 <= rx1 || ry2 <= ry1) return null;
-      return { ...cmd, x: round4(rx1 + dx), y: round4(ry1), w: round4(rx2 - rx1), h: round4(ry2 - ry1), clip: false };
+      return { ...cmd, x: round4(rx1 + dx), y: round4(ry1 + dy), w: round4(rx2 - rx1), h: round4(ry2 - ry1), clip: false };
     }
-    return { ...cmd, x: round4(cmd.x + dx), clip: false };
+    return { ...cmd, x: round4(cmd.x + dx), y: round4(cmd.y + dy), clip: false };
   }
   if (cmd.kind === 'circle') {
     if (cmd.clip) {
@@ -211,12 +214,12 @@ function translateAndClipCommand(
         return null;
       }
     }
-    return { ...cmd, cx: round4(cmd.cx + dx), clip: false };
+    return { ...cmd, cx: round4(cmd.cx + dx), cy: round4(cmd.cy + dy), clip: false };
   }
   if (cmd.kind === 'polygon') {
     return {
       ...cmd,
-      points: cmd.points.map(([px, py]) => [round4(px + dx), py] as [number, number]),
+      points: cmd.points.map(([px, py]) => [round4(px + dx), round4(py + dy)] as [number, number]),
       clip: false,
     };
   }
@@ -224,14 +227,99 @@ function translateAndClipCommand(
     return {
       ...cmd,
       points: [
-        [round4(cmd.points[0][0] + dx), cmd.points[0][1]],
-        [round4(cmd.points[1][0] + dx), cmd.points[1][1]],
-        [round4(cmd.points[2][0] + dx), cmd.points[2][1]],
+        [round4(cmd.points[0][0] + dx), round4(cmd.points[0][1] + dy)],
+        [round4(cmd.points[1][0] + dx), round4(cmd.points[1][1] + dy)],
+        [round4(cmd.points[2][0] + dx), round4(cmd.points[2][1] + dy)],
       ],
       clip: false,
     };
   }
-  return { ...cmd, x: round4(cmd.x + dx) };
+  return { ...cmd, x: round4(cmd.x + dx), y: round4(cmd.y + dy) };
+}
+
+export function buildPosterTileScenes(config: GridConfig, tileCols: number, tileRows: number): GridScene[] {
+  const cols = Math.max(1, Math.min(4, Math.round(tileCols)));
+  const rows = Math.max(1, Math.min(4, Math.round(tileRows)));
+  const [pageW, pageH] = getPaperDimensions(config.paper, config.orient);
+  const margin = Math.max(8, config.marginMm ?? getMarginMm(config.paper, 'standard'));
+  const innerW = round4(pageW - margin * 2);
+  const innerH = round4(pageH - margin * 2);
+  const masterW = round4(innerW * cols);
+  const masterH = round4(innerH * rows);
+
+  // Build one continuous giant master grid with zero margin so squares align seamlessly across tile seams
+  const master = buildSingleSheetScene(
+    { ...config, twoUpA5: false, bindingMargin: false, header: false, calibration: false, marginMm: 0 },
+    masterW,
+    masterH,
+  );
+
+  const tiles: GridScene[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const sliceBox = { x: round4(c * innerW), y: round4(r * innerH), w: innerW, h: innerH };
+      const dx = round4(margin - sliceBox.x);
+      const dy = round4(margin - sliceBox.y);
+      const cmds: DrawCommand[] = [];
+
+      for (const cmd of master.commands) {
+        const clippedCmd: DrawCommand =
+          cmd.kind === 'line' || cmd.kind === 'rect' || cmd.kind === 'circle' ? { ...cmd, clip: true } : cmd;
+        if (cmd.kind === 'text') {
+          if (
+            cmd.x < sliceBox.x ||
+            cmd.x > sliceBox.x + sliceBox.w ||
+            cmd.y < sliceBox.y ||
+            cmd.y > sliceBox.y + sliceBox.h
+          ) {
+            continue;
+          }
+        }
+        const mapped = translateAndClipCommand(clippedCmd, sliceBox, dx, dy);
+        if (mapped) cmds.push(mapped);
+      }
+
+      // Dashed trim border + corner alignment crosshairs for taping tiles seamlessly
+      cmds.push({
+        kind: 'rect',
+        x: margin,
+        y: margin,
+        w: innerW,
+        h: innerH,
+        stroke: '#94A3B8',
+        strokeWidth: 0.16,
+        clip: false,
+      });
+      const corners: [number, number][] = [
+        [margin, margin],
+        [round4(margin + innerW), margin],
+        [margin, round4(margin + innerH)],
+        [round4(margin + innerW), round4(margin + innerH)],
+      ];
+      for (const [cx, cy] of corners) {
+        cmds.push({ kind: 'line', x1: round4(cx - 2.5), y1: cy, x2: round4(cx + 2.5), y2: cy, width: 0.22, color: '#475569' });
+        cmds.push({ kind: 'line', x1: cx, y1: round4(cy - 2.5), x2: cx, y2: round4(cy + 2.5), width: 0.22, color: '#475569' });
+      }
+      cmds.push({
+        kind: 'text',
+        x: margin,
+        y: round4(pageH - Math.max(3.5, margin * 0.45)),
+        text: `MMGrid Poster Tile · Row ${r + 1}/${rows}, Col ${c + 1}/${cols} (${cols}x${rows} · ${Math.round(masterW / 25.4)}x${Math.round(masterH / 25.4)} in) · Print at 100%`,
+        size: 2.2,
+        color: '#64748B',
+        anchor: 'start',
+      });
+
+      tiles.push({
+        widthMm: pageW,
+        heightMm: pageH,
+        clipBox: { x: margin, y: margin, w: innerW, h: innerH },
+        commands: cmds,
+        info: `Tile R${r + 1}C${c + 1} (${cols}×${rows} poster · ${master.info})`,
+      });
+    }
+  }
+  return tiles;
 }
 
 export function buildGridScene(config: GridConfig): GridScene {
@@ -654,6 +742,88 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
         pushText(cx + 5 * unit, cy + 5 * unit, 'IV', qFs, '#94A3B8', 'middle');
       }
       info = '-10 to 10 · 20 × 20 plane';
+      break;
+    }
+    case 'coord20': {
+      const unit = Math.min(Math.max(s * 0.7, 3.2), AW / 40, AH / 40);
+      const cols = 40;
+      const rows = 40;
+      const gx0 = X0 + (AW - cols * unit) / 2;
+      const gy0 = Y0 + (AH - rows * unit) / 2;
+      const g = { cols, rows, x0: gx0, y0: gy0, x1: gx0 + cols * unit, y1: gy0 + rows * unit, sx: unit, sy: unit };
+      drawRectGrid(g, config.major ? 5 : 0);
+      const cx = g.x0 + 20 * unit;
+      const cy = g.y0 + 20 * unit;
+      const fs = Math.min(2.4, unit * 0.48 + 0.45);
+      pushLine(g.x0, cy, g.x1, cy, bw * 1.3, AX);
+      pushLine(cx, g.y0, cx, g.y1, bw * 1.3, AX);
+      pushArrowRight(g.x1, cy);
+      pushArrowLeft(g.x0, cy);
+      pushArrowUp(cx, g.y0);
+      pushArrowDown(cx, g.y1);
+      pushText(g.x1 - 1.2, cy - 1.6, 'x', Math.max(2.6, fs * 1.15), AX, 'end', true);
+      pushText(cx + 2.0, g.y0 + 3.0, 'y', Math.max(2.6, fs * 1.15), AX, 'start', true);
+      for (let i = -20; i <= 20; i += 5) {
+        if (i !== 0 && Math.abs(i) < 20) {
+          pushText(cx + i * unit, cy + fs + 1.1, String(i), fs, '#475569', 'middle');
+        }
+      }
+      for (let j = -20; j <= 20; j += 5) {
+        if (j !== 0 && Math.abs(j) < 20) {
+          pushText(cx - 1.1, cy - j * unit + fs * 0.35, String(j), fs, '#475569', 'end');
+        }
+      }
+      if (config.quadrantLabels) {
+        const qFs = Math.min(4.0, unit * 0.8);
+        pushText(cx + 10 * unit, cy - 10 * unit, 'I', qFs, '#94A3B8', 'middle');
+        pushText(cx - 10 * unit, cy - 10 * unit, 'II', qFs, '#94A3B8', 'middle');
+        pushText(cx - 10 * unit, cy + 10 * unit, 'III', qFs, '#94A3B8', 'middle');
+        pushText(cx + 10 * unit, cy + 10 * unit, 'IV', qFs, '#94A3B8', 'middle');
+      }
+      info = '-20 to 20 · 40 × 40 plane';
+      break;
+    }
+    case 'coordtrig': {
+      // -2π to +2π horizontal (16 cols: 4 squares per π, 2 squares per π/2), -4 to +4 vertical (16 rows: 2 squares per unit)
+      const cols = 16;
+      const rows = 16;
+      const unit = Math.min(Math.max(s, 5), AW / cols, AH / rows);
+      const gx0 = X0 + (AW - cols * unit) / 2;
+      const gy0 = Y0 + (AH - rows * unit) / 2;
+      const g = { cols, rows, x0: gx0, y0: gy0, x1: gx0 + cols * unit, y1: gy0 + rows * unit, sx: unit, sy: unit };
+      drawRectGrid(g, config.major ? 2 : 0);
+      const cx = g.x0 + 8 * unit;
+      const cy = g.y0 + 8 * unit;
+      const fs = Math.min(2.5, unit * 0.28 + 0.6);
+      pushLine(g.x0, cy, g.x1, cy, bw * 1.35, AX);
+      pushLine(cx, g.y0, cx, g.y1, bw * 1.35, AX);
+      pushArrowRight(g.x1, cy);
+      pushArrowLeft(g.x0, cy);
+      pushArrowUp(cx, g.y0);
+      pushArrowDown(cx, g.y1);
+      pushText(g.x1 - 1.2, cy - 1.8, 'x (rad)', Math.max(2.4, fs), AX, 'end', true);
+      pushText(cx + 2.2, g.y0 + 3.2, 'y', Math.max(2.6, fs * 1.1), AX, 'start', true);
+      const xTicks: [number, string][] = [
+        [-6, '-3π/2'],
+        [-4, '-π'],
+        [-2, '-π/2'],
+        [2, 'π/2'],
+        [4, 'π'],
+        [6, '3π/2'],
+      ];
+      for (const [idx, lbl] of xTicks) {
+        const tx = cx + idx * unit;
+        pushLine(tx, cy - 1.1, tx, cy + 1.1, bw, AX);
+        pushText(tx, cy + fs + 1.4, lbl, fs, '#334155', 'middle');
+      }
+      for (let j = -3; j <= 3; j++) {
+        if (j !== 0) {
+          const ty = cy - j * 2 * unit;
+          pushLine(cx - 1.1, ty, cx + 1.1, ty, bw, AX);
+          pushText(cx - 1.6, ty + fs * 0.35, String(j), fs, '#334155', 'end');
+        }
+      }
+      info = 'Trig −2π to 2π · π/2 ticks';
       break;
     }
     case 'coord4up': {

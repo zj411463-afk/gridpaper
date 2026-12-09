@@ -14,13 +14,14 @@ const {
   getAllPresetPages,
   findPresetBySlug,
   buildGridScene,
+  buildPosterTileScenes,
   blendWithWhite,
   getMajorInterval,
   getMarginMm,
   renderSceneToSvgDocument,
   injectPngPhysChunk,
 } = require('../.tmp-test/index.js');
-const { generateVectorPdfBytes, MM_TO_PT } = require('../.tmp-test/pdf.js');
+const { generateVectorPdfBytes, generateMultiPagePdfBytes, MM_TO_PT } = require('../.tmp-test/pdf.js');
 
 function assertPdfPrintScalingNone(doc, label) {
   const vp = doc.catalog.lookup(PDFName.of('ViewerPreferences'));
@@ -29,14 +30,14 @@ function assertPdfPrintScalingNone(doc, label) {
   assert.equal(scaling?.toString(), '/None', `Expected /PrintScaling /None in ${label}, got ${scaling?.toString()}`);
 }
 
-test('all 45 styles have unique ids and valid canonical slug mappings', () => {
-  assert.equal(STYLES.length, 45);
+test('all 47 styles have unique ids and valid canonical slug mappings', () => {
+  assert.equal(STYLES.length, 47);
   const ids = new Set(STYLES.map((s) => s.id));
-  assert.equal(ids.size, 45);
+  assert.equal(ids.size, 47);
   const nonEmptySlugs = STYLES.map((s) => s.slug).filter(Boolean);
-  // coord4 + coord4blank + coord10 + coord4up share /coordinate-plane (3 duplicates);
-  // semilog + loglog share /logarithmic-graph-paper (1 duplicate) => 4 total shared canonical slugs
-  assert.equal(new Set(nonEmptySlugs).size, nonEmptySlugs.length - 4);
+  // coord4 + coord4blank + coord10 + coord20 + coordtrig + coord4up share /coordinate-plane (5 duplicates);
+  // semilog + loglog share /logarithmic-graph-paper (1 duplicate) => 6 total shared canonical slugs
+  assert.equal(new Set(nonEmptySlugs).size, nonEmptySlugs.length - 6);
 });
 
 test('P0 convergence includes strictly 7 preset pages and valid relatedSlugs across all pages', () => {
@@ -167,7 +168,7 @@ test('isometric and triangle grids have exact 30/60 degree geometry with zero cu
   }
 });
 
-test('all 10 paper sizes (6 print + 4 digital) x 2 orientations produce exact PDF MediaBox/CropBox/TrimBox and PrintScaling /None', async () => {
+test('all 12 paper sizes (8 print incl. Arch C/D + 4 digital) x 2 orientations produce exact PDF MediaBox/CropBox/TrimBox and PrintScaling /None', async () => {
   const expectedPts = {
     letter: [612, 792],
     a4: [210 * MM_TO_PT, 297 * MM_TO_PT],
@@ -175,6 +176,8 @@ test('all 10 paper sizes (6 print + 4 digital) x 2 orientations produce exact PD
     legal: [612, 1008],
     tabloid: [792, 1224],
     a3: [297 * MM_TO_PT, 420 * MM_TO_PT],
+    archc: [1296, 1728],
+    archd: [1728, 2592],
     remarkable: [157 * MM_TO_PT, 209 * MM_TO_PT],
     supernote: [157 * MM_TO_PT, 210 * MM_TO_PT],
     scribe: [155 * MM_TO_PT, 207 * MM_TO_PT],
@@ -365,7 +368,7 @@ test('multi-page batch PDF and 3-hole binding margin preserve exact scale and co
   }
 });
 
-test('all 45 styles render valid SVG and true-to-scale vector PDF in portrait and landscape', async () => {
+test('all 47 styles render valid SVG and true-to-scale vector PDF in portrait and landscape', async () => {
   for (const st of STYLES) {
     const orient = st.defaultOrient ?? 'p';
     const scene = buildGridScene({
@@ -534,4 +537,81 @@ test('duplex mirror binding margins alternate left/right across odd and even pag
   assert.equal(doc.getPageCount(), 6);
   assertPdfPrintScalingNone(doc, 'Duplex Mirror 6p');
   assert.ok(pdfBytes.length < 25000, `Expected compact 6-page duplex PDF < 25 KB, got ${pdfBytes.length}`);
+});
+
+test('coord20 (-20 to 20) and coordtrig (-2pi to 2pi) render valid SVG and WinAnsi-safe PDFs', async () => {
+  const c20 = buildGridScene({
+    styleId: 'coord20',
+    sizeMm: 5,
+    paper: 'letter',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.85,
+    major: true,
+    header: true,
+    quadrantLabels: true,
+  });
+  assert.equal(c20.info, '-20 to 20 · 40 × 40 plane');
+  assert.ok(c20.commands.some((c) => c.kind === 'text' && c.text === '15'));
+  assert.ok(c20.commands.some((c) => c.kind === 'text' && c.text === '-15'));
+  assert.ok(c20.commands.some((c) => c.kind === 'text' && c.text === 'I'));
+  assert.ok(c20.commands.some((c) => c.kind === 'text' && c.text === 'IV'));
+  const c20Pdf = await generateVectorPdfBytes(c20, 'Coord20');
+  const c20Doc = await PDFDocument.load(c20Pdf);
+  assertPdfPrintScalingNone(c20Doc, 'Coord20');
+
+  const trig = buildGridScene({
+    styleId: 'coordtrig',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.85,
+    major: true,
+    header: true,
+  });
+  assert.ok(trig.commands.some((c) => c.kind === 'text' && c.text === '3π/2'));
+  const trigSvg = renderSceneToSvgDocument(trig);
+  assert.ok(trigSvg.includes('3π/2'), 'SVG should retain Unicode π label');
+  // PDF must not throw WinAnsi encoding error on Unicode π or minus
+  const trigPdf = await generateVectorPdfBytes(trig, 'CoordTrig');
+  const trigDoc = await PDFDocument.load(trigPdf);
+  assertPdfPrintScalingNone(trigDoc, 'CoordTrig');
+});
+
+test('multi-page poster tiling (2x2 and 3x2) produces exact tiled scenes with trim marks and valid multi-page PDF', async () => {
+  for (const [cols, rows] of [
+    [2, 2],
+    [3, 2],
+  ]) {
+    const scenes = buildPosterTileScenes(
+      {
+        styleId: 'square',
+        sizeMm: 25.4,
+        paper: 'letter',
+        orient: 'p',
+        color: '#93C5FD',
+        weight: 0.85,
+        major: true,
+        header: false,
+      },
+      cols,
+      rows,
+    );
+    assert.equal(scenes.length, cols * rows);
+    for (let i = 0; i < scenes.length; i++) {
+      assert.equal(scenes[i].widthMm, 215.9);
+      assert.equal(scenes[i].heightMm, 279.4);
+      assert.ok(
+        scenes[i].commands.some((c) => c.kind === 'text' && c.text.includes('Row ')),
+        `Tile ${i + 1} missing Row/Col alignment footer`,
+      );
+    }
+    const pdfBytes = await generateMultiPagePdfBytes(scenes, `Poster ${cols}x${rows}`);
+    const doc = await PDFDocument.load(pdfBytes);
+    assert.equal(doc.getPageCount(), cols * rows);
+    assertPdfPrintScalingNone(doc, `Poster ${cols}x${rows}`);
+    const mb = doc.getPage(0).getMediaBox();
+    assert.ok(Math.abs(mb.width - 612) < 0.01 && Math.abs(mb.height - 792) < 0.01);
+  }
 });

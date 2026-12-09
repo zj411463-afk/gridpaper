@@ -75,8 +75,9 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Print Accuracy</h3>
+            <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Tools &amp; Print Accuracy</h3>
             <ul className="mt-2.5 space-y-1.5">
+              <li><Link href="/online-graph-paper" className="font-semibold text-blue-600 hover:underline">Online Graph Paper Board</Link></li>
               <li><Link href="/guides/how-to-print-graph-paper-at-actual-size" className="hover:text-blue-600">100% Actual Size Print Guide</Link></li>
               <li><Link href="/a4-graph-paper" className="hover:text-blue-600">A4 Printable Graph Paper</Link></li>
               <li><a href="/pdfs/print-calibration-50mm-letter.pdf" download className="hover:text-blue-600">50 mm Calibration PDF (Letter)</a></li>
@@ -88,7 +89,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-slate-200/80 pt-5 text-[12px] text-slate-400 sm:flex-row sm:items-center">
           <span>© {new Date().getFullYear()} MMGrid · True physical vector scale · Free for personal, classroom &amp; office printing</span>
-          <span>US Letter (8.5 × 11 in) · A4 · A5 · Legal · Tabloid (11 × 17 in) · A3</span>
+          <span>US Letter · A4 · A5 · Tabloid · A3 · Arch C / D (24×36 in) · E-Ink Tablets</span>
         </div>
       </div>
     </footer>

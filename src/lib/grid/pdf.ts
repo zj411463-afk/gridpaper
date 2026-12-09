@@ -109,15 +109,16 @@ function drawSceneOnPage(page: PDFPage, scene: GridScene, fontRegular: PDFFont, 
         break;
       }
       case 'text': {
+        const safeText = cmd.text.replace(/π/g, 'pi').replace(/[−–—]/g, '-');
         const font = cmd.italic ? fontItalic : fontRegular;
         const sizePt = toPt(cmd.size);
         let xPt = toPt(cmd.x);
         if (cmd.anchor === 'middle') {
-          xPt -= font.widthOfTextAtSize(cmd.text, sizePt) / 2;
+          xPt -= font.widthOfTextAtSize(safeText, sizePt) / 2;
         } else if (cmd.anchor === 'end') {
-          xPt -= font.widthOfTextAtSize(cmd.text, sizePt);
+          xPt -= font.widthOfTextAtSize(safeText, sizePt);
         }
-        page.drawText(cmd.text, {
+        page.drawText(safeText, {
           x: xPt,
           y: toY(cmd.y),
           size: sizePt,

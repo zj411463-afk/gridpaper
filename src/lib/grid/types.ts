@@ -7,12 +7,15 @@ export type PaperId =
   | 'legal'
   | 'tabloid'
   | 'a3'
+  | 'archc'
+  | 'archd'
   | 'remarkable'
   | 'supernote'
   | 'scribe'
   | 'ipad';
 export type Orientation = 'p' | 'l';
 export type MarginPreset = 'standard' | 'narrow' | 'full';
+export type PosterTilePreset = '1x1' | '2x2' | '3x2' | '3x3';
 
 export interface PaperSpec {
   id: PaperId;

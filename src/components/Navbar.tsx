@@ -9,6 +9,7 @@ export function Navbar({ active }: { active?: string }) {
     { label: 'Coordinate Plane', href: '/coordinate-plane', key: 'coordinate-plane' },
     { label: 'Isometric', href: '/isometric-graph-paper', key: 'isometric-graph-paper' },
     { label: 'Dot Grid', href: '/dot-grid-paper', key: 'dot-grid-paper' },
+    { label: 'Online Board', href: '/online-graph-paper', key: 'online-graph-paper' },
     { label: 'Print Guide', href: '/guides/how-to-print-graph-paper-at-actual-size', key: 'guides' },
   ];
 

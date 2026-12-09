@@ -92,6 +92,145 @@ export default function HomePage() {
       <main className="flex-1">
         <GeneratorApp />
 
+        {/* Dedicated Specialty Workflows Section: Classrooms, D&D Battle Maps & Online Board */}
+        <section className="mx-auto max-w-[1240px] px-5 pt-6 pb-2 sm:px-7 print:hidden">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span className="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-700 uppercase">
+                  Pro Workflows · 100% Free
+                </span>
+                <h2 className="mt-1.5 text-[18px] font-extrabold tracking-tight text-slate-900">
+                  Specialty Hubs: Classrooms, D&amp;D Poster Maps &amp; Online Board
+                </h2>
+              </div>
+              <p className="text-[13px] text-slate-500">
+                1-click presets for teachers, tabletop RPG DMs, digital tablets, and instant browser drawing.
+              </p>
+            </div>
+
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              {/* Card 1: Classroom Math & Trig */}
+              <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-100 text-[16px]" aria-hidden="true">
+                    🎓
+                  </span>
+                  <div>
+                    <h3 className="text-[14.5px] font-bold text-slate-900">Classroom Math &amp; Trig</h3>
+                    <p className="text-[12px] text-slate-500">Name/Date headers · -20 to 20 · -2π to 2π</p>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-600">
+                  Ready-to-photocopy coordinate planes with Name / Date / Period headers, full -20 to 20 algebra grids, and labeled π/2 trigonometric axes.
+                </p>
+                <div className="mt-3.5 flex flex-col gap-1.5 text-[12.5px] font-semibold">
+                  <a
+                    href="/?style=coord20&size=5&paper=letter&header=1#generator"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 transition hover:border-blue-600 hover:text-blue-700"
+                  >
+                    <span>-20 to 20 Plane + Name/Date</span>
+                    <span className="text-blue-600">→</span>
+                  </a>
+                  <a
+                    href="/?style=coordtrig&size=6.35&paper=letter&header=1#generator"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 transition hover:border-blue-600 hover:text-blue-700"
+                  >
+                    <span>Trig -2π to 2π Axes (π/2 Ticks)</span>
+                    <span className="text-blue-600">→</span>
+                  </a>
+                  <a
+                    href="/pdfs/coordinate-plane-teacher-pack-letter.pdf"
+                    download
+                    className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-blue-700 transition hover:bg-blue-100"
+                  >
+                    <span>Download 10-Page Teacher Pack PDF</span>
+                    <span>↓</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Card 2: D&D Battle Maps & Poster Tiling */}
+              <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-100 text-[16px]" aria-hidden="true">
+                    🗺️
+                  </span>
+                  <div>
+                    <h3 className="text-[14.5px] font-bold text-slate-900">D&amp;D Battle Maps &amp; Poster Tiling</h3>
+                    <p className="text-[12px] text-slate-500">Multi-page tiled PDFs · 24×36&quot; Arch D</p>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-600">
+                  Print true 1-inch (28 mm miniature) tabletop maps on home Letter/A4 printers with corner trim &amp; alignment crosshairs, or export 24×36&quot; blueprints.
+                </p>
+                <div className="mt-3.5 flex flex-col gap-1.5 text-[12.5px] font-semibold">
+                  <a
+                    href="/?style=square&size=25.4&paper=letter&poster=2x2#generator"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 transition hover:border-emerald-600 hover:text-emerald-700"
+                  >
+                    <span>2×2 Tiled 1&quot; Map (4 Letter Sheets)</span>
+                    <span className="text-emerald-600">→</span>
+                  </a>
+                  <a
+                    href="/?style=square&size=25.4&paper=letter&poster=3x2#generator"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 transition hover:border-emerald-600 hover:text-emerald-700"
+                  >
+                    <span>3×2 Giant Battle Map (6 Sheets)</span>
+                    <span className="text-emerald-600">→</span>
+                  </a>
+                  <a
+                    href="/?style=square&size=25.4&paper=archd#generator"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 transition hover:border-emerald-600 hover:text-emerald-700"
+                  >
+                    <span>24×36&quot; Arch D Print-Shop Blueprint</span>
+                    <span className="text-emerald-600">→</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Card 3: Online Drawing Board & Digital E-Ink */}
+              <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-100 text-[16px]" aria-hidden="true">
+                    ✏️
+                  </span>
+                  <div>
+                    <h3 className="text-[14.5px] font-bold text-slate-900">Online Board &amp; E-Ink Tablets</h3>
+                    <p className="text-[12px] text-slate-500">Draw in browser · reMarkable · 2-Up A5</p>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-600">
+                  Color cells, snap straight lines, and add text labels directly in your browser—or export crisp high-contrast templates for E-Ink &amp; A5 notebooks.
+                </p>
+                <div className="mt-3.5 flex flex-col gap-1.5 text-[12.5px] font-semibold">
+                  <Link
+                    href="/online-graph-paper"
+                    className="flex items-center justify-between rounded-lg border border-violet-200 bg-violet-600 px-3 py-2 text-white transition hover:bg-violet-700"
+                  >
+                    <span>Open Online Graph Paper Board</span>
+                    <span>→</span>
+                  </Link>
+                  <a
+                    href="/?style=dot&size=5&paper=a4&twoup=1#generator"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 transition hover:border-violet-600 hover:text-violet-700"
+                  >
+                    <span>2-Up A5 BuJo Cut-Sheet (A4)</span>
+                    <span className="text-violet-600">→</span>
+                  </a>
+                  <a
+                    href="/?style=dot&size=3&paper=remarkable&color=%231E293B#generator"
+                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 transition hover:border-violet-600 hover:text-violet-700"
+                  >
+                    <span>reMarkable 3 mm E-Ink Dot Grid</span>
+                    <span className="text-violet-600">→</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Core P0 Templates & Direct Static Downloads */}
         <section className="mx-auto max-w-[1240px] px-5 pt-6 pb-4 sm:px-7 print:hidden">
           <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6">
