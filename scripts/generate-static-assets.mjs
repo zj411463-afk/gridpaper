@@ -6,10 +6,12 @@ const require = createRequire(import.meta.url);
 const {
   getAllPresetPages,
   buildGridScene,
-  generateVectorPdfBytes,
-  generateMultiPagePdfBytes,
   renderSceneToSvgDocument,
 } = require('../.tmp-test/index.js');
+const {
+  generateVectorPdfBytes,
+  generateMultiPagePdfBytes,
+} = require('../.tmp-test/pdf.js');
 
 const root = process.cwd();
 const pdfDir = path.join(root, 'public', 'pdfs');

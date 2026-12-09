@@ -3,14 +3,10 @@
 import { useState } from 'react';
 import { Download, FileImage, Printer } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
-import {
-  exportSceneToPng,
-  generateVectorPdfBytes,
-  renderSceneToSvgDocument,
-  triggerBlobDownload,
-  type GridConfig,
-  type GridScene,
-} from '@/lib/grid';
+import { triggerBlobDownload } from '@/lib/grid/download';
+import { exportSceneToPng } from '@/lib/grid/png';
+import { renderSceneToSvgDocument } from '@/lib/grid/svg';
+import type { GridConfig, GridScene } from '@/lib/grid/types';
 
 interface ExportButtonsProps {
   scene: GridScene;
@@ -37,6 +33,7 @@ export function ExportButtons({
   const handlePdf = async () => {
     setBusy('pdf');
     try {
+      const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
       const bytes = await generateVectorPdfBytes(scene, title, pageCount);
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
@@ -151,6 +148,66 @@ export function ExportButtons({
         type="button"
         onClick={handlePrint}
         className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-3 text-[14px] font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+      >
+        <Printer className="h-4 w-4 text-slate-500" />
+        Print
+      </button>
+    </div>
+  );
+}
+
+export function MobileStickyExportBar({
+  scene,
+  config,
+  fileStem,
+  title,
+  pageCount = 1,
+}: Omit<ExportButtonsProps, 'stacked'>) {
+  const [busy, setBusy] = useState(false);
+
+  const safeStem = `${fileStem}-${config.paper}-${config.orient}`.replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
+  const pdfFilename = pageCount > 1 ? `${safeStem}-${pageCount}pages.pdf` : `${safeStem}.pdf`;
+
+  const handlePdf = async () => {
+    setBusy(true);
+    try {
+      const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
+      const bytes = await generateVectorPdfBytes(scene, title, pageCount);
+      const copy = new Uint8Array(bytes.byteLength);
+      copy.set(bytes);
+      triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), pdfFilename);
+      trackEvent('download_pdf', {
+        style_id: config.styleId,
+        paper: config.paper,
+        size_mm: config.sizeMm,
+        source: 'mobile_sticky',
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePrint = () => {
+    trackEvent('print_click', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
+    window.print();
+  };
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-6px_20px_-10px_rgba(15,23,42,0.18)] backdrop-blur md:hidden print:hidden">
+      <button
+        type="button"
+        onClick={handlePdf}
+        disabled={busy}
+        className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[14.5px] font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-70"
+      >
+        <Download className="h-4 w-4" />
+        {busy ? 'Building PDF…' : pageCount > 1 ? `Download PDF (${pageCount}p)` : 'Download Free PDF'}
+      </button>
+      <button
+        type="button"
+        onClick={handlePrint}
+        aria-label="Print sheet"
+        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] font-semibold text-slate-700 transition hover:bg-slate-50"
       >
         <Printer className="h-4 w-4 text-slate-500" />
         Print

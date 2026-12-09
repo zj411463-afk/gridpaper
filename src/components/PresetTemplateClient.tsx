@@ -17,7 +17,7 @@ import {
   type PaperId,
   type PresetPageDefinition,
 } from '@/lib/grid';
-import { ExportButtons } from './ExportButtons';
+import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
 
 const DEFAULT_SPACING_CHOICES = [
@@ -469,6 +469,14 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
           </dl>
         </aside>
       </div>
+
+      <MobileStickyExportBar
+        scene={scene}
+        config={config}
+        fileStem={marginPreset !== 'standard' ? `${preset.slug}-${marginPreset}` : preset.slug}
+        title={preset.h1}
+        pageCount={pageCount}
+      />
     </>
   );
 }

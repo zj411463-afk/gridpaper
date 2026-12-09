@@ -1,5 +1,5 @@
 import { renderSceneToSvgDocument } from './svg';
-import { triggerBlobDownload } from './pdf';
+import { triggerBlobDownload } from './download';
 import type { GridScene } from './types';
 
 // Standard IEEE 802.3 CRC-32 table for PNG chunk checksums (ISO/IEC 15948)

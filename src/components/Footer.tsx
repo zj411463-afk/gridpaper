@@ -3,7 +3,7 @@ import { STYLES } from '@/lib/grid';
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-slate-50/60 py-10 text-[13px] text-slate-600 print:hidden">
+    <footer className="mt-auto border-t border-slate-200 bg-slate-50/60 pt-10 pb-24 text-[13px] text-slate-600 md:pb-10 print:hidden">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-7">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-1">

@@ -17,10 +17,9 @@ const {
   getMajorInterval,
   getMarginMm,
   renderSceneToSvgDocument,
-  generateVectorPdfBytes,
   injectPngPhysChunk,
-  MM_TO_PT,
 } = require('../.tmp-test/index.js');
+const { generateVectorPdfBytes, MM_TO_PT } = require('../.tmp-test/pdf.js');
 
 function assertPdfPrintScalingNone(doc, label) {
   const vp = doc.catalog.lookup(PDFName.of('ViewerPreferences'));

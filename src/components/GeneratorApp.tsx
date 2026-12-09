@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, FileText, Link2, Search, X } from 'lucide-react';
+import { Check, Download, FileText, Link2, Search, X } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import {
   CATEGORIES,
@@ -21,7 +21,7 @@ import {
   type Orientation,
   type PaperId,
 } from '@/lib/grid';
-import { ExportButtons } from './ExportButtons';
+import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
 
 const DEFAULT_CONFIG: GridConfig = {
@@ -39,6 +39,15 @@ const DEFAULT_CONFIG: GridConfig = {
 };
 
 const PDF_PAGE_OPTIONS = [1, 2, 5, 10, 25, 50] as const;
+
+const INSTANT_STATIC_PDFS = [
+  { label: '1/4" Letter PDF', href: '/pdfs/quarter-inch-graph-paper-letter.pdf', styleId: 'square', paper: 'letter', sizeMm: 6.35 },
+  { label: '1/4" Full Page', href: '/pdfs/quarter-inch-full-page-letter.pdf', styleId: 'square', paper: 'letter', sizeMm: 6.35 },
+  { label: '1 cm A4 PDF', href: '/pdfs/centimeter-graph-paper-a4.pdf', styleId: 'square', paper: 'a4', sizeMm: 10 },
+  { label: '10p Coordinate Pack', href: '/pdfs/coordinate-plane-teacher-pack-letter.pdf', styleId: 'coord4', paper: 'letter', sizeMm: 6.35 },
+  { label: '5mm Dot Grid PDF', href: '/pdfs/dot-grid-paper-letter.pdf', styleId: 'dot', paper: 'letter', sizeMm: 5 },
+  { label: '30° Isometric PDF', href: '/pdfs/isometric-graph-paper-letter.pdf', styleId: 'iso', paper: 'letter', sizeMm: 6.35 },
+] as const;
 
 const QUICK_INTENT_PRESETS: {
   label: string;
@@ -297,6 +306,32 @@ export function GeneratorApp() {
             Download blank 8.5 × 11 Letter or A4 graph paper PDFs in one click — 1/4 inch, full-page, large square,
             1 cm, coordinate plane with X &amp; Y axis, numbered grids, dot, isometric, and printable tables.
           </p>
+
+          {/* Instant 1-Click Direct PDF Download Strip */}
+          <div className="mx-auto mt-4 flex max-w-[960px] flex-wrap items-center justify-center gap-2 rounded-2xl border border-blue-100 bg-blue-50/70 px-3.5 py-2.5">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-bold tracking-wide text-blue-700 uppercase">
+              <Download className="h-3.5 w-3.5" />
+              Instant 1-Click PDFs:
+            </span>
+            {INSTANT_STATIC_PDFS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                download
+                onClick={() =>
+                  trackEvent('download_pdf', {
+                    style_id: item.styleId,
+                    paper: item.paper,
+                    size_mm: item.sizeMm,
+                    source: 'hero_instant_bar',
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-800 shadow-2xs transition hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
 
           {/* 1-Click Search-Intent Quick Presets */}
           <div className="mx-auto mt-5 flex max-w-[960px] flex-wrap items-center justify-center gap-1.5">
@@ -884,6 +919,14 @@ export function GeneratorApp() {
           })}
         </div>
       </section>
+
+      <MobileStickyExportBar
+        scene={scene}
+        config={config}
+        fileStem={activeFileStem}
+        title={activeStyle.name}
+        pageCount={pageCount}
+      />
     </>
   );
 }
