@@ -24,7 +24,7 @@ export function Navbar({ active }: { active?: string }) {
               <path d="M1 5.5h14M1 10.5h14M5.5 1v14M10.5 1v14" />
             </svg>
           </span>
-          GridPaper
+          MMGrid
         </Link>
 
         <div className="hidden items-center gap-4.5 text-[14px] font-medium text-slate-600 lg:flex">

@@ -66,9 +66,9 @@ export const STYLES: StyleDefinition[] = [
     cat: 'math',
     defaultSizeMm: 6.35,
     keywords: ['x and y axis', '4 quadrant', 'four quadrant', 'axes', 'numbered', 'algebra', 'plotting'],
-    seoTitle: 'Printable Coordinate Plane Graph Paper with X & Y Axis (Numbered PDF)',
+    seoTitle: 'Coordinate Plane PDF – Free -10 to 10, Numbered | MMGrid',
     seoDescription:
-      'Free printable coordinate plane graph paper with X and Y axis, numbered or blank 4-quadrant grids, 1st quadrant, numbered grid, and 6-per-page classroom PDFs.',
+      'Free printable coordinate plane graph paper PDFs (-10 to 10, 4-quadrant, blank axes, 4-up, 6-up & 10-page Teacher Pack). No watermark. Download in 1 click.',
     uses: [
       'Algebra & linear equations (X and Y axis)',
       'Numbered 4-quadrant plotting worksheets',
@@ -231,9 +231,9 @@ export const STYLES: StyleDefinition[] = [
     cat: 'draw',
     defaultColor: '#B6C2D2',
     defaultSizeMm: 5,
-    seoTitle: 'Free Printable Dot Grid Paper (5mm & 1/4 in Bullet Journal PDF)',
+    seoTitle: 'Dot Grid Paper PDF – Free 5mm & A5 Bullet Journal | MMGrid',
     seoDescription:
-      'Clean printable dot grid paper for bullet journaling, UI wireframes, and notes. Download free 5 mm or 1/4 inch dotted grid PDFs for 8.5×11 Letter and A4.',
+      'Free printable 5 mm & 1/4 in dot grid paper PDF for A5 bullet journals, Letter & A4. No watermark, no sign-up, low-ink gray dots. Download in 1 click.',
     uses: [
       'Bullet journaling (BuJo) & daily planners',
       'UI, web & product wireframing',
@@ -258,9 +258,9 @@ export const STYLES: StyleDefinition[] = [
     shortDesc: '30° / 90° / 150° equilateral triangle 3D grid',
     cat: 'draw',
     defaultSizeMm: 6.35,
-    seoTitle: 'Free Printable Isometric Graph Paper (30° 3D Triangle PDF)',
+    seoTitle: 'Isometric Graph Paper PDF – Free 30° 3D Triangle | MMGrid',
     seoDescription:
-      'Printable isometric graph paper with 30°, 90°, and 150° equilateral triangle grid in 1/4 inch, 5 mm, and 1 cm spacing. Instant Letter & A4 vector PDF.',
+      'Free printable 30°/90°/150° isometric 3D triangle graph paper PDF for Letter, A4 & 11×17. No watermark, no sign-up, exact 100% scale. Download in 1 click.',
     uses: [
       '3D product sketches & isometric cubes',
       'Architecture, mechanical & piping layouts',
@@ -732,9 +732,9 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     tier: 'P0',
     h1: 'Free Printable 1/4 Inch Graph Paper (PDF)',
     lead: 'Standard 0.25 in (6.35 mm) quad-ruled grid paper with bold 1-inch lines every 4 squares. Prints 30 × 40 squares on 8.5 × 11 US Letter.',
-    seoTitle: 'Free Printable 1/4 Inch Graph Paper (8.5×11 PDF) — GridPaper',
+    seoTitle: '1/4 Inch Graph Paper PDF – Free Printable 8.5×11 | MMGrid',
     seoDescription:
-      'Download free printable 1/4 inch (0.25 in / 4×4 quad ruled) graph paper PDF for 8.5×11 Letter and A4. True 6.35 mm scale with 1-inch bold lines every 4 squares.',
+      'Free printable 1/4 inch (4×4) graph paper PDF for 8.5×11 Letter & A4. No watermark, no sign-up, exact 100% scale with 1-in bold lines. Download in 1 click.',
     breadcrumb: '1/4 Inch Graph Paper',
     config: { styleId: 'square', sizeMm: 6.35, paper: 'letter', color: '#93C5FD', major: true },
     gridLabel: '1/4 inch (6.35 mm · 4×4 per inch)',
@@ -751,7 +751,7 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
       { label: 'US Letter (Full Page)', href: '/pdfs/quarter-inch-full-page-letter.pdf', styleId: 'square' },
       { label: 'A4 (10 mm margin)', href: '/pdfs/quarter-inch-graph-paper-a4.pdf', styleId: 'square' },
     ],
-    previewImage: '/previews/quarter-inch-graph-paper.png',
+    previewImage: '/previews/quarter-inch-graph-paper-8.5x11.png',
     previewAlt: 'Free printable 1/4 inch quad-ruled graph paper 8.5x11 US Letter preview with 1-inch major lines every 4 squares',
     uses: [
       'Middle & high school algebra homework',
@@ -776,9 +776,9 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     tier: 'P0',
     h1: 'Free Printable 1/2 Inch Graph Paper (PDF)',
     lead: 'Large 0.5 in (12.7 mm) square grid paper with bold 1-inch lines every 2 squares. Fits 15 × 20 squares on 8.5 × 11 US Letter.',
-    seoTitle: 'Free Printable 1/2 Inch Graph Paper (Large Grid PDF) — GridPaper',
+    seoTitle: '1/2 Inch Graph Paper PDF – Free Large Square Grid | MMGrid',
     seoDescription:
-      'Download free printable 1/2 inch (0.5 in / 12.7 mm) large square graph paper PDF for 8.5×11 Letter and A4. Built for elementary math, fractions, and crafts.',
+      'Free printable 1/2 inch (12.7 mm) large square graph paper PDF for 8.5×11 Letter & A4. No watermark, no sign-up, exact 100% scale. Download in 1 click.',
     breadcrumb: '1/2 Inch Graph Paper',
     config: { styleId: 'square', sizeMm: 12.7, paper: 'letter', color: '#93C5FD', major: true },
     gridLabel: '1/2 inch (12.7 mm · 2×2 per inch)',
@@ -790,7 +790,7 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     ],
     staticPdfLetter: '/pdfs/half-inch-graph-paper-letter.pdf',
     staticPdfA4: '/pdfs/half-inch-graph-paper-a4.pdf',
-    previewImage: '/previews/half-inch-graph-paper.png',
+    previewImage: '/previews/half-inch-graph-paper-8.5x11.png',
     previewAlt: 'Free printable 1/2 inch large square graph paper 8.5x11 US Letter preview (12.7 mm spacing)',
     uses: [
       'Elementary addition, multiplication & area grids',
@@ -814,9 +814,9 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     tier: 'P0',
     h1: 'Free Printable 1 Inch Graph Paper (PDF)',
     lead: 'Extra-large 1-inch (25.4 mm) square grid paper for 28mm RPG battle maps, early math counting, and patchwork blocks.',
-    seoTitle: 'Free Printable 1 Inch Graph Paper (25.4mm PDF) — GridPaper',
+    seoTitle: '1 Inch Graph Paper PDF – Free 25.4mm & D&D Grid | MMGrid',
     seoDescription:
-      'Download free printable 1 inch (25.4 mm) large square graph paper PDF. Exact 7×10 grid on 8.5×11 US Letter for D&D battle maps, early math, and crafts.',
+      'Free printable 1 inch (25.4 mm) square graph paper PDF for D&D 28mm battle maps & early math. No watermark, no sign-up, exact 100% scale. Download in 1 click.',
     breadcrumb: '1 Inch Graph Paper',
     config: { styleId: 'square', sizeMm: 25.4, paper: 'letter', color: '#B6C2D2', major: false },
     gridLabel: '1 inch (25.4 mm squares)',
@@ -828,7 +828,7 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     ],
     staticPdfLetter: '/pdfs/one-inch-graph-paper-letter.pdf',
     staticPdfA4: '/pdfs/one-inch-graph-paper-a4.pdf',
-    previewImage: '/previews/one-inch-graph-paper.png',
+    previewImage: '/previews/one-inch-graph-paper-8.5x11.png',
     previewAlt: 'Free printable 1 inch large square graph paper preview (7x10 grid on 8.5x11 US Letter)',
     uses: [
       'D&D / Pathfinder 1-inch battle maps',
@@ -852,9 +852,9 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     tier: 'P0',
     h1: 'Free Printable 1 cm Centimeter Graph Paper (PDF)',
     lead: 'Metric 1 cm (1cm / 10 mm) square grid paper for classrooms, area & perimeter worksheets, and science labs on A4 and US Letter.',
-    seoTitle: 'Free Printable 1 cm Centimeter Graph Paper (1cm PDF) — GridPaper',
+    seoTitle: '1 cm Centimeter Graph Paper PDF – Free A4 & Letter | MMGrid',
     seoDescription:
-      'Download free printable 1 cm (1cm / 10 mm) centimeter graph paper PDF for A4 and 8.5×11 Letter. True metric squares for math, area lessons, and science.',
+      'Free printable 1 cm (10 mm) metric graph paper PDF for A4 & 8.5×11 Letter. No watermark, no sign-up, exact 100% scale, 1–50 pages. Download in 1 click.',
     breadcrumb: '1 cm Graph Paper',
     config: { styleId: 'square', sizeMm: 10, paper: 'a4', color: '#86C9A0', major: true },
     gridLabel: '1 cm (1cm · 10 mm squares)',
@@ -866,7 +866,7 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     ],
     staticPdfLetter: '/pdfs/centimeter-graph-paper-letter.pdf',
     staticPdfA4: '/pdfs/centimeter-graph-paper-a4.pdf',
-    previewImage: '/previews/centimeter-graph-paper.png',
+    previewImage: '/previews/centimeter-graph-paper-a4.png',
     previewAlt: 'Printable 1 cm (1cm) centimeter graph paper A4 preview with exact 10 mm metric squares',
     uses: [
       'Area & perimeter math worksheets (1 cm²)',
@@ -890,7 +890,7 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     tier: 'P1',
     h1: 'Free Printable 1/8 Inch Graph Paper (PDF)',
     lead: 'High-density 8-squares-per-inch grid paper (3.175 mm) with bold 1-inch lines every 8 squares.',
-    seoTitle: 'Free Printable 1/8 Inch Graph Paper (8x8 Quad PDF) — GridPaper',
+    seoTitle: '1/8 Inch Graph Paper PDF – Free 8x8 Quad Grid | MMGrid',
     seoDescription: 'Printable 1/8 inch (8 squares per inch) high-resolution graph paper PDF for drafting, precision charts, and miniature layouts.',
     breadcrumb: '1/8 Inch Graph Paper',
     config: { styleId: 'square', sizeMm: 3.175, paper: 'letter', color: '#93C5FD', major: true },
@@ -916,7 +916,7 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     tier: 'P1',
     h1: 'Free Printable 5 mm Graph Paper (PDF)',
     lead: 'Fine 5-millimeter metric grid paper with bold 1 cm lines every 2 squares. Ideal for engineering, physics, and bullet journals.',
-    seoTitle: 'Free Printable 5 mm Graph Paper (Metric Grid PDF) — GridPaper',
+    seoTitle: '5 mm Graph Paper PDF – Free Metric Grid (A4) | MMGrid',
     seoDescription: 'Printable 5 mm (0.5 cm) metric graph paper PDF for A4 and US Letter. Precision vector lines with 1 cm bold guides every 2 squares.',
     breadcrumb: '5 mm Graph Paper',
     config: { styleId: 'square', sizeMm: 5, paper: 'a4', color: '#93C5FD', major: true },
@@ -943,7 +943,7 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     tier: 'P1',
     h1: 'Free Printable A4 Graph Paper (PDF)',
     lead: 'True 210 × 297 mm A4 graph paper across 5 mm, 1 cm, and 1/4 inch sizes for European, UK, Asian, and international printers.',
-    seoTitle: 'Free Printable A4 Graph Paper (5mm, 1cm & Custom PDF) — GridPaper',
+    seoTitle: 'A4 Graph Paper PDF – Free 5mm, 1cm & Custom | MMGrid',
     seoDescription: 'Printable A4 (210 × 297 mm) graph paper PDF in 5 mm, 1 cm, 2 mm, and inch sizes. Instant download with zero sign-up.',
     breadcrumb: 'A4 Graph Paper',
     config: { styleId: 'square', sizeMm: 5, paper: 'a4', color: '#93C5FD', major: true },
@@ -969,7 +969,7 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     tier: 'P2',
     h1: 'Free Printable 1mm & 2mm Millimeter Graph Paper (PDF)',
     lead: 'True 1 mm & 2 mm millimeter metric graph paper with 5 mm guides and bold 1 cm blocks for scientific plotting and precision drafting.',
-    seoTitle: 'Free Printable Millimeter Graph Paper (1mm & 2mm PDF) — GridPaper',
+    seoTitle: '1mm & 2mm Millimeter Graph Paper PDF – Free A4 | MMGrid',
     seoDescription: 'Download true 1 mm and 2 mm millimeter metric graph paper PDF with medium 5 mm lines and bold 1 cm blocks for engineering, physics labs, and drafting.',
     breadcrumb: 'Millimeter Graph Paper',
     config: { styleId: 'millimeter', sizeMm: 1, paper: 'a4', color: '#86C9A0', major: true },
@@ -1056,7 +1056,7 @@ const P0_STATIC_ASSETS: Record<
   'coordinate-plane': {
     letter: '/pdfs/coordinate-plane-letter.pdf',
     a4: '/pdfs/coordinate-plane-a4.pdf',
-    img: '/previews/coordinate-plane.png',
+    img: '/previews/coordinate-plane-x-y-axis-pdf.png',
     alt: 'Printable 4-quadrant coordinate plane graph paper with X and Y axis and numbers preview',
     extra: [
       { label: '10-Page Teacher Pack (Letter)', href: '/pdfs/coordinate-plane-teacher-pack-letter.pdf', styleId: 'coord4' },
@@ -1071,13 +1071,13 @@ const P0_STATIC_ASSETS: Record<
   'isometric-graph-paper': {
     letter: '/pdfs/isometric-graph-paper-letter.pdf',
     a4: '/pdfs/isometric-graph-paper-a4.pdf',
-    img: '/previews/isometric-graph-paper.png',
+    img: '/previews/isometric-graph-paper-30-degree.png',
     alt: 'Free printable isometric 30/90/150 degree 3D triangle graph paper preview',
   },
   'dot-grid-paper': {
     letter: '/pdfs/dot-grid-paper-letter.pdf',
     a4: '/pdfs/dot-grid-paper-a4.pdf',
-    img: '/previews/dot-grid-paper.png',
+    img: '/previews/dot-grid-paper-5mm-a5.png',
     alt: 'Printable 5mm and 1/4 inch dot grid bullet journal paper PDF preview',
     extra: [
       { label: '5 mm (US Letter)', href: '/pdfs/dot-grid-paper-letter.pdf', styleId: 'dot' },
@@ -1134,7 +1134,7 @@ export function getAllPresetPages(): PresetPageDefinition[] {
       tier,
       h1: customH1,
       lead: `${st.shortDesc}. Choose your paper size, spacing and color, then download a print-ready vector PDF.`,
-      seoTitle: `${st.seoTitle} — GridPaper`,
+      seoTitle: st.seoTitle.includes('| MMGrid') ? st.seoTitle : `${st.seoTitle} | MMGrid`,
       seoDescription: st.seoDescription,
       breadcrumb: st.name,
       config: {
@@ -1170,7 +1170,7 @@ export function getAllPresetPages(): PresetPageDefinition[] {
             ],
       faq: [
         ...st.faq,
-        { q: 'Is this printable template free?', a: 'Yes. All GridPaper templates are 100% free for personal, classroom, and everyday project use.' },
+        { q: 'Is this printable template free?', a: 'Yes. All MMGrid templates are 100% free for personal, classroom, and everyday project use.' },
       ],
       relatedSlugs: others,
     });

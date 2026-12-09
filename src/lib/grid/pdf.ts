@@ -165,7 +165,7 @@ function drawSceneOnPage(page: PDFPage, scene: GridScene, fontRegular: PDFFont, 
 async function createBasePdfDocument(title: string) {
   const doc = await PDFDocument.create();
   doc.setTitle(title);
-  doc.setCreator('GridPaper (Vector PDF Generator)');
+  doc.setCreator('MMGrid (Vector PDF Generator)');
   doc.setProducer('pdf-lib');
   // ISO 32000-1 ViewerPreferences: prevent PDF viewers from auto-shrinking to printable area
   doc.catalog.set(
@@ -179,7 +179,7 @@ async function createBasePdfDocument(title: string) {
   return { doc, fontRegular, fontItalic };
 }
 
-export async function generateMultiPagePdfBytes(scenes: GridScene[], title = 'GridPaper Pack'): Promise<Uint8Array> {
+export async function generateMultiPagePdfBytes(scenes: GridScene[], title = 'MMGrid Pack'): Promise<Uint8Array> {
   const { doc, fontRegular, fontItalic } = await createBasePdfDocument(title);
   for (const scene of scenes) {
     const pageW = scene.widthMm * MM_TO_PT;
@@ -194,7 +194,7 @@ export async function generateMultiPagePdfBytes(scenes: GridScene[], title = 'Gr
 
 export async function generateVectorPdfBytes(
   scene: GridScene,
-  title = 'GridPaper',
+  title = 'MMGrid',
   pageCount = 1,
 ): Promise<Uint8Array> {
   const copies = Math.max(1, Math.min(50, Math.round(pageCount)));

@@ -5,8 +5,8 @@ export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'GridPaper — Free Printable Graph Paper',
-    short_name: 'GridPaper',
+    name: 'MMGrid — Free Printable Graph Paper',
+    short_name: 'MMGrid',
     description: `Free online printable graph paper & table generator with ${STYLES.length} styles and true-to-scale vector PDF export.`,
     start_url: '/',
     display: 'standalone',

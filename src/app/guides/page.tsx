@@ -5,7 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { GUIDES } from '@/lib/guides';
 
 export const metadata: Metadata = {
-  title: 'Printing & Graph Paper Guides — GridPaper',
+  title: 'Printing & Graph Paper Guides | MMGrid',
   description:
     'Practical guides on printing graph paper at exact 100% scale, comparing metric vs imperial grid sizes, isometric 3D sketching, and classroom coordinate grids.',
   alternates: { canonical: '/guides' },

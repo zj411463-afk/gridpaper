@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
   openGraph: {
-    images: ['/previews/quarter-inch-graph-paper.png'],
+    images: ['/previews/quarter-inch-graph-paper-8.5x11.png'],
   },
 };
 
@@ -60,7 +60,7 @@ const HOME_FAQ = [
   },
   {
     q: 'Are all blank graph paper and table PDFs completely free?',
-    a: 'Yes. Every blank grid, coordinate plane, and printable table PDF on GridPaper is 100% free for personal, classroom, and office use with no sign-up or watermark.',
+    a: 'Yes. Every blank grid, coordinate plane, and printable table PDF on MMGrid is 100% free for personal, classroom, and office use with no sign-up or watermark.',
   },
 ];
 
@@ -69,7 +69,7 @@ export default function HomePage() {
   const appSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'GridPaper — Free Printable Graph Paper & Grid Paper PDFs',
+    name: 'MMGrid — Free Printable Graph Paper & Grid Paper PDFs',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -154,7 +154,7 @@ export default function HomePage() {
                 Graph Paper Size Comparison (8.5 × 11 Letter &amp; A4)
               </h2>
               <p className="mt-2.5 text-[14.5px] leading-relaxed text-slate-600">
-                Every GridPaper PDF is authored in exact physical points (1 in = 72 pt = 25.4 mm). Choose standard
+                Every MMGrid PDF is authored in exact physical points (1 in = 72 pt = 25.4 mm). Choose standard
                 binder margins (0.5 in / 10 mm) or switch to <strong>Full Page</strong> (3 mm border) for maximum
                 edge-to-edge squares without stretching.
               </p>

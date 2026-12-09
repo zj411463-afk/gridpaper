@@ -13,7 +13,7 @@ export function Footer() {
                   <path d="M1 5.5h14M1 10.5h14M5.5 1v14M10.5 1v14" />
                 </svg>
               </span>
-              GridPaper
+              MMGrid
             </Link>
             <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-500">
               {STYLES.length} free printable graph paper, coordinate plane, and table PDF templates generated in exact physical vector units (72 pt/in).
@@ -87,7 +87,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-slate-200/80 pt-5 text-[12px] text-slate-400 sm:flex-row sm:items-center">
-          <span>© {new Date().getFullYear()} GridPaper · True physical vector scale · Free for personal, classroom &amp; office printing</span>
+          <span>© {new Date().getFullYear()} MMGrid · True physical vector scale · Free for personal, classroom &amp; office printing</span>
           <span>US Letter (8.5 × 11 in) · A4 · A5 · Legal · Tabloid (11 × 17 in) · A3</span>
         </div>
       </div>

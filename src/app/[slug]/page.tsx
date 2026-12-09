@@ -159,48 +159,69 @@ export default async function PresetTemplatePage({ params }: { params: Promise<{
             </div>
           </div>
 
-          {/* Exact Physical Specifications Table */}
+          {/* Exact Physical Specifications Table + Indexable Print Preview Image */}
           <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 print:hidden">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[19px] font-extrabold tracking-tight text-slate-900">
-                Exact Paper &amp; Print Specifications ({preset.breadcrumb})
-              </h2>
-              <span className="text-[12.5px] text-slate-500">
-                Unit Spacing: {baseSizeMm} mm ({inchSpacing} in)
-                {baseMajor && majorInterval > 0 ? ` · Bold major line every ${majorInterval} units` : ''}
-              </span>
-            </div>
-            <div className="mt-3.5 overflow-x-auto">
-              <table className="w-full border-collapse text-left text-[13.5px]">
-                <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-4 font-semibold">Paper &amp; Margin Mode</th>
-                    <th className="py-2 pr-4 font-semibold">Sheet Size</th>
-                    <th className="py-2 pr-4 font-semibold">Border Margin</th>
-                    <th className="py-2 font-semibold">Exact Printable Layout</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
-                  <tr>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-900">US Letter · Standard</td>
-                    <td className="py-2.5 pr-4">8.5 × 11 in (215.9 × 279.4 mm)</td>
-                    <td className="py-2.5 pr-4">0.5 in (12.7 mm)</td>
-                    <td className="py-2.5 font-medium text-slate-900">{letterStandardScene.info}</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-900">US Letter · Full Page</td>
-                    <td className="py-2.5 pr-4">8.5 × 11 in (215.9 × 279.4 mm)</td>
-                    <td className="py-2.5 pr-4">0.12 in (3.0 mm)</td>
-                    <td className="py-2.5 font-medium text-slate-900">{letterFullScene.info}</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-900">ISO A4 · Standard</td>
-                    <td className="py-2.5 pr-4">210 × 297 mm (8.27 × 11.69 in)</td>
-                    <td className="py-2.5 pr-4">10.0 mm (0.39 in)</td>
-                    <td className="py-2.5 font-medium text-slate-900">{a4StandardScene.info}</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className={preset.previewImage ? 'grid gap-6 md:grid-cols-[1fr_210px] md:items-start' : ''}>
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="text-[19px] font-extrabold tracking-tight text-slate-900">
+                    Exact Paper &amp; Print Specifications ({preset.breadcrumb})
+                  </h2>
+                  <span className="text-[12.5px] text-slate-500">
+                    Unit Spacing: {baseSizeMm} mm ({inchSpacing} in)
+                    {baseMajor && majorInterval > 0 ? ` · Bold major line every ${majorInterval} units` : ''}
+                  </span>
+                </div>
+                <div className="mt-3.5 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-[13.5px]">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500">
+                        <th className="py-2 pr-4 font-semibold">Paper &amp; Margin Mode</th>
+                        <th className="py-2 pr-4 font-semibold">Sheet Size</th>
+                        <th className="py-2 pr-4 font-semibold">Border Margin</th>
+                        <th className="py-2 font-semibold">Exact Printable Layout</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                      <tr>
+                        <td className="py-2.5 pr-4 font-semibold text-slate-900">US Letter · Standard</td>
+                        <td className="py-2.5 pr-4">8.5 × 11 in (215.9 × 279.4 mm)</td>
+                        <td className="py-2.5 pr-4">0.5 in (12.7 mm)</td>
+                        <td className="py-2.5 font-medium text-slate-900">{letterStandardScene.info}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pr-4 font-semibold text-slate-900">US Letter · Full Page</td>
+                        <td className="py-2.5 pr-4">8.5 × 11 in (215.9 × 279.4 mm)</td>
+                        <td className="py-2.5 pr-4">0.12 in (3.0 mm)</td>
+                        <td className="py-2.5 font-medium text-slate-900">{letterFullScene.info}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 pr-4 font-semibold text-slate-900">ISO A4 · Standard</td>
+                        <td className="py-2.5 pr-4">210 × 297 mm (8.27 × 11.69 in)</td>
+                        <td className="py-2.5 pr-4">10.0 mm (0.39 in)</td>
+                        <td className="py-2.5 font-medium text-slate-900">{a4StandardScene.info}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {preset.previewImage ? (
+                <figure className="mx-auto w-full max-w-[210px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={preset.previewImage}
+                    alt={preset.previewAlt || `${preset.breadcrumb} printable PDF preview`}
+                    width={210}
+                    height={272}
+                    loading="eager"
+                    className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                  />
+                  <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                    {preset.breadcrumb} · 100% Scale Preview
+                  </figcaption>
+                </figure>
+              ) : null}
             </div>
           </section>
 

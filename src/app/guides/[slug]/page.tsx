@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!guide) return {};
   const isP0 = guide.slug === 'how-to-print-graph-paper-at-actual-size';
   return {
-    title: `${guide.title} — GridPaper`,
+    title: `${guide.title} | MMGrid`,
     description: guide.description,
     alternates: { canonical: `/guides/${guide.slug}` },
     robots: isP0 ? { index: true, follow: true } : { index: false, follow: true },
@@ -35,8 +35,8 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
     '@type': 'Article',
     headline: guide.title,
     description: guide.description,
-    author: { '@type': 'Organization', name: 'GridPaper' },
-    publisher: { '@type': 'Organization', name: 'GridPaper' },
+    author: { '@type': 'Organization', name: 'MMGrid', url: SITE_URL },
+    publisher: { '@type': 'Organization', name: 'MMGrid', url: SITE_URL },
     mainEntityOfPage: `${SITE_URL}/guides/${guide.slug}`,
   };
 
