@@ -112,7 +112,7 @@ export function NameDateControls({
         {showName ? (
           <input
             type="text"
-            maxLength={32}
+            maxLength={40}
             value={nameValue}
             onChange={(e) => onChange({ showName, showDate, namePos, datePos, nameValue: e.target.value, dateValue })}
             placeholder="Optional: pre-fill Name on line (leave blank for handwriting)"
@@ -154,7 +154,7 @@ export function NameDateControls({
         {showDate ? (
           <input
             type="text"
-            maxLength={24}
+            maxLength={32}
             value={dateValue}
             onChange={(e) => onChange({ showName, showDate, namePos, datePos, nameValue, dateValue: e.target.value })}
             placeholder="Optional: pre-fill Date on line (e.g. Dec 9, 2026)"

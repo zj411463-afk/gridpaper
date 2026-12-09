@@ -66,6 +66,8 @@ function renderCommandSvg(cmd: DrawCommand): string {
       ];
       if (cmd.anchor && cmd.anchor !== 'start') attrs.push(`text-anchor="${cmd.anchor}"`);
       if (cmd.italic) attrs.push(`font-style="italic"`);
+      attrs.push(`xml:space="preserve"`);
+      attrs.push(`style="white-space:pre"`);
       return `<text ${attrs.join(' ')}>${escapeXml(cmd.text)}</text>`;
     }
   }

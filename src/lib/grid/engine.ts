@@ -654,22 +654,23 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
     const isLeft = slot.endsWith('-left');
     const fs = 3.3;
     const labelW = label === 'Name' ? 11 : 9;
-    const trimmedVal = value?.trim().slice(0, 32);
+    // Preserve leading & repeated spaces so users can manually nudge text position along the underline
+    const displayVal = value && value.trim().length > 0 ? value.slice(0, 40) : '';
     if (isLeft) {
       const lineStart = X0 + labelW;
       const lineEnd = paired ? X0 + AW * 0.52 : X0 + AW * 0.46;
       pushText(X0, y, label, fs);
       pushLine(lineStart, y + 0.8, lineEnd, y + 0.8, 0.25, '#94A3B8');
-      if (trimmedVal) {
-        pushText(lineStart + 1.5, y - 0.1, trimmedVal, fs, '#0F172A');
+      if (displayVal) {
+        pushText(lineStart + 1.5, y - 0.1, displayVal, fs, '#0F172A');
       }
     } else {
       const startX = paired ? X0 + AW * 0.58 : X0 + AW * 0.56;
       const lineStart = startX + labelW;
       pushText(startX, y, label, fs);
       pushLine(lineStart, y + 0.8, X1, y + 0.8, 0.25, '#94A3B8');
-      if (trimmedVal) {
-        pushText(lineStart + 1.5, y - 0.1, trimmedVal, fs, '#0F172A');
+      if (displayVal) {
+        pushText(lineStart + 1.5, y - 0.1, displayVal, fs, '#0F172A');
       }
     }
   };
