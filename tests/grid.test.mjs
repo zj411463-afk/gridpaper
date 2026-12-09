@@ -657,4 +657,21 @@ test('hyperlinked E-Ink & GoodNotes notebook PDF embeds exact device ratio, Prin
     const midAnnots = doc.getPage(5).node.lookup(PDFName.of('Annots'));
     assert.ok(midAnnots instanceof PDFArray && midAnnots.size() === 12, `${device} Section page should have 12 Links, got ${midAnnots?.size?.()}`);
   }
+
+  // Stress test: 122-page 3mm fine dot grid hyperlinked PDF must stay compact (< 700 KB) via shared Form XObject
+  const heavyBytes = await generateHyperlinkedNotebookPdfBytes({
+    device: 'remarkable2',
+    template: 'dot3',
+    title: '122p E-Ink Test',
+    subtitle: 'Zero Lag Check',
+    sectionCount: 12,
+    pagesPerSection: 10,
+    sectionTitles: Array.from({ length: 12 }, (_, i) => `Section ${i + 1}`),
+    tabSide: 'right',
+    lineColor: '#475569',
+    accentColor: '#0F172A',
+  });
+  const heavyDoc = await PDFDocument.load(heavyBytes);
+  assert.equal(heavyDoc.getPageCount(), 122);
+  assert.ok(heavyBytes.byteLength < 700_000, `122-page dot3 hyperlinked PDF too large: ${heavyBytes.byteLength} B`);
 });

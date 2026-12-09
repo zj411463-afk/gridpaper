@@ -250,12 +250,20 @@ export async function generateHyperlinkedNotebookPdfBytes(config: HyperlinkedNot
   }
 
   const tabW = 9.5 * MM_TO_PT;
-  const marginOuter = 9 * MM_TO_PT;
+  // Reserve 14 mm toolbar-safe margin on reMarkable devices so the floating UI toolbar never covers content
+  const isRemarkable = config.device === 'remarkable2' || config.device === 'rmpp';
+  const marginOuter = (isRemarkable ? 14 : 9) * MM_TO_PT;
   const marginTop = 14 * MM_TO_PT;
   const marginBottom = 9 * MM_TO_PT;
   const contentX0 = config.tabSide === 'left' ? tabW + 5 * MM_TO_PT : marginOuter;
   const contentX1 = config.tabSide === 'right' ? W - tabW - 5 * MM_TO_PT : W - marginOuter;
   const tabX0 = config.tabSide === 'right' ? W - tabW : 0;
+
+  // Build the vector grid template ONCE as a shared Form XObject so even 122-page 3mm dot notebooks stay tiny & lag-free on E-Ink
+  const gridTemplateDoc = await PDFDocument.create();
+  const gridTemplatePage = gridTemplateDoc.addPage([W, H]);
+  drawTemplateGrid(gridTemplatePage, config.template, contentX0, marginBottom + 3 * MM_TO_PT, contentX1, H - marginTop, config.lineColor);
+  const [sharedGridForm] = await doc.embedPdf(await gridTemplateDoc.save(), [0]);
 
   const drawSidebarTabs = (page: PDFPage, activeSectionIdx: number | 'index') => {
     const slotCount = config.sectionCount + 1; // IDX + sections
@@ -505,8 +513,8 @@ export async function generateHyperlinkedNotebookPdfBytes(config: HyperlinkedNot
         color: borderLight,
       });
 
-      // Draw crisp vector grid template inside content area
-      drawTemplateGrid(p, config.template, contentX0, marginBottom + 3 * MM_TO_PT, contentX1, H - marginTop, config.lineColor);
+      // Stamp shared vector grid Form XObject (zero bloat, instant e-ink page turns)
+      p.drawPage(sharedGridForm, { x: 0, y: 0, width: W, height: H });
 
       // Subtle bottom navigation links: Index | < Prev | Next >
       const navY = marginBottom - 3.5 * MM_TO_PT;
