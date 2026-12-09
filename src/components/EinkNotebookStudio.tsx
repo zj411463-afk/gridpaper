@@ -584,15 +584,24 @@ export function EinkNotebookStudio() {
                           }
                         } else if (template === 'cornell') {
                           const cueX = gx0 + gw * 0.28;
-                          const sumY = gy1 - gh * 0.16;
+                          const topY = gy0 + 16;
+                          const sumY = gy1 - gh * 0.17;
                           for (let x = cueX + 11; x <= gx1; x += 11) {
-                            elems.push(<line key={`cv-${x}`} x1={x} y1={gy0} x2={x} y2={sumY} stroke={contrast.line} strokeWidth={0.4} strokeOpacity={0.45} />);
+                            elems.push(<line key={`cv-${x}`} x1={x} y1={topY} x2={x} y2={sumY} stroke={contrast.line} strokeWidth={0.4} strokeOpacity={0.45} />);
                           }
-                          for (let y = gy0 + 11; y <= sumY; y += 11) {
+                          for (let y = topY + 11; y <= sumY; y += 11) {
                             elems.push(<line key={`ch-${y}`} x1={cueX} y1={y} x2={gx1} y2={y} stroke={contrast.line} strokeWidth={0.4} strokeOpacity={0.45} />);
                           }
-                          elems.push(<line key="c-div1" x1={cueX} y1={gy0} x2={cueX} y2={sumY} stroke={contrast.line} strokeWidth={1.1} />);
+                          for (let y = sumY + 13; y <= gy1 - 2; y += 13) {
+                            elems.push(<line key={`cs-${y}`} x1={gx0} y1={y} x2={gx1} y2={y} stroke={contrast.line} strokeWidth={0.4} strokeOpacity={0.45} />);
+                          }
+                          elems.push(<line key="c-top" x1={gx0} y1={topY} x2={gx1} y2={topY} stroke={contrast.line} strokeWidth={1.1} />);
+                          elems.push(<line key="c-div1" x1={cueX} y1={topY} x2={cueX} y2={sumY} stroke={contrast.line} strokeWidth={1.1} />);
                           elems.push(<line key="c-div2" x1={gx0} y1={sumY} x2={gx1} y2={sumY} stroke={contrast.line} strokeWidth={1.1} />);
+                          elems.push(<text key="c-l0" x={gx0 + 2} y={topY - 4} fontSize={6.5} fontWeight={700} fill={contrast.line} opacity={0.8}>TOPIC / DATE</text>);
+                          elems.push(<text key="c-l1" x={gx0 + 2} y={topY + 9} fontSize={6.5} fontWeight={700} fill={contrast.line} opacity={0.8}>CUES</text>);
+                          elems.push(<text key="c-l2" x={cueX + 4} y={topY + 9} fontSize={6.5} fontWeight={700} fill={contrast.line} opacity={0.8}>NOTES</text>);
+                          elems.push(<text key="c-l3" x={gx0 + 2} y={sumY + 9} fontSize={6.5} fontWeight={700} fill={contrast.line} opacity={0.8}>SUMMARY</text>);
                         } else if (template === 'iso') {
                           const s = 14;
                           const dx = (s * Math.sqrt(3)) / 2;

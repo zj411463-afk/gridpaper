@@ -89,6 +89,7 @@ function drawTemplateGrid(
   x1: number,
   y1: number,
   lineColorHex: string,
+  labelFont?: Awaited<ReturnType<PDFDocument['embedFont']>>,
 ) {
   const col = hexToRgb(lineColorHex);
   const w = x1 - x0;
@@ -143,22 +144,30 @@ function drawTemplateGrid(
 
   if (template === 'cornell') {
     const cueX = x0 + w * 0.28;
-    const sumY = y0 + h * 0.16;
+    const sumY = y0 + h * 0.17;
+    const topY = y1 - 8 * MM_TO_PT;
     const step = 5 * MM_TO_PT;
-    // Light 5mm grid inside main note area (right of cueX, above sumY)
+    // Light 5mm grid inside main Notes area (right of cueX, between sumY and topY)
     for (let x = cueX + step; x <= x1; x += step) {
-      page.drawLine({ start: { x, y: sumY }, end: { x, y: y1 }, thickness: 0.25, color: col, opacity: 0.45 });
+      page.drawLine({ start: { x, y: sumY }, end: { x, y: topY }, thickness: 0.25, color: col, opacity: 0.45 });
     }
-    for (let y = sumY + step; y <= y1; y += step) {
+    for (let y = sumY + step; y <= topY; y += step) {
       page.drawLine({ start: { x: cueX, y }, end: { x: x1, y }, thickness: 0.25, color: col, opacity: 0.45 });
     }
     // Horizontal summary lines
-    for (let y = y0 + 6 * MM_TO_PT; y < sumY - 2; y += 6 * MM_TO_PT) {
+    for (let y = sumY - 6 * MM_TO_PT; y >= y0 + 2; y -= 6 * MM_TO_PT) {
       page.drawLine({ start: { x: x0, y }, end: { x: x1, y }, thickness: 0.25, color: col, opacity: 0.45 });
     }
-    // Structural Cornell dividers
+    // Structural Cornell dividers (Top Topic bar, Cue column, Bottom Summary)
+    page.drawLine({ start: { x: x0, y: topY }, end: { x: x1, y: topY }, thickness: 0.85, color: col });
     page.drawLine({ start: { x: x0, y: sumY }, end: { x: x1, y: sumY }, thickness: 0.85, color: col });
-    page.drawLine({ start: { x: cueX, y: sumY }, end: { x: cueX, y: y1 }, thickness: 0.85, color: col });
+    page.drawLine({ start: { x: cueX, y: sumY }, end: { x: cueX, y: topY }, thickness: 0.85, color: col });
+    if (labelFont) {
+      page.drawText('TOPIC / DATE', { x: x0 + 2, y: topY + 3.5, size: 6.5, font: labelFont, color: col, opacity: 0.8 });
+      page.drawText('CUES', { x: x0 + 2, y: topY - 9, size: 6.5, font: labelFont, color: col, opacity: 0.8 });
+      page.drawText('NOTES', { x: cueX + 4, y: topY - 9, size: 6.5, font: labelFont, color: col, opacity: 0.8 });
+      page.drawText('SUMMARY', { x: x0 + 2, y: sumY - 9, size: 6.5, font: labelFont, color: col, opacity: 0.8 });
+    }
     return;
   }
 
@@ -261,8 +270,9 @@ export async function generateHyperlinkedNotebookPdfBytes(config: HyperlinkedNot
 
   // Build the vector grid template ONCE as a shared Form XObject so even 122-page 3mm dot notebooks stay tiny & lag-free on E-Ink
   const gridTemplateDoc = await PDFDocument.create();
+  const gridTemplateFont = await gridTemplateDoc.embedFont(StandardFonts.HelveticaBold);
   const gridTemplatePage = gridTemplateDoc.addPage([W, H]);
-  drawTemplateGrid(gridTemplatePage, config.template, contentX0, marginBottom + 3 * MM_TO_PT, contentX1, H - marginTop, config.lineColor);
+  drawTemplateGrid(gridTemplatePage, config.template, contentX0, marginBottom + 3 * MM_TO_PT, contentX1, H - marginTop, config.lineColor, gridTemplateFont);
   const [sharedGridForm] = await doc.embedPdf(await gridTemplateDoc.save(), [0]);
 
   const drawSidebarTabs = (page: PDFPage, activeSectionIdx: number | 'index') => {
