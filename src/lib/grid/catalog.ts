@@ -1053,6 +1053,7 @@ const STYLE_VARIANTS: Record<string, PresetPageDefinition['variants']> = {
     { id: 'coord10', label: '-10 to 10 Plane', styleId: 'coord10' },
     { id: 'coord20', label: '-20 to 20 Plane', styleId: 'coord20' },
     { id: 'coordtrig', label: 'Trig -2π to 2π', styleId: 'coordtrig' },
+    { id: 'unitcircle', label: 'Unit Circle Quiz', styleId: 'unitcircle' },
     { id: 'coord4blank', label: 'Blank X/Y Axes', styleId: 'coord4blank' },
     { id: 'coord1', label: '1st Quadrant', styleId: 'coord1' },
     { id: 'coord4up', label: '4 Grids / Page', styleId: 'coord4up' },

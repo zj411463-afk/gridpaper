@@ -109,7 +109,13 @@ function drawSceneOnPage(page: PDFPage, scene: GridScene, fontRegular: PDFFont, 
         break;
       }
       case 'text': {
-        const safeText = cmd.text.replace(/π/g, 'pi').replace(/[−–—]/g, '-');
+        const safeText = cmd.text
+          .replace(/π/g, 'pi')
+          .replace(/[−–—]/g, '-')
+          .replace(/[“”]/g, '"')
+          .replace(/[‘’]/g, "'")
+          .replace(/[^\x20-\x7E\xB0]/g, '');
+        if (!safeText) break;
         const font = cmd.italic ? fontItalic : fontRegular;
         const sizePt = toPt(cmd.size);
         let xPt = toPt(cmd.x);

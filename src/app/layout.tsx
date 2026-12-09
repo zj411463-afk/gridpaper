@@ -7,7 +7,7 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Free Printable Graph Paper PDF – 45 Templates | MMGrid',
+    default: 'Free Printable Graph Paper PDF – 48 Templates | MMGrid',
     template: '%s',
   },
   description:
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'MMGrid',
-    title: 'Free Printable Graph Paper PDF – 45 Templates | MMGrid',
+    title: 'Free Printable Graph Paper PDF – 48 Templates | MMGrid',
     description: `Download blank 8.5×11 Letter, A4, A5, or 11×17 graph paper PDFs in 1 click. ${STYLES.length} vector templates at exact 100% scale, no watermark, no sign-up.`,
   },
 };
