@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
 import { SheetPreview } from './SheetPreview';
+import { triggerBlobDownload } from '@/lib/grid/download';
 import {
   LINE_COLORS,
   PAPERS,
@@ -73,7 +74,9 @@ export function BattleMapPosterStudio() {
   const [layoutId, setLayoutId] = useState<string>('2x2');
   const [homePaper, setHomePaper] = useState<'letter' | 'a4'>('letter');
   const [color, setColor] = useState<string>('#64748B');
+  const [hexCoords, setHexCoords] = useState<boolean>(true);
   const [activeTileIdx, setActiveTileIdx] = useState<number>(0);
+  const [vttBusy, setVttBusy] = useState<string | null>(null);
 
   const preset = MAP_PRESETS.find((p) => p.id === presetId) ?? MAP_PRESETS[0];
   const layout = LAYOUT_MODES.find((l) => l.id === layoutId) ?? LAYOUT_MODES[0];
@@ -91,9 +94,10 @@ export function BattleMapPosterStudio() {
       weight: 0.9,
       major: true,
       header: false,
+      hexCoords: preset.styleId === 'hex' ? hexCoords : false,
       marginMm: getMarginMm(paper, isPoster ? 'standard' : 'narrow'),
     }),
-    [preset.styleId, preset.sizeMm, paper, color, isPoster],
+    [preset.styleId, preset.sizeMm, paper, color, hexCoords, isPoster],
   );
 
   const singleScene = useMemo(() => buildGridScene(config), [config]);
@@ -104,6 +108,90 @@ export function BattleMapPosterStudio() {
 
   const safeTileIdx = posterScenes ? Math.min(activeTileIdx, posterScenes.length - 1) : 0;
   const previewScene = posterScenes ? posterScenes[safeTileIdx] : singleScene;
+
+  // Finished physical table dimensions for tiled posters
+  const paperSpec = PAPERS[paper];
+  const finishedWIn = isPoster
+    ? (((paperSpec.widthMm - 20) * layout.cols) / 25.4).toFixed(1)
+    : (paperSpec.widthMm / 25.4).toFixed(1);
+  const finishedHIn = isPoster
+    ? (((paperSpec.heightMm - 20) * layout.rows) / 25.4).toFixed(1)
+    : (paperSpec.heightMm / 25.4).toFixed(1);
+
+  // 1-Click Borderless VTT PNG Export (Roll20 70 px/sq or Foundry VTT 140 px/sq)
+  const handleDownloadVttPng = async (pxPerSq: 70 | 140) => {
+    setVttBusy(String(pxPerSq));
+    try {
+      const cols = isPoster ? layout.cols * 8 : 24;
+      const rows = isPoster ? layout.rows * 10 : 18;
+      const cw = cols * pxPerSq;
+      const ch = rows * pxPerSq;
+      const canvas = document.createElement('canvas');
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = pxPerSq === 140 ? 2 : 1.25;
+
+      if (preset.styleId === 'hex') {
+        const r = pxPerSq * 0.58;
+        const w = Math.sqrt(3) * r;
+        const rowMax = Math.ceil((ch + r) / (1.5 * r));
+        const colMax = Math.ceil((cw + w) / w);
+        ctx.font = `${Math.round(r * 0.28)}px system-ui, sans-serif`;
+        ctx.fillStyle = '#64748B';
+        ctx.textAlign = 'center';
+        for (let row = 0; row <= rowMax; row++) {
+          const y = row * 1.5 * r + r;
+          const xStart = (row % 2 ? w / 2 : 0) + w / 2;
+          for (let col = 0; col <= colMax; col++) {
+            const x = xStart + col * w;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (Math.PI / 180) * (60 * i - 30);
+              const px = x + r * Math.cos(a);
+              const py = y + r * Math.sin(a);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            if (hexCoords && x < cw - r * 0.4 && y < ch - r * 0.4) {
+              ctx.fillText(`${String(col + 1).padStart(2, '0')}${String(row + 1).padStart(2, '0')}`, x, y - r * 0.45);
+            }
+          }
+        }
+      } else {
+        for (let i = 0; i <= cols; i++) {
+          const x = i * pxPerSq;
+          ctx.lineWidth = i % 5 === 0 ? (pxPerSq === 140 ? 3 : 2) : (pxPerSq === 140 ? 1.5 : 1);
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, ch);
+          ctx.stroke();
+        }
+        for (let j = 0; j <= rows; j++) {
+          const y = j * pxPerSq;
+          ctx.lineWidth = j % 5 === 0 ? (pxPerSq === 140 ? 3 : 2) : (pxPerSq === 140 ? 1.5 : 1);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(cw, y);
+          ctx.stroke();
+        }
+      }
+
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (blob) {
+        triggerBlobDownload(blob, `mmgrid-vtt-${preset.id}-${cols}x${rows}-${pxPerSq}px.png`);
+      }
+    } finally {
+      setVttBusy(null);
+    }
+  };
 
   return (
     <section className="mx-auto max-w-[1240px] px-5 pt-7 pb-14 sm:px-7">
@@ -218,6 +306,19 @@ export function BattleMapPosterStudio() {
               </div>
             ) : null}
 
+            {/* Numbered Hex Crawl Toggle (when Hex Overworld is selected) */}
+            {preset.styleId === 'hex' ? (
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5 text-[13px] font-semibold text-slate-800">
+                <input
+                  type="checkbox"
+                  checked={hexCoords}
+                  onChange={(e) => setHexCoords(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                />
+                <span>Numbered Hex Crawl Coords (0101, 0102…)</span>
+              </label>
+            ) : null}
+
             {/* Ink Color */}
             <div>
               <span className="block text-[12px] font-semibold text-slate-700">Grid Line Color</span>
@@ -249,6 +350,32 @@ export function BattleMapPosterStudio() {
               />
             </div>
 
+            {/* VTT Digital Export (Roll20 / Foundry / Owlbear Rodeo) */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <span className="block text-[12px] font-bold text-slate-800">Virtual Tabletop (VTT) Borderless PNG</span>
+              <p className="mt-0.5 text-[11.5px] text-slate-500">
+                Drop straight into Roll20, Foundry VTT, or Owlbear Rodeo with exact pixel-locked grid alignment.
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={vttBusy !== null}
+                  onClick={() => handleDownloadVttPng(70)}
+                  className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] font-semibold text-slate-800 transition hover:border-emerald-600 hover:text-emerald-700 disabled:opacity-60"
+                >
+                  {vttBusy === '70' ? 'Exporting…' : 'Roll20 (70 px/sq)'}
+                </button>
+                <button
+                  type="button"
+                  disabled={vttBusy !== null}
+                  onClick={() => handleDownloadVttPng(140)}
+                  className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[12px] font-semibold text-slate-800 transition hover:border-emerald-600 hover:text-emerald-700 disabled:opacity-60"
+                >
+                  {vttBusy === '140' ? 'Exporting…' : 'Foundry (140 px/sq)'}
+                </button>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between pt-1 text-[12px] text-slate-500">
               <Link href="/online-graph-paper" className="font-semibold text-emerald-700 hover:underline">
                 Draw Map Online →
@@ -269,7 +396,7 @@ export function BattleMapPosterStudio() {
                 : `${layout.label} · ${activeStyle.name}`}
             </span>
             <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-medium text-slate-600">
-              {PAPERS[paper].label} · {previewScene.info}
+              Table size: ~{finishedWIn}×{finishedHIn}&quot; · {previewScene.info}
             </span>
           </div>
 

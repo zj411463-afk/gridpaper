@@ -151,6 +151,21 @@ export const STYLES: StyleDefinition[] = [
     ],
   },
   {
+    id: 'unitcircle',
+    slug: 'coordinate-plane',
+    name: 'Unit Circle Quiz',
+    shortDesc: 'Blank trigonometric unit circle with 16 degree/radian/(x,y) blanks',
+    cat: 'math',
+    defaultSizeMm: 6.35,
+    keywords: ['unit circle', 'trig', 'trigonometry', 'radians', 'degrees', 'precalculus', 'worksheet', 'blank'],
+    seoTitle: 'Free Printable Blank Unit Circle Worksheet PDF (16 Angles) | MMGrid',
+    seoDescription: 'Download a crisp blank trigonometric unit circle practice worksheet PDF with 16 standard angles (0°–360°), radian & (cos, sin) blanks.',
+    uses: ['Pre-calculus & Trigonometry quizzes', 'Memorizing exact sine & cosine values', 'AP Calculus AB/BC review sheets', 'Classroom warm-ups'],
+    faq: [
+      { q: 'How many angles are marked on the blank Unit Circle worksheet?', a: 'All 16 standard unit circle angles (0°, 30°, 45°, 60°, 90° through 330°) with dashed rays, rim dots, and clean fill-in blanks.' },
+    ],
+  },
+  {
     id: 'coord4up',
     slug: 'coordinate-plane',
     name: '4-Up Coordinate',

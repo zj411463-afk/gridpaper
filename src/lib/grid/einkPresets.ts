@@ -101,6 +101,7 @@ export interface HyperlinkedNotebookConfig {
   sectionCount: 6 | 8 | 12;
   pagesPerSection: 4 | 8 | 10;
   sectionTitles: string[];
+  blankIndexTitles?: boolean;
   tabSide: TabSide;
   lineColor: string;
   accentColor: string;

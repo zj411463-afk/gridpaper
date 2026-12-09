@@ -31,6 +31,13 @@ const TEACHER_PRESETS = [
     desc: 'Trigonometry plane with -3π/2, -π, -π/2, π/2, π, 3π/2 ticks.',
   },
   {
+    id: 'unitcircle',
+    label: 'Unit Circle Quiz',
+    badge: '16 Angles Blank',
+    sizeMm: 6.35,
+    desc: 'Blank trig unit circle (0°–360°) with degree, radian & (cos, sin) fill-in blanks.',
+  },
+  {
     id: 'coord10',
     label: '-10 to 10 Plane',
     badge: '20×20 Classic',
@@ -51,13 +58,6 @@ const TEACHER_PRESETS = [
     sizeMm: 5,
     desc: 'Six mini coordinate planes per sheet for homework & quizzes.',
   },
-  {
-    id: 'coord1',
-    label: '1st Quadrant',
-    badge: 'Positive X & Y',
-    sizeMm: 6.35,
-    desc: 'Positive-only coordinate plane for elementary & science plots.',
-  },
 ] as const;
 
 const PAPER_OPTIONS: { id: PaperId; label: string }[] = [
@@ -70,8 +70,10 @@ export function TeacherWorksheetStudio() {
   const [sizeMm, setSizeMm] = useState<number>(5);
   const [paper, setPaper] = useState<PaperId>('letter');
   const [marginPreset, setMarginPreset] = useState<MarginPreset>('standard');
-  const [color, setColor] = useState<string>('#93C5FD');
+  const [color, setColor] = useState<string>('#64748B');
+  const [copierMode, setCopierMode] = useState<boolean>(true);
   const [header, setHeader] = useState<boolean>(true);
+  const [headerTitle, setHeaderTitle] = useState<string>('');
   const [quadrantLabels, setQuadrantLabels] = useState<boolean>(true);
   const [bindingMargin, setBindingMargin] = useState<boolean>(false);
   const [duplexMirror, setDuplexMirror] = useState<boolean>(false);
@@ -87,16 +89,17 @@ export function TeacherWorksheetStudio() {
       sizeMm,
       paper,
       orient: 'p',
-      color,
-      weight: 0.85,
+      color: copierMode ? '#1E293B' : color,
+      weight: copierMode ? 1.05 : 0.85,
       major: true,
       header,
+      headerTitle: header ? headerTitle : undefined,
       quadrantLabels: supportsQuadrantLabels ? quadrantLabels : false,
       bindingMargin,
       duplexMirror: bindingMargin ? duplexMirror : false,
       marginMm: getMarginMm(paper, marginPreset),
     }),
-    [styleId, sizeMm, paper, color, header, supportsQuadrantLabels, quadrantLabels, bindingMargin, duplexMirror, marginPreset],
+    [styleId, sizeMm, paper, color, copierMode, header, headerTitle, supportsQuadrantLabels, quadrantLabels, bindingMargin, duplexMirror, marginPreset],
   );
 
   const scene = useMemo(() => buildGridScene(config), [config]);
@@ -206,12 +209,36 @@ export function TeacherWorksheetStudio() {
               <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold text-slate-800">
                 <input
                   type="checkbox"
+                  checked={copierMode}
+                  onChange={(e) => setCopierMode(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                />
+                <span>Photocopier High-Contrast Black (won&apos;t fade on Xerox)</span>
+              </label>
+
+              <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold text-slate-800">
+                <input
+                  type="checkbox"
                   checked={header}
                   onChange={(e) => setHeader(e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-blue-600"
                 />
-                <span>Name / Date / Class header line</span>
+                <span>Name / Period / Date header line</span>
               </label>
+
+              {header ? (
+                <div className="pl-6">
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={headerTitle}
+                    onChange={(e) => setHeaderTitle(e.target.value)}
+                    placeholder="Optional worksheet title (e.g. Algebra 1 — Unit 4 Quiz)"
+                    aria-label="Optional worksheet title"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12.5px] text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+              ) : null}
 
               {supportsQuadrantLabels ? (
                 <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-slate-700">
@@ -284,7 +311,10 @@ export function TeacherWorksheetStudio() {
                     type="button"
                     title={col.name}
                     aria-label={col.name}
-                    onClick={() => setColor(col.hex)}
+                    onClick={() => {
+                      setCopierMode(false);
+                      setColor(col.hex);
+                    }}
                     style={{ backgroundColor: col.hex }}
                     className={`h-6 w-6 cursor-pointer rounded-full border transition ${
                       color === col.hex ? 'scale-110 border-slate-900 ring-2 ring-blue-500 ring-offset-1' : 'border-slate-300'

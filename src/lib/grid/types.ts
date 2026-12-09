@@ -35,6 +35,8 @@ export interface GridConfig {
   weight: number;
   major: boolean;
   header: boolean;
+  headerTitle?: string;
+  hexCoords?: boolean;
   calibration?: boolean;
   bindingMargin?: boolean;
   bindingSide?: 'left' | 'right';

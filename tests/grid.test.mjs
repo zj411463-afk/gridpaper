@@ -31,14 +31,14 @@ function assertPdfPrintScalingNone(doc, label) {
   assert.equal(scaling?.toString(), '/None', `Expected /PrintScaling /None in ${label}, got ${scaling?.toString()}`);
 }
 
-test('all 47 styles have unique ids and valid canonical slug mappings', () => {
-  assert.equal(STYLES.length, 47);
+test('all 48 styles have unique ids and valid canonical slug mappings', () => {
+  assert.equal(STYLES.length, 48);
   const ids = new Set(STYLES.map((s) => s.id));
-  assert.equal(ids.size, 47);
+  assert.equal(ids.size, 48);
   const nonEmptySlugs = STYLES.map((s) => s.slug).filter(Boolean);
-  // coord4 + coord4blank + coord10 + coord20 + coordtrig + coord4up share /coordinate-plane (5 duplicates);
-  // semilog + loglog share /logarithmic-graph-paper (1 duplicate) => 6 total shared canonical slugs
-  assert.equal(new Set(nonEmptySlugs).size, nonEmptySlugs.length - 6);
+  // coord4 + coord4blank + coord10 + coord20 + coordtrig + unitcircle + coord4up share /coordinate-plane (6 duplicates);
+  // semilog + loglog share /logarithmic-graph-paper (1 duplicate) => 7 total shared canonical slugs
+  assert.equal(new Set(nonEmptySlugs).size, nonEmptySlugs.length - 7);
 });
 
 test('P0 convergence includes strictly 7 preset pages and valid relatedSlugs across all pages', () => {
@@ -369,7 +369,7 @@ test('multi-page batch PDF and 3-hole binding margin preserve exact scale and co
   }
 });
 
-test('all 47 styles render valid SVG and true-to-scale vector PDF in portrait and landscape', async () => {
+test('all 48 styles render valid SVG and true-to-scale vector PDF in portrait and landscape', async () => {
   for (const st of STYLES) {
     const orient = st.defaultOrient ?? 'p';
     const scene = buildGridScene({
@@ -674,4 +674,40 @@ test('hyperlinked E-Ink & GoodNotes notebook PDF embeds exact device ratio, Prin
   const heavyDoc = await PDFDocument.load(heavyBytes);
   assert.equal(heavyDoc.getPageCount(), 122);
   assert.ok(heavyBytes.byteLength < 700_000, `122-page dot3 hyperlinked PDF too large: ${heavyBytes.byteLength} B`);
+});
+
+test('unitcircle worksheet with custom headerTitle and numbered hex crawl (0101) render valid vector PDFs', async () => {
+  const uc = buildGridScene({
+    styleId: 'unitcircle',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#1E293B',
+    weight: 1.05,
+    major: true,
+    header: true,
+    headerTitle: 'Pre-Calculus Unit 3 Quiz',
+  });
+  assert.ok(uc.commands.some((c) => c.kind === 'text' && c.text === 'Pre-Calculus Unit 3 Quiz'));
+  assert.ok(uc.commands.some((c) => c.kind === 'text' && c.text === 'Period'));
+  assert.ok(uc.commands.some((c) => c.kind === 'text' && c.text === '( ___ , ___ )'));
+  const ucPdf = await generateVectorPdfBytes(uc, 'Unit Circle Quiz');
+  const ucDoc = await PDFDocument.load(ucPdf);
+  assertPdfPrintScalingNone(ucDoc, 'Unit Circle Quiz');
+
+  const hex = buildGridScene({
+    styleId: 'hex',
+    sizeMm: 25.4,
+    paper: 'letter',
+    orient: 'p',
+    color: '#64748B',
+    weight: 0.9,
+    major: true,
+    header: false,
+    hexCoords: true,
+  });
+  assert.ok(hex.commands.some((c) => c.kind === 'text' && c.text === '0101'), 'Missing 0101 hex crawl coordinate');
+  const hexPdf = await generateVectorPdfBytes(hex, 'Hex Crawl 0101');
+  const hexDoc = await PDFDocument.load(hexPdf);
+  assertPdfPrintScalingNone(hexDoc, 'Hex Crawl 0101');
 });

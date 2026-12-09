@@ -395,7 +395,8 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
   const bindingSide = config.bindingSide ?? 'left';
   const leftMargin = config.bindingMargin && bindingSide === 'left' ? margin + 15 : margin;
   const rightMargin = config.bindingMargin && bindingSide === 'right' ? margin + 15 : margin;
-  const top = config.header ? margin + 13 : margin;
+  const hasCustomTitle = Boolean(config.header && config.headerTitle?.trim());
+  const top = config.header ? margin + (hasCustomTitle ? 19 : 13) : margin;
   const bottom = config.calibration ? Math.max(margin + 8, 12.5) : margin;
   const X0 = leftMargin;
   const Y0 = top;
@@ -596,11 +597,22 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
   const dashLen = lw * 4;
 
   if (config.header) {
-    const hy = margin + 7;
-    pushText(X0, hy, 'Name', 3.4);
-    pushLine(X0 + 11, hy + 0.8, X0 + AW * 0.55, hy + 0.8, 0.25, '#94A3B8');
-    pushText(X0 + AW * 0.6, hy, 'Date', 3.4);
-    pushLine(X0 + AW * 0.6 + 9, hy + 0.8, X1, hy + 0.8, 0.25, '#94A3B8');
+    if (hasCustomTitle) {
+      pushText(X0, margin + 5, config.headerTitle!.trim().slice(0, 64), 4.4, '#0F172A');
+      const hy = margin + 12.5;
+      pushText(X0, hy, 'Name', 3.2);
+      pushLine(X0 + 10.5, hy + 0.8, X0 + AW * 0.48, hy + 0.8, 0.25, '#94A3B8');
+      pushText(X0 + AW * 0.51, hy, 'Period', 3.2);
+      pushLine(X0 + AW * 0.51 + 11.5, hy + 0.8, X0 + AW * 0.72, hy + 0.8, 0.25, '#94A3B8');
+      pushText(X0 + AW * 0.75, hy, 'Date', 3.2);
+      pushLine(X0 + AW * 0.75 + 8.5, hy + 0.8, X1, hy + 0.8, 0.25, '#94A3B8');
+    } else {
+      const hy = margin + 7;
+      pushText(X0, hy, 'Name', 3.4);
+      pushLine(X0 + 11, hy + 0.8, X0 + AW * 0.55, hy + 0.8, 0.25, '#94A3B8');
+      pushText(X0 + AW * 0.6, hy, 'Date', 3.4);
+      pushLine(X0 + AW * 0.6 + 9, hy + 0.8, X1, hy + 0.8, 0.25, '#94A3B8');
+    }
   }
 
   let info = '';
@@ -824,6 +836,74 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
         }
       }
       info = 'Trig −2π to 2π · π/2 ticks';
+      break;
+    }
+    case 'unitcircle': {
+      // Blank Trigonometric Unit Circle practice worksheet (16 standard angles: 0..330 deg)
+      const cx = X0 + AW / 2;
+      const cy = Y0 + AH / 2;
+      const R = Math.min(AW, AH) * 0.33;
+      const axisLen = R * 1.24;
+
+      // Subtle background grid behind the unit circle for sketching reference
+      const bgStep = Math.max(5, R / 8);
+      for (let k = -8; k <= 8; k++) {
+        const x = cx + k * bgStep;
+        const y = cy + k * bgStep;
+        if (x >= X0 && x <= X1) pushLine(x, cy - axisLen, x, cy + axisLen, lw * 0.55, c, { opacity: 0.35 });
+        if (y >= Y0 && y <= Y1) pushLine(cx - axisLen, y, cx + axisLen, y, lw * 0.55, c, { opacity: 0.35 });
+      }
+
+      // Main X & Y axes + arrows
+      pushLine(cx - axisLen, cy, cx + axisLen, cy, bw * 1.25, AX);
+      pushLine(cx, cy - axisLen, cx, cy + axisLen, bw * 1.25, AX);
+      pushArrowRight(cx + axisLen, cy);
+      pushArrowLeft(cx - axisLen, cy);
+      pushArrowUp(cx, cy - axisLen);
+      pushArrowDown(cx, cy + axisLen);
+      pushText(cx + axisLen - 1, cy - 2.2, 'x', 3.0, AX, 'end', true);
+      pushText(cx + 2.4, cy - axisLen + 3.2, 'y', 3.0, AX, 'start', true);
+
+      // Main Unit Circle
+      pushCircle(cx, cy, R, undefined, AX, bw * 1.35);
+
+      // 16 standard unit circle angles in degrees (CCW from +X)
+      const anglesDeg = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
+      for (const deg of anglesDeg) {
+        const rad = (deg * Math.PI) / 180;
+        const cosA = Math.cos(rad);
+        const sinA = Math.sin(rad);
+        const px = cx + R * cosA;
+        const py = cy - R * sinA;
+
+        // Ray from origin to rim (skip cardinal axes which already have bold lines)
+        if (deg % 90 !== 0) {
+          pushLine(cx, cy, px, py, lw * 1.15, cd, { dashMm: 1.8 });
+        }
+        // Rim dot
+        pushCircle(px, py, 1.1, AX);
+
+        // Degree / radian fill-in blank inside the circle
+        const innerR = R * 0.72;
+        const ix = cx + innerR * cosA;
+        const iy = cy - innerR * sinA;
+        if (deg % 90 !== 0) {
+          pushText(ix, iy + 0.8, '___° / ___', 2.0, '#64748B', 'middle');
+        }
+
+        // Coordinate ( __ , __ ) blank box outside the circle
+        const outerR = deg % 90 === 0 ? R * 1.34 : R * 1.22;
+        const ox = cx + outerR * cosA;
+        const oy = cy - outerR * sinA;
+        const anchor: 'start' | 'middle' | 'end' =
+          Math.abs(cosA) < 0.15 ? 'middle' : cosA > 0 ? 'start' : 'end';
+        const nudgeX = anchor === 'start' ? 1.5 : anchor === 'end' ? -1.5 : 0;
+        pushText(ox + nudgeX, oy + 0.9, '( ___ , ___ )', 2.2, '#475569', anchor);
+      }
+
+      // Bottom legend prompt for students
+      pushText(cx, Y1 - 2.5, 'Fill in degrees, radians (pi), and exact (cos, sin) coordinates for all 16 unit circle angles', 2.4, '#64748B', 'middle');
+      info = 'Unit Circle · 16 angles (0°–360°)';
       break;
     }
     case 'coord4up': {
@@ -1057,10 +1137,14 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
             pts.push([round4(x + r * Math.cos(a)), round4(y + r * Math.sin(a))]);
           }
           commands.push({ kind: 'polygon', points: pts, stroke: c, strokeWidth: round4(lw * 1.2), clip: true });
+          if (config.hexCoords && row >= 1 && col >= 1 && x <= X1 - r * 0.6 && y <= Y1 - r * 0.6) {
+            const label = `${String(col).padStart(2, '0')}${String(row).padStart(2, '0')}`;
+            pushText(x, y - r * 0.42, label, Math.min(2.6, Math.max(1.5, r * 0.2)), '#64748B', 'middle');
+          }
           n++;
         }
       }
-      info = `${n} hexagons`;
+      info = config.hexCoords ? `${n} numbered hexes (0101)` : `${n} hexagons`;
       break;
     }
     case 'diamond': {

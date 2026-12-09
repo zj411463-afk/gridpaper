@@ -25,6 +25,7 @@ export function EinkNotebookStudio() {
   const [sectionCount, setSectionCount] = useState<6 | 8 | 12>(8);
   const [pagesPerSection, setPagesPerSection] = useState<4 | 8 | 10>(8);
   const [sectionTitles, setSectionTitles] = useState<string[]>(DEFAULT_SECTION_TITLES);
+  const [blankIndexTitles, setBlankIndexTitles] = useState<boolean>(false);
   const [tabSide, setTabSide] = useState<TabSide>('right');
   const [contrastIdx, setContrastIdx] = useState<number>(0);
   const [preview, setPreview] = useState<PreviewView>({ kind: 'section', sectionIdx: 0, pageNum: 1 });
@@ -43,11 +44,12 @@ export function EinkNotebookStudio() {
       sectionCount,
       pagesPerSection,
       sectionTitles: sectionTitles.slice(0, sectionCount),
+      blankIndexTitles,
       tabSide,
       lineColor: contrast.line,
       accentColor: contrast.accent,
     }),
-    [device, template, title, subtitle, sectionCount, pagesPerSection, sectionTitles, tabSide, contrast],
+    [device, template, title, subtitle, sectionCount, pagesPerSection, sectionTitles, blankIndexTitles, tabSide, contrast],
   );
 
   const handleDownloadPdf = async () => {
@@ -264,7 +266,19 @@ export function EinkNotebookStudio() {
             </div>
           </div>
 
+          {/* Blank Write-In Index Option (for handwriting section titles with stylus) */}
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={blankIndexTitles}
+              onChange={(e) => setBlankIndexTitles(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-slate-900"
+            />
+            <span>Leave Index rows blank (handwrite section names with stylus)</span>
+          </label>
+
           {/* Editable Section Names (Collapsible so UI stays super clean) */}
+          {!blankIndexTitles ? (
           <details className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
             <summary className="cursor-pointer text-[12.5px] font-bold text-slate-800">
               Customize {sectionCount} Section Titles (Master Index)
@@ -288,6 +302,7 @@ export function EinkNotebookStudio() {
               ))}
             </div>
           </details>
+          ) : null}
 
           {/* Primary Download CTA */}
           <div className="border-t border-slate-100 pt-3">
@@ -466,7 +481,7 @@ export function EinkNotebookStudio() {
                         const rowH = Math.min(29, (previewH - 96) / sectionCount);
                         const y = 66 + s * rowH;
                         const num = String(s + 1).padStart(2, '0');
-                        const secName = (sectionTitles[s] ?? '').trim() || `Section ${num}`;
+                        const secName = blankIndexTitles ? '' : (sectionTitles[s] ?? '').trim() || `Section ${num}`;
                         const startPg = 3 + s * pagesPerSection;
                         return (
                           <g
@@ -510,7 +525,7 @@ export function EinkNotebookStudio() {
                   {preview.kind === 'section' ? (
                     <g>
                       <text x={contentLeft} y={24} fontSize={9.5} fontWeight={700} fill="#0F172A">
-                        {String(safeSectionIdx + 1).padStart(2, '0')} {(sectionTitles[safeSectionIdx] ?? '').trim() || `Section ${safeSectionIdx + 1}`}
+                        {String(safeSectionIdx + 1).padStart(2, '0')} {blankIndexTitles ? '' : (sectionTitles[safeSectionIdx] ?? '').trim() || `Section ${safeSectionIdx + 1}`}
                       </text>
                       <text x={contentRight} y={24} textAnchor="end" fontSize={8} fill="#64748B">
                         Page {safePageNum} / {pagesPerSection}

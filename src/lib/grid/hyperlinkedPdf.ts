@@ -410,7 +410,7 @@ export async function generateHyperlinkedNotebookPdfBytes(config: HyperlinkedNot
       const yTop = listTop - s * rowH;
       const yBottom = yTop - rowH + 2.5;
       const numStr = String(s + 1).padStart(2, '0');
-      const secName = safeWinAnsi((config.sectionTitles[s] ?? '').trim() || `Section ${numStr}`);
+      const secName = config.blankIndexTitles ? '' : safeWinAnsi((config.sectionTitles[s] ?? '').trim() || `Section ${numStr}`);
       const startPageNum = 3 + s * config.pagesPerSection;
 
       // Section number badge
@@ -433,14 +433,16 @@ export async function generateHyperlinkedNotebookPdfBytes(config: HyperlinkedNot
         color: white,
       });
 
-      // Title + dotted guide + page number
-      p.drawText(secName, {
-        x: contentX0 + badgeW + 4 * MM_TO_PT,
-        y: badgeY + (badgeH - 10) / 2 + 1.5,
-        size: 10.5,
-        font: fontBold,
-        color: inkDark,
-      });
+      // Title (or clean blank handwriting space when blankIndexTitles is enabled)
+      if (secName) {
+        p.drawText(secName, {
+          x: contentX0 + badgeW + 4 * MM_TO_PT,
+          y: badgeY + (badgeH - 10) / 2 + 1.5,
+          size: 10.5,
+          font: fontBold,
+          color: inkDark,
+        });
+      }
 
       const pgLabel = `p. ${startPageNum}`;
       const pgW = fontRegular.widthOfTextAtSize(pgLabel, 8.5);
@@ -478,7 +480,7 @@ export async function generateHyperlinkedNotebookPdfBytes(config: HyperlinkedNot
   // ==================== PAGES 2..N: SECTION GRID PAGES ====================
   for (let s = 0; s < config.sectionCount; s++) {
     const numStr = String(s + 1).padStart(2, '0');
-    const secName = safeWinAnsi((config.sectionTitles[s] ?? '').trim() || `Section ${numStr}`);
+    const secName = config.blankIndexTitles ? '' : safeWinAnsi((config.sectionTitles[s] ?? '').trim() || `Section ${numStr}`);
 
     for (let k = 0; k < config.pagesPerSection; k++) {
       const pageIdx = 2 + s * config.pagesPerSection + k;
