@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Download, FileText, Link2, Search, X } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
+import { SpecialtyHubsSection } from './SpecialtyHubsSection';
 import {
   CATEGORIES,
   GRID_SIZES,
@@ -965,6 +966,9 @@ export function GeneratorApp() {
           </div>
         </div>
       </header>
+
+      {/* Dedicated Specialty Studios Showcase (Right below main generator, above 47-template library) */}
+      <SpecialtyHubsSection />
 
       {/* Full Category Grid & Table Library */}
       <section id="library" className="mx-auto max-w-[1240px] px-5 pt-12 pb-8 sm:px-7 print:hidden">

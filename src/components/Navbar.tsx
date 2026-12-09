@@ -4,11 +4,10 @@ export function Navbar({ active }: { active?: string }) {
   const navItems = [
     { label: 'All Styles', href: '/#library', key: 'all' },
     { label: '1/4 Inch', href: '/quarter-inch-graph-paper', key: 'quarter-inch-graph-paper' },
-    { label: '1/2 Inch', href: '/half-inch-graph-paper', key: 'half-inch-graph-paper' },
-    { label: '1 cm', href: '/centimeter-graph-paper', key: 'centimeter-graph-paper' },
-    { label: 'Coordinate Plane', href: '/coordinate-plane', key: 'coordinate-plane' },
-    { label: 'Isometric', href: '/isometric-graph-paper', key: 'isometric-graph-paper' },
+    { label: 'Coordinate', href: '/coordinate-plane', key: 'coordinate-plane' },
     { label: 'Dot Grid', href: '/dot-grid-paper', key: 'dot-grid-paper' },
+    { label: 'Teachers', href: '/teacher-worksheets', key: 'teacher-worksheets' },
+    { label: 'D&D Poster', href: '/battle-map-poster', key: 'battle-map-poster' },
     { label: 'Online Board', href: '/online-graph-paper', key: 'online-graph-paper' },
     { label: 'Print Guide', href: '/guides/how-to-print-graph-paper-at-actual-size', key: 'guides' },
   ];
