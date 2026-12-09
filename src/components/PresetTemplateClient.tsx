@@ -58,6 +58,8 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
   const [showDate, setShowDate] = useState<boolean>(false);
   const [namePos, setNamePos] = useState<HeaderSlot>('top-left');
   const [datePos, setDatePos] = useState<HeaderSlot>('top-right');
+  const [nameValue, setNameValue] = useState<string>('');
+  const [dateValue, setDateValue] = useState<string>('');
   const [bindingMargin, setBindingMargin] = useState<boolean>(false);
   const [duplexMirror, setDuplexMirror] = useState<boolean>(false);
   const [twoUpA5, setTwoUpA5] = useState<boolean>(false);
@@ -84,6 +86,8 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       showDate,
       namePos,
       datePos,
+      nameValue: nameValue.trim() ? nameValue : undefined,
+      dateValue: dateValue.trim() ? dateValue : undefined,
       calibration,
       bindingMargin,
       duplexMirror: bindingMargin && duplexMirror,
@@ -103,6 +107,8 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       showDate,
       namePos,
       datePos,
+      nameValue,
+      dateValue,
       calibration,
       bindingMargin,
       duplexMirror,
@@ -366,11 +372,15 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
               showDate={showDate}
               namePos={namePos}
               datePos={datePos}
+              nameValue={nameValue}
+              dateValue={dateValue}
               onChange={(next) => {
                 setShowName(next.showName);
                 setShowDate(next.showDate);
                 setNamePos(next.namePos);
                 setDatePos(next.datePos);
+                setNameValue(next.nameValue);
+                setDateValue(next.dateValue);
               }}
             />
           </div>

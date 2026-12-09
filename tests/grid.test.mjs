@@ -806,4 +806,21 @@ test('separate Name and Date placement (top/bottom, left/right) and mutual-exclu
   assert.ok(cName && cDate, 'Both Name and Date should render');
   assert.ok(cName.x < conflict.widthMm / 2 && cDate.x > conflict.widthMm / 2, 'Name and Date must never collide in same corner');
   assert.ok(cName.y > conflict.heightMm - 25 && cDate.y > conflict.heightMm - 25, 'Both should stay on bottom edge');
+
+  // Pre-filled Name & Date values align directly on top of their respective underlines
+  const prefilled = buildGridScene({
+    ...base,
+    showName: true,
+    showDate: true,
+    namePos: 'top-left',
+    datePos: 'top-right',
+    nameValue: 'Alex Chen',
+    dateValue: 'Dec 9, 2026',
+  });
+  const nVal = prefilled.commands.find((c) => c.kind === 'text' && c.text === 'Alex Chen');
+  const dVal = prefilled.commands.find((c) => c.kind === 'text' && c.text === 'Dec 9, 2026');
+  const nLbl = prefilled.commands.find((c) => c.kind === 'text' && c.text === 'Name');
+  const dLbl = prefilled.commands.find((c) => c.kind === 'text' && c.text === 'Date');
+  assert.ok(nVal && nLbl && nVal.x > nLbl.x + 10 && Math.abs(nVal.y - nLbl.y) < 0.2, 'Name value must sit right on the Name underline');
+  assert.ok(dVal && dLbl && dVal.x > dLbl.x + 8 && Math.abs(dVal.y - dLbl.y) < 0.2, 'Date value must sit right on the Date underline');
 });

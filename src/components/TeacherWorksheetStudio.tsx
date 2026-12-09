@@ -78,6 +78,8 @@ export function TeacherWorksheetStudio() {
   const [showDate, setShowDate] = useState<boolean>(true);
   const [namePos, setNamePos] = useState<HeaderSlot>('top-left');
   const [datePos, setDatePos] = useState<HeaderSlot>('top-right');
+  const [nameValue, setNameValue] = useState<string>('');
+  const [dateValue, setDateValue] = useState<string>('');
   const [headerTitle, setHeaderTitle] = useState<string>('');
   const [quadrantLabels, setQuadrantLabels] = useState<boolean>(true);
   const [bindingMargin, setBindingMargin] = useState<boolean>(false);
@@ -102,13 +104,15 @@ export function TeacherWorksheetStudio() {
       showDate,
       namePos,
       datePos,
+      nameValue: nameValue.trim() ? nameValue : undefined,
+      dateValue: dateValue.trim() ? dateValue : undefined,
       headerTitle: headerTitle.trim() ? headerTitle : undefined,
       quadrantLabels: supportsQuadrantLabels ? quadrantLabels : false,
       bindingMargin,
       duplexMirror: bindingMargin ? duplexMirror : false,
       marginMm: getMarginMm(paper, marginPreset),
     }),
-    [styleId, sizeMm, paper, color, copierMode, showName, showDate, namePos, datePos, headerTitle, supportsQuadrantLabels, quadrantLabels, bindingMargin, duplexMirror, marginPreset],
+    [styleId, sizeMm, paper, color, copierMode, showName, showDate, namePos, datePos, nameValue, dateValue, headerTitle, supportsQuadrantLabels, quadrantLabels, bindingMargin, duplexMirror, marginPreset],
   );
 
   const scene = useMemo(() => buildGridScene(config), [config]);
@@ -232,11 +236,15 @@ export function TeacherWorksheetStudio() {
                   showDate={showDate}
                   namePos={namePos}
                   datePos={datePos}
+                  nameValue={nameValue}
+                  dateValue={dateValue}
                   onChange={(next) => {
                     setShowName(next.showName);
                     setShowDate(next.showDate);
                     setNamePos(next.namePos);
                     setDatePos(next.datePos);
+                    setNameValue(next.nameValue);
+                    setDateValue(next.dateValue);
                   }}
                 />
               </div>

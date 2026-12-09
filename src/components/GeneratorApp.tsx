@@ -788,6 +788,8 @@ export function GeneratorApp() {
                     showDate={config.showDate ?? config.header}
                     namePos={config.namePos ?? 'top-left'}
                     datePos={config.datePos ?? 'top-right'}
+                    nameValue={config.nameValue ?? ''}
+                    dateValue={config.dateValue ?? ''}
                     onChange={(next) =>
                       setConfig((prev) => ({
                         ...prev,
@@ -796,6 +798,8 @@ export function GeneratorApp() {
                         showDate: next.showDate,
                         namePos: next.namePos,
                         datePos: next.datePos,
+                        nameValue: next.nameValue,
+                        dateValue: next.dateValue,
                       }))
                     }
                   />

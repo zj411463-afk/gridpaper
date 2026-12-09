@@ -40,6 +40,8 @@ export interface GridConfig {
   showDate?: boolean;
   namePos?: HeaderSlot;
   datePos?: HeaderSlot;
+  nameValue?: string;
+  dateValue?: string;
   headerTitle?: string;
   hexCoords?: boolean;
   calibration?: boolean;
