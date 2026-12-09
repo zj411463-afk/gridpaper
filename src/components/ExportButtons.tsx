@@ -5,6 +5,7 @@ import { Download, FileImage, Printer } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { triggerBlobDownload } from '@/lib/grid/download';
 import { exportSceneToPng } from '@/lib/grid/png';
+import { printPdfBytes } from '@/lib/grid/print';
 import { renderSceneToSvgDocument } from '@/lib/grid/svg';
 import type { GridConfig, GridScene } from '@/lib/grid/types';
 
@@ -29,7 +30,7 @@ export function ExportButtons({
   pageCount = 1,
   stacked = false,
 }: ExportButtonsProps) {
-  const [busy, setBusy] = useState<'pdf' | 'png' | 'svg' | null>(null);
+  const [busy, setBusy] = useState<'pdf' | 'png' | 'svg' | 'print' | null>(null);
 
   const isPoster = Boolean(posterScenes && posterScenes.length > 1);
   const safeStem = `${fileStem}-${config.paper}-${config.orient}`.replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
@@ -39,17 +40,19 @@ export function ExportButtons({
       ? `${safeStem}-${pageCount}pages.pdf`
       : `${safeStem}.pdf`;
 
+  const buildPdfBytes = async (): Promise<Uint8Array> => {
+    if (isPoster) {
+      const { generateMultiPagePdfBytes } = await import('@/lib/grid/pdf');
+      return generateMultiPagePdfBytes(posterScenes!, `${title} (${posterScenes!.length}-Tile Poster)`);
+    }
+    const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
+    return generateVectorPdfBytes(scene, title, pageCount, evenScene);
+  };
+
   const handlePdf = async () => {
     setBusy('pdf');
     try {
-      let bytes: Uint8Array;
-      if (isPoster) {
-        const { generateMultiPagePdfBytes } = await import('@/lib/grid/pdf');
-        bytes = await generateMultiPagePdfBytes(posterScenes!, `${title} (${posterScenes!.length}-Tile Poster)`);
-      } else {
-        const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
-        bytes = await generateVectorPdfBytes(scene, title, pageCount, evenScene);
-      }
+      const bytes = await buildPdfBytes();
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
       triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), pdfFilename);
@@ -80,9 +83,15 @@ export function ExportButtons({
     }
   };
 
-  const handlePrint = () => {
-    trackEvent('print_click', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
-    window.print();
+  const handlePrint = async () => {
+    setBusy('print');
+    try {
+      trackEvent('print_click', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
+      const bytes = await buildPdfBytes();
+      printPdfBytes(bytes);
+    } finally {
+      setBusy(null);
+    }
   };
 
   if (stacked) {
@@ -124,10 +133,11 @@ export function ExportButtons({
           <button
             type="button"
             onClick={handlePrint}
-            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50"
+            disabled={busy !== null}
+            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-70"
           >
             <Printer className="h-3.5 w-3.5 text-slate-500" />
-            Print
+            {busy === 'print' ? '…' : 'Print'}
           </button>
         </div>
       </div>
@@ -170,10 +180,11 @@ export function ExportButtons({
       <button
         type="button"
         onClick={handlePrint}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-3 text-[14px] font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+        disabled={busy !== null}
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-3 text-[14px] font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-70"
       >
         <Printer className="h-4 w-4 text-slate-500" />
-        Print
+        {busy === 'print' ? 'Preparing…' : 'Print'}
       </button>
     </div>
   );
@@ -223,9 +234,22 @@ export function MobileStickyExportBar({
     }
   };
 
-  const handlePrint = () => {
-    trackEvent('print_click', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
-    window.print();
+  const handlePrint = async () => {
+    setBusy(true);
+    try {
+      trackEvent('print_click', { style_id: config.styleId, paper: config.paper, size_mm: config.sizeMm });
+      let bytes: Uint8Array;
+      if (isPoster) {
+        const { generateMultiPagePdfBytes } = await import('@/lib/grid/pdf');
+        bytes = await generateMultiPagePdfBytes(posterScenes!, `${title} (${posterScenes!.length}-Tile Poster)`);
+      } else {
+        const { generateVectorPdfBytes } = await import('@/lib/grid/pdf');
+        bytes = await generateVectorPdfBytes(scene, title, pageCount, evenScene);
+      }
+      printPdfBytes(bytes);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (

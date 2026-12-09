@@ -32,8 +32,8 @@ export function PrintableSheet({ scene }: { scene: GridScene }) {
       `@media print {
         @page { size: ${scene.widthMm}mm ${scene.heightMm}mm; margin: 0; }
         html, body {
-          width: ${scene.widthMm}mm !important;
-          height: ${scene.heightMm}mm !important;
+          width: 100% !important;
+          height: 100% !important;
           margin: 0 !important;
           padding: 0 !important;
           overflow: hidden !important;
@@ -46,12 +46,11 @@ export function PrintableSheet({ scene }: { scene: GridScene }) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: printPageCss }} />
-      <div className="hidden print:fixed print:inset-0 print:block print:overflow-hidden print:bg-white">
+      <div className="hidden print:fixed print:inset-0 print:flex print:items-center print:justify-center print:overflow-hidden print:bg-white">
         <svg
           viewBox={`0 0 ${scene.widthMm} ${scene.heightMm}`}
-          width={`${scene.widthMm}mm`}
-          height={`${scene.heightMm}mm`}
-          style={{ width: `${scene.widthMm}mm`, height: `${scene.heightMm}mm`, display: 'block' }}
+          preserveAspectRatio="xMidYMid meet"
+          style={{ width: '100%', height: '100%', maxWidth: '100vw', maxHeight: '100vh', display: 'block' }}
           dangerouslySetInnerHTML={{ __html: innerSvg }}
         />
       </div>

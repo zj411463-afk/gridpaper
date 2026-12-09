@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { triggerBlobDownload } from '@/lib/grid/download';
+import { printPdfBytes } from '@/lib/grid/print';
 
 type ToolId = 'fill' | 'line' | 'label' | 'erase';
 
@@ -81,7 +82,7 @@ export function OnlineGraphBoard() {
   const [history, setHistory] = useState<BoardSnapshot[]>([]);
   const [future, setFuture] = useState<BoardSnapshot[]>([]);
   const [draftLine, setDraftLine] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
-  const [busy, setBusy] = useState<'pdf' | 'png' | null>(null);
+  const [busy, setBusy] = useState<'pdf' | 'png' | 'print' | null>(null);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const draggingRef = useRef<boolean>(false);
@@ -308,108 +309,118 @@ export function OnlineGraphBoard() {
     }
   };
 
+  const buildBoardPdfBytes = async (): Promise<Uint8Array> => {
+    const { PDFDocument, PDFName, StandardFonts, rgb } = await import('pdf-lib');
+    const doc = await PDFDocument.create();
+    doc.setTitle('MMGrid Online Graph Paper Board');
+    doc.setCreator('MMGrid (Online Graph Paper)');
+    doc.catalog.set(PDFName.of('ViewerPreferences'), doc.context.obj({ PrintScaling: PDFName.of('None') }));
+
+    // US Letter Landscape (792 x 612 pt)
+    const pageW = 792;
+    const pageH = 612;
+    const page = doc.addPage([pageW, pageH]);
+    page.setCropBox(0, 0, pageW, pageH);
+    page.setTrimBox(0, 0, pageW, pageH);
+    const font = await doc.embedFont(StandardFonts.HelveticaBold);
+
+    const marginPt = 36;
+    const cellPt = Math.min((pageW - marginPt * 2) / cols, (pageH - marginPt * 2) / rows);
+    const gridW = cols * cellPt;
+    const gridH = rows * cellPt;
+    const ox = (pageW - gridW) / 2;
+    const oyTop = pageH - (pageH - gridH) / 2;
+
+    const parseHex = (hex: string) => {
+      const clean = hex.replace('#', '');
+      const n = parseInt(clean, 16);
+      return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+    };
+
+    for (const [key, fillHex] of Object.entries(board.cells)) {
+      const [c, r] = key.split(',').map(Number);
+      if (c < cols && r < rows) {
+        page.drawRectangle({
+          x: ox + c * cellPt,
+          y: oyTop - (r + 1) * cellPt,
+          width: cellPt,
+          height: cellPt,
+          color: parseHex(fillHex),
+        });
+      }
+    }
+
+    for (let c = 0; c <= cols; c++) {
+      page.drawLine({
+        start: { x: ox + c * cellPt, y: oyTop },
+        end: { x: ox + c * cellPt, y: oyTop - gridH },
+        thickness: c % 4 === 0 ? 0.85 : 0.45,
+        color: c % 4 === 0 ? rgb(0.58, 0.64, 0.72) : rgb(0.8, 0.84, 0.88),
+      });
+    }
+    for (let r = 0; r <= rows; r++) {
+      page.drawLine({
+        start: { x: ox, y: oyTop - r * cellPt },
+        end: { x: ox + gridW, y: oyTop - r * cellPt },
+        thickness: r % 4 === 0 ? 0.85 : 0.45,
+        color: r % 4 === 0 ? rgb(0.58, 0.64, 0.72) : rgb(0.8, 0.84, 0.88),
+      });
+    }
+
+    if (showAxes) {
+      const cx = ox + (cols / 2) * cellPt;
+      const cy = oyTop - (rows / 2) * cellPt;
+      page.drawLine({ start: { x: ox, y: cy }, end: { x: ox + gridW, y: cy }, thickness: 1.4, color: rgb(0.06, 0.09, 0.16) });
+      page.drawLine({ start: { x: cx, y: oyTop }, end: { x: cx, y: oyTop - gridH }, thickness: 1.4, color: rgb(0.06, 0.09, 0.16) });
+    }
+
+    for (const ln of board.lines) {
+      page.drawLine({
+        start: { x: ox + ln.x1 * cellPt, y: oyTop - ln.y1 * cellPt },
+        end: { x: ox + ln.x2 * cellPt, y: oyTop - ln.y2 * cellPt },
+        thickness: 2.2,
+        color: parseHex(ln.color),
+      });
+    }
+
+    for (const lbl of Object.values(board.labels)) {
+      if (lbl.col < cols && lbl.row < rows) {
+        const safe = lbl.text.replace(/[^\x20-\x7E]/g, '');
+        if (!safe) continue;
+        const sizePt = Math.min(10, cellPt * 0.42);
+        const tw = font.widthOfTextAtSize(safe, sizePt);
+        page.drawText(safe, {
+          x: ox + (lbl.col + 0.5) * cellPt - tw / 2,
+          y: oyTop - (lbl.row + 0.5) * cellPt - sizePt * 0.35,
+          size: sizePt,
+          font,
+          color: rgb(0.06, 0.09, 0.16),
+        });
+      }
+    }
+
+    return doc.save();
+  };
+
   const handleExportPdf = async () => {
     setBusy('pdf');
     try {
-      const { PDFDocument, PDFName, StandardFonts, rgb } = await import('pdf-lib');
-      const doc = await PDFDocument.create();
-      doc.setTitle('MMGrid Online Graph Paper Board');
-      doc.setCreator('MMGrid (Online Graph Paper)');
-      doc.catalog.set(PDFName.of('ViewerPreferences'), doc.context.obj({ PrintScaling: PDFName.of('None') }));
-
-      // US Letter Landscape (792 x 612 pt)
-      const pageW = 792;
-      const pageH = 612;
-      const page = doc.addPage([pageW, pageH]);
-      page.setCropBox(0, 0, pageW, pageH);
-      page.setTrimBox(0, 0, pageW, pageH);
-      const font = await doc.embedFont(StandardFonts.HelveticaBold);
-
-      const marginPt = 36;
-      const cellPt = Math.min((pageW - marginPt * 2) / cols, (pageH - marginPt * 2) / rows);
-      const gridW = cols * cellPt;
-      const gridH = rows * cellPt;
-      const ox = (pageW - gridW) / 2;
-      const oyTop = pageH - (pageH - gridH) / 2;
-
-      const parseHex = (hex: string) => {
-        const clean = hex.replace('#', '');
-        const n = parseInt(clean, 16);
-        return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-      };
-
-      // Filled cells
-      for (const [key, fillHex] of Object.entries(board.cells)) {
-        const [c, r] = key.split(',').map(Number);
-        if (c < cols && r < rows) {
-          page.drawRectangle({
-            x: ox + c * cellPt,
-            y: oyTop - (r + 1) * cellPt,
-            width: cellPt,
-            height: cellPt,
-            color: parseHex(fillHex),
-          });
-        }
-      }
-
-      // Grid lines
-      for (let c = 0; c <= cols; c++) {
-        page.drawLine({
-          start: { x: ox + c * cellPt, y: oyTop },
-          end: { x: ox + c * cellPt, y: oyTop - gridH },
-          thickness: c % 4 === 0 ? 0.85 : 0.45,
-          color: c % 4 === 0 ? rgb(0.58, 0.64, 0.72) : rgb(0.8, 0.84, 0.88),
-        });
-      }
-      for (let r = 0; r <= rows; r++) {
-        page.drawLine({
-          start: { x: ox, y: oyTop - r * cellPt },
-          end: { x: ox + gridW, y: oyTop - r * cellPt },
-          thickness: r % 4 === 0 ? 0.85 : 0.45,
-          color: r % 4 === 0 ? rgb(0.58, 0.64, 0.72) : rgb(0.8, 0.84, 0.88),
-        });
-      }
-
-      // Optional axes
-      if (showAxes) {
-        const cx = ox + (cols / 2) * cellPt;
-        const cy = oyTop - (rows / 2) * cellPt;
-        page.drawLine({ start: { x: ox, y: cy }, end: { x: ox + gridW, y: cy }, thickness: 1.4, color: rgb(0.06, 0.09, 0.16) });
-        page.drawLine({ start: { x: cx, y: oyTop }, end: { x: cx, y: oyTop - gridH }, thickness: 1.4, color: rgb(0.06, 0.09, 0.16) });
-      }
-
-      // Snap lines
-      for (const ln of board.lines) {
-        page.drawLine({
-          start: { x: ox + ln.x1 * cellPt, y: oyTop - ln.y1 * cellPt },
-          end: { x: ox + ln.x2 * cellPt, y: oyTop - ln.y2 * cellPt },
-          thickness: 2.2,
-          color: parseHex(ln.color),
-        });
-      }
-
-      // Labels
-      for (const lbl of Object.values(board.labels)) {
-        if (lbl.col < cols && lbl.row < rows) {
-          const safe = lbl.text.replace(/[^\x20-\x7E]/g, '');
-          if (!safe) continue;
-          const sizePt = Math.min(10, cellPt * 0.42);
-          const tw = font.widthOfTextAtSize(safe, sizePt);
-          page.drawText(safe, {
-            x: ox + (lbl.col + 0.5) * cellPt - tw / 2,
-            y: oyTop - (lbl.row + 0.5) * cellPt - sizePt * 0.35,
-            size: sizePt,
-            font,
-            color: rgb(0.06, 0.09, 0.16),
-          });
-        }
-      }
-
-      const bytes = await doc.save();
+      const bytes = await buildBoardPdfBytes();
       const copy = new Uint8Array(bytes.byteLength);
       copy.set(bytes);
       triggerBlobDownload(new Blob([copy.buffer], { type: 'application/pdf' }), `mmgrid-online-board-${presetId}.pdf`);
       trackEvent('download_pdf', { style_id: 'online_board', paper: presetId, source: 'online_board' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handlePrintBoard = async () => {
+    setBusy('print');
+    try {
+      trackEvent('print_click', { style_id: 'online_board', paper: presetId });
+      const bytes = await buildBoardPdfBytes();
+      printPdfBytes(bytes);
     } finally {
       setBusy(null);
     }
@@ -693,11 +704,12 @@ export function OnlineGraphBoard() {
           </button>
           <button
             type="button"
-            onClick={() => window.print()}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[14px] font-semibold text-slate-800 transition hover:bg-slate-50"
+            onClick={handlePrintBoard}
+            disabled={busy !== null}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[14px] font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-70"
           >
             <Printer className="h-4 w-4 text-slate-500" />
-            Print Board
+            {busy === 'print' ? 'Preparing…' : 'Print Board'}
           </button>
         </div>
       </div>

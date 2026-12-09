@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
-import { SheetPreview } from './SheetPreview';
+import { PrintableSheet, SheetPreview } from './SheetPreview';
 import { triggerBlobDownload } from '@/lib/grid/download';
 import {
   LINE_COLORS,
@@ -216,7 +216,8 @@ export function BattleMapPosterStudio() {
   };
 
   return (
-    <section className="mx-auto max-w-[1240px] px-5 pt-7 pb-14 sm:px-7">
+    <>
+      <section className="mx-auto max-w-[1240px] px-5 pt-7 pb-14 sm:px-7 print:hidden">
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -465,6 +466,8 @@ export function BattleMapPosterStudio() {
         fileStem={`mmgrid-${preset.id}-${layout.id}`}
         title={`${preset.label} (${layout.label})`}
       />
-    </section>
+      </section>
+      <PrintableSheet scene={previewScene} />
+    </>
   );
 }
