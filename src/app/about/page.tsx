@@ -1,0 +1,49 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Footer } from '@/components/Footer';
+import { Navbar } from '@/components/Navbar';
+import { STYLES } from '@/lib/grid';
+
+export const metadata: Metadata = {
+  title: 'About MMGrid — Free Printable Graph Paper',
+  description:
+    'MMGrid offers free printable graph paper and grid paper templates in exact physical scale for classrooms, engineering, design, and crafts. No sign-up, no watermark.',
+  alternates: { canonical: '/about' },
+  robots: { index: true, follow: true },
+};
+
+export default function AboutPage() {
+  return (
+    <>
+      <Navbar />
+      <main className="mx-auto w-full max-w-[780px] flex-1 px-5 py-12 sm:px-7">
+        <h1 className="text-[34px] font-extrabold tracking-tight text-slate-900 sm:text-[40px]">About MMGrid</h1>
+        <div className="mt-5 space-y-4 text-[16px] leading-relaxed text-slate-600">
+          <p>
+            MMGrid is a free printable graph paper library. We provide {STYLES.length} vector templates —
+            quarter-inch, half-inch, one-inch, centimeter, millimeter, dot grid, isometric, hexagonal,
+            coordinate planes, and more — in US Letter (8.5 × 11 in) and A4 sizes.
+          </p>
+          <p>
+            Every template is authored in exact physical units (1 inch = 72 pt = 25.4 mm), so a printed
+            square measures what it claims to measure. Print at 100% / Actual Size and the grid on paper
+            matches the grid on screen.
+          </p>
+          <p>
+            All blank templates are free for personal, classroom, and office use, with no sign-up and no
+            watermark. Teachers, students, engineers, designers, and crafters use MMGrid for algebra
+            worksheets, lab plots, RPG battle maps, bullet journals, and design sketches.
+          </p>
+          <p>
+            Questions or template requests? See our{' '}
+            <Link href="/contact" className="font-semibold text-blue-600 hover:underline">
+              Contact page
+            </Link>
+            .
+          </p>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
