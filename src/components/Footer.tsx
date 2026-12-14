@@ -89,7 +89,12 @@ export function Footer() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-slate-200/80 pt-5 text-[12px] text-slate-400 sm:flex-row sm:items-center">
           <span>© {new Date().getFullYear()} MMGrid · True physical vector scale · Free for personal, classroom &amp; office printing</span>
-          <span>US Letter · A4 · A5 · Tabloid · A3 · Arch C / D (24×36 in) · E-Ink Tablets</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/about" className="hover:text-blue-600">About</Link>
+            <Link href="/contact" className="hover:text-blue-600">Contact</Link>
+            <Link href="/privacy" className="hover:text-blue-600">Privacy Policy</Link>
+            <span>US Letter · A4 · A5 · Tabloid · A3 · Arch C / D (24×36 in) · E-Ink Tablets</span>
+          </span>
         </div>
       </div>
     </footer>
