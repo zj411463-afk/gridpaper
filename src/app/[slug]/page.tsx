@@ -5,7 +5,13 @@ import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { PresetTemplateClient } from '@/components/PresetTemplateClient';
 import { SheetPreview } from '@/components/SheetPreview';
-import { buildGridScene, findPresetBySlug, getAllPresetPages, getMajorInterval } from '@/lib/grid';
+import {
+  buildGridScene,
+  findPresetBySlug,
+  getAllPresetPages,
+  getMajorInterval,
+  INDEXABLE_PRESET_SLUGS,
+} from '@/lib/grid';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -18,12 +24,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const preset = findPresetBySlug(slug);
   if (!preset) return {};
-  const isP0 = preset.tier === 'P0';
+  const isIndexable = INDEXABLE_PRESET_SLUGS.has(preset.slug);
   return {
     title: preset.seoTitle,
     description: preset.seoDescription,
     alternates: { canonical: `/${preset.slug}` },
-    robots: isP0 ? { index: true, follow: true } : { index: false, follow: true },
+    robots: isIndexable ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       title: preset.seoTitle,
       description: preset.seoDescription,
