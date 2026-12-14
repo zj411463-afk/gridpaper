@@ -1047,6 +1047,29 @@ const P1_STYLE_SLUGS = new Set([
   'logarithmic-graph-paper',
 ]);
 
+/**
+ * Preset pages approved for search indexing and sitemap inclusion.
+ * P0 core pages plus the six additional live tool pages approved
+ * 2026-12-13. Keep sitemap.ts and [slug] robots in sync via this set.
+ */
+export const INDEXABLE_PRESET_SLUGS = new Set([
+  // P0 core
+  'quarter-inch-graph-paper',
+  'half-inch-graph-paper',
+  'one-inch-graph-paper',
+  'centimeter-graph-paper',
+  'coordinate-plane',
+  'dot-grid-paper',
+  'isometric-graph-paper',
+  // Additional live tool pages approved 2026-12-13
+  'millimeter-graph-paper',
+  'polar-graph-paper',
+  '5mm-graph-paper',
+  'eighth-inch-graph-paper',
+  'hexagonal-graph-paper',
+  'logarithmic-graph-paper',
+]);
+
 const STYLE_VARIANTS: Record<string, PresetPageDefinition['variants']> = {
   'coordinate-plane': [
     { id: 'coord4', label: '4 Quadrants (Numbered)', styleId: 'coord4' },
