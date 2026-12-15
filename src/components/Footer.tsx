@@ -53,24 +53,24 @@ export function Footer() {
             <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Axes &amp; Special Grids</h3>
             <ul className="mt-2.5 space-y-1.5">
               <li><Link href="/coordinate-plane" className="hover:text-blue-600">Coordinate Plane (X &amp; Y Axis)</Link></li>
-              <li><Link href="/numbered-grid-paper" className="hover:text-blue-600">Numbered Graph Paper</Link></li>
               <li><Link href="/dot-grid-paper" className="hover:text-blue-600">Dot Grid Paper (5 mm &amp; 1/4&quot;)</Link></li>
               <li><Link href="/isometric-graph-paper" className="hover:text-blue-600">Isometric 3D Graph Paper</Link></li>
               <li><Link href="/engineering-graph-paper" className="hover:text-blue-600">Engineering Graph Paper</Link></li>
               <li><Link href="/polar-graph-paper" className="hover:text-blue-600">Polar Coordinate Paper</Link></li>
-              <li><Link href="/hexagonal-graph-paper" className="hover:text-blue-600">Hexagonal &amp; Logarithmic</Link></li>
+              <li><Link href="/hexagonal-graph-paper" className="hover:text-blue-600">Hexagonal Graph Paper</Link></li>
+              <li><Link href="/logarithmic-graph-paper" className="hover:text-blue-600">Semi-Log &amp; Log-Log Paper</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Tables, Notes &amp; Crafts</h3>
+            <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Notes &amp; Print Guides</h3>
             <ul className="mt-2.5 space-y-1.5">
-              <li><Link href="/weekly-schedule-template" className="hover:text-blue-600">Weekly Schedule Table</Link></li>
-              <li><Link href="/habit-tracker-template" className="hover:text-blue-600">31-Day Habit Tracker</Link></li>
-              <li><Link href="/accounting-ledger-paper" className="hover:text-blue-600">6-Column Accounting Ledger</Link></li>
-              <li><Link href="/sign-in-sheet-template" className="hover:text-blue-600">Sign-In &amp; Roster Table</Link></li>
               <li><Link href="/cornell-grid-notes" className="hover:text-blue-600">Cornell Graph Paper Notes</Link></li>
-              <li><Link href="/cross-stitch-graph-paper" className="hover:text-blue-600">Cross Stitch &amp; Knitting</Link></li>
+              <li><Link href="/guides" className="hover:text-blue-600">All Printing &amp; Grid Guides</Link></li>
+              <li><Link href="/guides/how-to-print-graph-paper-at-actual-size" className="hover:text-blue-600">100% Actual Size Print Guide</Link></li>
+              <li><Link href="/guides/graph-paper-sizes-explained" className="hover:text-blue-600">Graph Paper Sizes Explained</Link></li>
+              <li><Link href="/guides/what-is-isometric-graph-paper-used-for" className="hover:text-blue-600">Isometric 3D Drawing Guide</Link></li>
+              <li><Link href="/guides/coordinate-plane-worksheets-for-teachers" className="hover:text-blue-600">Teacher Coordinate Guide</Link></li>
             </ul>
           </div>
 

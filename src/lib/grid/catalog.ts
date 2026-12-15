@@ -1077,13 +1077,15 @@ export const INDEXABLE_PRESET_SLUGS = new Set([
   'coordinate-plane',
   'dot-grid-paper',
   'isometric-graph-paper',
-  // Additional live tool pages approved 2026-12-13
+  // Additional live tool pages approved 2026-12-13+
   'millimeter-graph-paper',
   'polar-graph-paper',
   '5mm-graph-paper',
   'eighth-inch-graph-paper',
   'hexagonal-graph-paper',
   'logarithmic-graph-paper',
+  'engineering-graph-paper',
+  'cornell-grid-notes',
 ]);
 
 const STYLE_VARIANTS: Record<string, PresetPageDefinition['variants']> = {

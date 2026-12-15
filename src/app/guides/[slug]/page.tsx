@@ -16,12 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const guide = findGuideBySlug(slug);
   if (!guide) return {};
-  const isP0 = guide.slug === 'how-to-print-graph-paper-at-actual-size';
   return {
     title: `${guide.title} | MMGrid`,
     description: guide.description,
     alternates: { canonical: `/guides/${guide.slug}` },
-    robots: isP0 ? { index: true, follow: true } : { index: false, follow: true },
+    robots: { index: true, follow: true },
   };
 }
 

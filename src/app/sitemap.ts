@@ -1,13 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { getAllPresetPages, INDEXABLE_PRESET_SLUGS } from '@/lib/grid';
+import { GUIDES } from '@/lib/guides';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  // Indexable preset pages: P0 core plus the six additional live tool
-  // pages approved 2026-12-13 (see INDEXABLE_PRESET_SLUGS).
+  // Indexable preset pages (see INDEXABLE_PRESET_SLUGS).
   const presetEntries: MetadataRoute.Sitemap = getAllPresetPages()
     .filter((p) => INDEXABLE_PRESET_SLUGS.has(p.slug))
     .map((p) => ({
@@ -17,6 +17,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
       ...(p.previewImage ? { images: [`${SITE_URL}${p.previewImage}`] } : {}),
     }));
+
+  const guideEntries: MetadataRoute.Sitemap = GUIDES.map((g) => ({
+    url: `${SITE_URL}/guides/${g.slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly' as const,
+    priority: 0.8,
+  }));
 
   return [
     {
@@ -52,11 +59,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/guides/how-to-print-graph-paper-at-actual-size`,
+      url: `${SITE_URL}/guides`,
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    ...guideEntries,
     {
       url: `${SITE_URL}/about`,
       lastModified: now,
