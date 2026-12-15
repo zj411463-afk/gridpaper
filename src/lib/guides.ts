@@ -39,6 +39,13 @@ export const GUIDES: GuideArticle[] = [
           'Hold a standard ruler across 10 squares on 1 cm graph paper: the span from line 0 to line 10 should read exactly 10.0 cm. On 1/4 inch paper, 4 squares should read exactly 1.00 inch.',
         ],
       },
+      {
+        heading: 'Why grids line up at the top but drift near the bottom',
+        body: [
+          'A 3.5% "Fit to Printable Area" shrink shifts the first square by only ~0.2 mm, which is hard to spot by eye—but compounds linearly across an 11-inch sheet, causing nearly 9 mm of drift by the bottom row.',
+          'Always toggle on the optional 50 mm / 1 in calibration ruler, print at 100% / Actual Size, and measure both near the top and bottom edges before printing a full class set or multi-sheet battle map.',
+        ],
+      },
     ],
   },
   {

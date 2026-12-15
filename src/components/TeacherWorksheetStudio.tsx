@@ -359,10 +359,13 @@ export function TeacherWorksheetStudio() {
 
             <div className="flex items-center justify-between pt-1 text-[12px] text-slate-500">
               <Link href="/coordinate-plane" className="font-semibold text-blue-600 hover:underline">
-                Coordinate Plane Guide →
+                Coordinate Plane →
+              </Link>
+              <Link href="/centimeter-graph-paper" className="font-semibold text-slate-700 hover:underline">
+                1 cm Metric Grid →
               </Link>
               <Link href="/#generator" className="hover:text-slate-800 hover:underline">
-                All 47 Templates →
+                All 48 Templates →
               </Link>
             </div>
           </div>

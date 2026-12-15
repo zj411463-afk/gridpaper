@@ -28,6 +28,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...presetEntries,
     {
+      url: `${SITE_URL}/eink-notebook`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/teacher-worksheets`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/battle-map-poster`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/online-graph-paper`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
       url: `${SITE_URL}/guides/how-to-print-graph-paper-at-actual-size`,
       lastModified: now,
       changeFrequency: 'monthly',

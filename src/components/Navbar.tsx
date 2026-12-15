@@ -3,13 +3,14 @@ import Link from 'next/link';
 export function Navbar({ active }: { active?: string }) {
   const navItems = [
     { label: 'All Styles', href: '/#library', key: 'all' },
-    { label: '1/4 Inch', href: '/quarter-inch-graph-paper', key: 'quarter-inch-graph-paper' },
+    { label: '1/4"', href: '/quarter-inch-graph-paper', key: 'quarter-inch-graph-paper' },
+    { label: '1 cm', href: '/centimeter-graph-paper', key: 'centimeter-graph-paper' },
     { label: 'Coordinate', href: '/coordinate-plane', key: 'coordinate-plane' },
+    { label: 'Isometric', href: '/isometric-graph-paper', key: 'isometric-graph-paper' },
     { label: 'E-Ink PDF', href: '/eink-notebook', key: 'eink-notebook' },
     { label: 'Teachers', href: '/teacher-worksheets', key: 'teacher-worksheets' },
     { label: 'D&D Poster', href: '/battle-map-poster', key: 'battle-map-poster' },
     { label: 'Online Board', href: '/online-graph-paper', key: 'online-graph-paper' },
-    { label: 'Print Guide', href: '/guides/how-to-print-graph-paper-at-actual-size', key: 'guides' },
   ];
 
   return (

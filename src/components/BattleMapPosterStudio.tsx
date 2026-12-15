@@ -400,11 +400,14 @@ export function BattleMapPosterStudio() {
             </div>
 
             <div className="flex items-center justify-between pt-1 text-[12px] text-slate-500">
+              <Link href="/isometric-graph-paper" className="font-semibold text-emerald-700 hover:underline">
+                30° Isometric 3D →
+              </Link>
               <Link href="/online-graph-paper" className="font-semibold text-emerald-700 hover:underline">
                 Draw Map Online →
               </Link>
               <Link href="/#generator" className="hover:text-slate-800 hover:underline">
-                Full 47-Style Generator →
+                All 48 Templates →
               </Link>
             </div>
           </div>

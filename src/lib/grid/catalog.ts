@@ -88,6 +88,10 @@ export const STYLES: StyleDefinition[] = [
         q: 'Are four-quadrant and numbered grid PDFs ready without customizing?',
         a: 'Yes. Direct static PDF links for all coordinate and numbered layouts are available right in the download card.',
       },
+      {
+        q: 'Does this page include Trig π axes, a blank Unit Circle quiz, and photocopy-friendly mode?',
+        a: 'Yes. Switch presets right in the customizer for -2π to 2π radian axes or the 16-angle Blank Unit Circle worksheet, pre-fill Name & Date headers, and pick High-Contrast Black/Gray for crisp classroom photocopying.',
+      },
     ],
   },
   {
@@ -293,6 +297,10 @@ export const STYLES: StyleDefinition[] = [
       {
         q: 'Are the dots light enough to write over cleanly?',
         a: 'Yes. Cool gray dots print lightly so ink, highlighter, and pencil sketches remain clear.',
+      },
+      {
+        q: 'Can I use 5 mm dot grid templates on Supernote, reMarkable, or Kindle Scribe e-ink tablets?',
+        a: 'Yes. Choose A5 (148 × 210 mm) with custom binding margins for ring planners, or open our Hyperlinked E-Ink Notebook builder (/eink-notebook) to export native Supernote (157 × 210 mm), reMarkable, and Kindle Scribe PDFs with clickable section tabs.',
       },
     ],
   },
@@ -813,6 +821,10 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
       { q: 'How many squares per inch is 1/4 in graph paper?', a: 'Exactly 4 squares per linear inch (16 squares per square inch), commonly known as 4×4 quad-ruled paper.' },
       { q: 'How many squares fit on an 8.5 × 11 US Letter sheet?', a: 'With 0.5-inch margins, 8.5 × 11 Letter fits an exact 30 × 40 grid (7.5 × 10 inches).' },
       { q: 'How often do the bold major lines repeat?', a: 'Every 4 squares, marking exact 1-inch intervals across both axes.' },
+      {
+        q: 'Can I use 1/4 inch graph paper for scaled floor plans or hand-drawn RPG dungeon maps?',
+        a: 'Yes. At 1/4 inch = 1 foot, a 30 × 40 US Letter grid covers a 30 ft × 40 ft room cleanly. Pick Light Gray lines if you plan to scan or photograph pencil/fineliner maps, and enable Numbered Rows & Cols or 3-Hole Punch Margins when needed.',
+      },
     ],
     relatedSlugs: ['half-inch-graph-paper', 'one-inch-graph-paper', 'centimeter-graph-paper', 'coordinate-plane'],
   },
@@ -889,6 +901,10 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     faq: [
       { q: 'Does 1 inch paper work for D&D miniatures?', a: 'Yes! Standard 28 mm RPG miniatures use 1-inch bases that fit inside each square when printed at 100% scale.' },
       { q: 'How many 1-inch squares fit on 8.5 × 11 US Letter?', a: 'With 0.5-inch margins, US Letter prints an exact 7 × 10 grid (70 full 1-inch squares).' },
+      {
+        q: 'How do I print low-ink 1 inch battle maps larger than US Letter (such as 11×17 Tabloid)?',
+        a: 'Switch Paper to 11×17 Tabloid or A3 for up to 16 × 10 full 1-inch squares on one sheet, and pick Light Gray lines to save toner when sketching rooms with markers. Every PDF embeds /PrintScaling /None so 28 mm miniature bases stay 1:1.',
+      },
     ],
     relatedSlugs: ['half-inch-graph-paper', 'quarter-inch-graph-paper', 'hexagonal-graph-paper', 'dot-grid-paper'],
   },
