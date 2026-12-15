@@ -40,11 +40,13 @@ export function Footer() {
             <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Square &amp; Metric Sizes</h3>
             <ul className="mt-2.5 space-y-1.5">
               <li><Link href="/quarter-inch-graph-paper" className="hover:text-blue-600">1/4 Inch Graph Paper (4×4)</Link></li>
+              <li><Link href="/full-page-graph-paper" className="hover:text-blue-600">Full Page Graph Paper (No Margins)</Link></li>
               <li><Link href="/half-inch-graph-paper" className="hover:text-blue-600">1/2 Inch Large Square</Link></li>
               <li><Link href="/one-inch-graph-paper" className="hover:text-blue-600">1 Inch Grid Paper</Link></li>
               <li><Link href="/eighth-inch-graph-paper" className="hover:text-blue-600">1/8 Inch Fine Grid</Link></li>
               <li><Link href="/centimeter-graph-paper" className="hover:text-blue-600">1 cm Centimeter Paper</Link></li>
               <li><Link href="/5mm-graph-paper" className="hover:text-blue-600">5 mm Metric Grid</Link></li>
+              <li><Link href="/2mm-graph-paper" className="hover:text-blue-600">2 mm Metric Paper (A4)</Link></li>
               <li><Link href="/millimeter-graph-paper" className="hover:text-blue-600">1 mm Millimeter Paper</Link></li>
             </ul>
           </div>
@@ -53,6 +55,8 @@ export function Footer() {
             <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Axes &amp; Special Grids</h3>
             <ul className="mt-2.5 space-y-1.5">
               <li><Link href="/coordinate-plane" className="hover:text-blue-600">Coordinate Plane (X &amp; Y Axis)</Link></li>
+              <li><Link href="/trig-graph-paper" className="hover:text-blue-600">Trig Graph Paper (-2π to 2π)</Link></li>
+              <li><Link href="/unit-circle-worksheet" className="hover:text-blue-600">Blank Unit Circle Worksheet</Link></li>
               <li><Link href="/dot-grid-paper" className="hover:text-blue-600">Dot Grid Paper (5 mm &amp; 1/4&quot;)</Link></li>
               <li><Link href="/isometric-graph-paper" className="hover:text-blue-600">Isometric 3D Graph Paper</Link></li>
               <li><Link href="/engineering-graph-paper" className="hover:text-blue-600">Engineering Graph Paper</Link></li>
@@ -75,13 +79,14 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Studios &amp; Print Accuracy</h3>
+            <h3 className="text-[12px] font-bold tracking-wider text-slate-900 uppercase">Studios &amp; E-Ink Tablets</h3>
             <ul className="mt-2.5 space-y-1.5">
               <li><Link href="/eink-notebook" className="font-semibold text-slate-900 hover:underline">Hyperlinked E-Ink &amp; iPad PDF</Link></li>
+              <li><Link href="/remarkable-templates" className="hover:text-blue-600">reMarkable 2 &amp; Paper Pro PDF</Link></li>
+              <li><Link href="/kindle-scribe-templates" className="hover:text-blue-600">Kindle Scribe Hyperlinked PDF</Link></li>
               <li><Link href="/teacher-worksheets" className="font-semibold text-blue-600 hover:underline">Teacher Math &amp; Trig Studio</Link></li>
               <li><Link href="/battle-map-poster" className="font-semibold text-emerald-700 hover:underline">D&amp;D Battle Map &amp; Poster Tiling</Link></li>
               <li><Link href="/online-graph-paper" className="font-semibold text-violet-700 hover:underline">Online Graph Paper Board</Link></li>
-              <li><Link href="/guides/how-to-print-graph-paper-at-actual-size" className="hover:text-blue-600">100% Actual Size Print Guide</Link></li>
               <li><Link href="/#library" className="hover:text-blue-600">Browse All {STYLES.length} Templates</Link></li>
             </ul>
           </div>

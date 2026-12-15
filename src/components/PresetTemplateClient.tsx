@@ -49,7 +49,9 @@ const OPACITY_CHOICES = [
 export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition }) {
   const [paper, setPaper] = useState<PaperId>(preset.config.paper ?? 'letter');
   const [orient, setOrient] = useState<Orientation>(preset.config.orient ?? 'p');
-  const [marginPreset, setMarginPreset] = useState<MarginPreset>('standard');
+  const [marginPreset, setMarginPreset] = useState<MarginPreset>(
+    preset.config.marginMm === 3 ? 'full' : 'standard',
+  );
   const [sizeMm, setSizeMm] = useState<number>(preset.config.sizeMm ?? 6.35);
   const [color, setColor] = useState<string>(preset.config.color ?? '#93C5FD');
   const [styleId, setStyleId] = useState<string>(preset.config.styleId ?? 'square');

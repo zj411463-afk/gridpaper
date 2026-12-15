@@ -1053,6 +1053,180 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     ],
     relatedSlugs: ['5mm-graph-paper', 'centimeter-graph-paper', 'engineering-graph-paper', 'logarithmic-graph-paper'],
   },
+  {
+    slug: 'full-page-graph-paper',
+    tier: 'P1',
+    h1: 'Free Printable Full Page Graph Paper – No Margins (PDF)',
+    lead: 'Edge-to-edge full-bleed style graph paper with minimal 3 mm printer-safe borders — fitting 33 × 43 full 1/4-inch squares on US Letter or 40 × 58 full 5 mm squares on A4.',
+    seoTitle: 'Full Page Graph Paper PDF – No Margins Edge-to-Edge | MMGrid',
+    seoDescription:
+      'Free printable full-page graph paper PDF with minimal 3mm edge-to-edge border (no wide margins). 1/4", 5mm & 1cm for Letter & A4. Exact 100% scale, no watermark.',
+    breadcrumb: 'Full Page Graph Paper',
+    config: { styleId: 'square', sizeMm: 6.35, paper: 'letter', color: '#93C5FD', major: true, marginMm: 3 },
+    gridLabel: 'Full Page (3 mm minimal border · 1/4 in default)',
+    spacingChoices: [
+      { label: '1/4 in', mm: 6.35 },
+      { label: '5 mm', mm: 5 },
+      { label: '1 cm', mm: 10 },
+      { label: '1/8 in', mm: 3.175 },
+    ],
+    uses: [
+      'Maximum-area floor plans & room layouts',
+      'Multi-sheet taped engineering & pattern drawings',
+      'Full-bleed art, quilting & pixel layouts',
+      'Dense algebra & data plots without wasted borders',
+    ],
+    aboutTitle: 'How edge-to-edge full page graph paper avoids printer shrinking',
+    aboutParagraphs: [
+      'Standard printable graph paper wastes a 0.5-inch (12.7 mm) white border around all four sides, limiting an 8.5 × 11 US Letter sheet to 30 × 40 quarter-inch squares. Switching to Full Page (3 mm border) expands the usable grid to 33 × 43 full squares (1,419 squares instead of 1,200 — 18% more drawing area) while staying right inside the hardware non-printable zone of home laser and inkjet printers.',
+      'Every PDF embeds ISO /PrintScaling /None so Chrome, Preview, and Adobe Reader default to 100% Actual Size instead of shrinking your grid to add a second margin.',
+    ],
+    faq: [
+      {
+        q: 'Why use a 3 mm border instead of 0 mm absolute zero margin?',
+        a: 'Almost all non-borderless laser and office inkjet printers clip the outer 3 mm (0.12 in) hardware gripper margin. A centered 3 mm border gives maximum edge-to-edge full-page coverage without clipping outer grid borders or triggering automatic "Shrink to Fit" distortion.',
+      },
+      {
+        q: 'How many 1/4-inch squares fit on Full Page US Letter?',
+        a: 'Full Page mode fits 33 × 43 complete 1/4-inch squares on 8.5 × 11 US Letter, compared to 30 × 40 squares with standard 0.5-inch margins.',
+      },
+      {
+        q: 'Can I switch Full Page graph paper to 5 mm, 1 cm, or dot grid?',
+        a: 'Yes. Use the Spacing buttons above to switch between 1/4 inch, 5 mm, 1 cm, and 1/8 inch while keeping the Full Page 3 mm border active.',
+      },
+    ],
+    relatedSlugs: ['quarter-inch-graph-paper', '5mm-graph-paper', 'centimeter-graph-paper', 'one-inch-graph-paper'],
+  },
+  {
+    slug: 'trig-graph-paper',
+    tier: 'P1',
+    h1: 'Free Printable Trig Graph Paper – -2π to 2π Radian Axes (PDF)',
+    lead: 'Trigonometric coordinate plane PDF scaled from -2π to +2π with crisp π/2 radian tick marks for graphing sine, cosine, tangent, secant, and phase-shift transformations.',
+    seoTitle: 'Printable Trig Graph Paper PDF – -2π to 2π Radians | MMGrid',
+    seoDescription:
+      'Free printable trigonometric graph paper PDF with -2π to 2π radian X-axis and π/2 ticks for graphing sine, cosine & tangent. Add Name/Date header in 1 click.',
+    breadcrumb: 'Trig Graph Paper (-2π to 2π)',
+    config: { styleId: 'coordtrig', sizeMm: 6.35, paper: 'letter', color: '#93C5FD', major: true },
+    gridLabel: 'Trig Axes (-2π to +2π · π/2 radian ticks)',
+    variants: [
+      { id: 'coordtrig', label: 'Trig -2π to 2π', styleId: 'coordtrig' },
+      { id: 'unitcircle', label: 'Unit Circle Quiz', styleId: 'unitcircle' },
+      { id: 'coord10', label: '-10 to 10 Plane', styleId: 'coord10' },
+      { id: 'coord20', label: '-20 to 20 Plane', styleId: 'coord20' },
+    ],
+    spacingChoices: [
+      { label: '1/4 in', mm: 6.35 },
+      { label: '5 mm', mm: 5 },
+    ],
+    uses: [
+      'Graphing y = a·sin(bx - c) + d & cosine waves',
+      'Tangent, cotangent, secant & cosecant asymptotes',
+      'Algebra 2, Precalculus & AP Calculus handouts',
+      'Physics simple harmonic motion & wave labs',
+    ],
+    aboutTitle: 'Designed for clean radian wave plotting without messy hand-drawn axes',
+    aboutParagraphs: [
+      'Standard integer coordinate planes (-10 to 10) force students to approximate π ≈ 3.14 between grid lines. Our trigonometric coordinate plane aligns major vertical grid divisions directly to radian intervals (-2π, -3π/2, -π, -π/2, 0, π/2, π, 3π/2, 2π), so quarter-period key points and asymptotes land cleanly on grid intersections.',
+      'Teachers can toggle on the Name & Date header, switch to dark Photocopier Black lines for crisp classroom duplication, and export a 1–50 page class set in one vector PDF.',
+    ],
+    faq: [
+      {
+        q: 'What are the X-axis subdivisions on this -2π to 2π trig graph paper?',
+        a: 'Labeled major ticks appear every π/2 from -2π to +2π, with clean background grid subdivisions for π/4 and π/6 key angle plotting.',
+      },
+      {
+        q: 'Can I add a Name and Date line for trigonometry quizzes?',
+        a: 'Yes. Toggle Name and Date in the controls above to print student header lines on every sheet, and export up to 50 pages at once.',
+      },
+      {
+        q: 'Will the π symbols print cleanly on school photocopiers?',
+        a: 'Yes. All radian labels use pure vector typography and high-contrast axis strokes that duplicate cleanly on laser printers and school copiers.',
+      },
+    ],
+    relatedSlugs: ['unit-circle-worksheet', 'coordinate-plane', 'quarter-inch-graph-paper', 'cornell-grid-notes'],
+  },
+  {
+    slug: 'unit-circle-worksheet',
+    tier: 'P1',
+    h1: 'Free Printable Blank Unit Circle Worksheet PDF (16 Angles)',
+    lead: 'Clean blank trigonometric unit circle practice sheet with all 16 standard angles (0°–360°), dashed angle rays, rim dots, and fill-in blanks for degrees, radians, and (cos θ, sin θ) coordinates.',
+    seoTitle: 'Blank Unit Circle Worksheet PDF – 16 Angles Free | MMGrid',
+    seoDescription:
+      'Free printable blank unit circle worksheet PDF with 16 standard angles (0°–360°), radian & (cos, sin) fill-in blanks, and Name/Date header for trig & precalc.',
+    breadcrumb: 'Blank Unit Circle Worksheet',
+    config: { styleId: 'unitcircle', sizeMm: 6.35, paper: 'letter', color: '#93C5FD', major: true },
+    gridLabel: 'Blank Unit Circle (16 standard angles · 0°–360°)',
+    variants: [
+      { id: 'unitcircle', label: 'Unit Circle Quiz', styleId: 'unitcircle' },
+      { id: 'coordtrig', label: 'Trig -2π to 2π', styleId: 'coordtrig' },
+    ],
+    uses: [
+      'Timed 5-minute Precalculus unit circle quizzes',
+      'Memorizing 30°–45°–60° radian & coordinate triples',
+      'AP Calculus AB/BC summer & midterm review',
+      'Homeschool trigonometry drill sheets',
+    ],
+    aboutTitle: 'Crisp vector unit circle quiz sheet with room to write fractions',
+    aboutParagraphs: [
+      'Low-resolution scanned unit circle worksheets turn blurry when photocopied and cram the 30°, 45°, and 60° blanks too close together to write √3/2 legibly. MMGrid draws the unit circle as pure vector geometry with generous spacing around all 16 special angles.',
+      'Turn on the Name & Date header, pick 25 or 30 pages for a full class set, and download a watermark-free PDF ready for your classroom printer.',
+    ],
+    faq: [
+      {
+        q: 'Which angles are included on the blank unit circle worksheet?',
+        a: 'All 16 special angles across quadrants I–IV: 0° (0), 30° (π/6), 45° (π/4), 60° (π/3), 90° (π/2), 120°, 135°, 150°, 180°, 210°, 225°, 240°, 270°, 300°, 315°, and 330°.',
+      },
+      {
+        q: 'Is there enough space for students to write (√3/2, 1/2) coordinates?',
+        a: 'Yes. The circle radius and callout blanks are proportioned on US Letter and A4 so radical fractions fit comfortably without overlapping adjacent angles.',
+      },
+      {
+        q: 'Can teachers photocopy or print multi-page class sets for free?',
+        a: 'Yes. Select 10, 25, or custom page counts above to export a multi-page PDF with zero watermarks and no account required.',
+      },
+    ],
+    relatedSlugs: ['trig-graph-paper', 'coordinate-plane', 'cornell-grid-notes', 'quarter-inch-graph-paper'],
+  },
+  {
+    slug: '2mm-graph-paper',
+    tier: 'P1',
+    h1: 'Free Printable 2mm Graph Paper PDF (A4 & US Letter)',
+    lead: 'Fine 2 mm metric graph paper with bold 1 cm (10 mm) major blocks — easier on the eyes than dense 1 mm sheets while delivering 5 subdivisions per centimeter for lab plots and technical drafting.',
+    seoTitle: '2mm Graph Paper PDF – Free Printable A4 & Letter | MMGrid',
+    seoDescription:
+      'Free printable 2mm metric graph paper PDF for A4 & US Letter with crisp 2 mm fine squares and bold 1 cm (10 mm) major blocks. Exact 100% vector scale.',
+    breadcrumb: '2mm Graph Paper',
+    config: { styleId: 'millimeter', sizeMm: 2, paper: 'a4', color: '#86C9A0', major: true },
+    gridLabel: '2 mm metric (5 squares per cm · 1 cm major lines)',
+    spacingChoices: [
+      { label: '2 mm', mm: 2 },
+      { label: '1 mm', mm: 1 },
+      { label: '5 mm', mm: 5 },
+      { label: '1 cm', mm: 10 },
+    ],
+    uses: [
+      'Physics, biology & chemistry calibration curves',
+      'Precision 1:50 & 1:100 metric architectural sketches',
+      'Electronics & PCB breadboard layout planning',
+      'Fine hand-plotted engineering charts on A4',
+    ],
+    aboutTitle: 'Why engineers and science labs choose 2 mm over 1 mm grid paper',
+    aboutParagraphs: [
+      'On consumer laser and inkjet printers, ultra-dense 1 mm lines can look dark or visually busy under pencil lines. 2 mm metric graph paper divides every 10 mm (1 cm) major square into a clean 5 × 5 grid — matching 0.2 cm decimal steps effortlessly while keeping the page bright and legible.',
+      'Authored in exact metric vector points with ISO /PrintScaling /None, 5 minor squares measure an exact 10.0 mm when printed at 100% Actual Size on A4 or US Letter.',
+    ],
+    faq: [
+      {
+        q: 'How many 2 mm squares are inside each bold major block?',
+        a: 'Every bold major square measures 1 cm × 1 cm (10 mm × 10 mm) and contains 5 × 5 = 25 fine 2 mm squares, making each minor division equal to 0.2 cm.',
+      },
+      {
+        q: 'Does 2 mm graph paper print accurately on A4?',
+        a: 'Yes. A4 is selected by default (190 × 277 mm grid area with 10 mm margins, giving 95 × 138 exact 2 mm squares). Set your PDF viewer to 100% / Actual Size when printing.',
+      },
+    ],
+    relatedSlugs: ['millimeter-graph-paper', '5mm-graph-paper', 'centimeter-graph-paper', 'engineering-graph-paper'],
+  },
 ];
 
 const P0_STYLE_SLUGS = new Set(['coordinate-plane', 'isometric-graph-paper', 'dot-grid-paper']);
@@ -1086,6 +1260,11 @@ export const INDEXABLE_PRESET_SLUGS = new Set([
   'logarithmic-graph-paper',
   'engineering-graph-paper',
   'cornell-grid-notes',
+  // Specific-intent low-KD landing pages (2026-12-15)
+  'full-page-graph-paper',
+  'trig-graph-paper',
+  'unit-circle-worksheet',
+  '2mm-graph-paper',
 ]);
 
 const STYLE_VARIANTS: Record<string, PresetPageDefinition['variants']> = {

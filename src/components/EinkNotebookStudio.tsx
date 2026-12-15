@@ -17,8 +17,16 @@ import {
 
 type PreviewView = { kind: 'cover' } | { kind: 'index' } | { kind: 'section'; sectionIdx: number; pageNum: number };
 
-export function EinkNotebookStudio() {
-  const [device, setDevice] = useState<EinkDeviceId>('remarkable2');
+export function EinkNotebookStudio({
+  initialDevice = 'remarkable2',
+  customH1,
+  customLead,
+}: {
+  initialDevice?: EinkDeviceId;
+  customH1?: string;
+  customLead?: string;
+} = {}) {
+  const [device, setDevice] = useState<EinkDeviceId>(initialDevice);
   const [template, setTemplate] = useState<NotebookTemplateId>('dot5');
   const [title, setTitle] = useState<string>('2027 Digital Notebook');
   const [subtitle, setSubtitle] = useState<string>('Minimalist Hyperlinked Grid · Zero Lag');
@@ -88,10 +96,16 @@ export function EinkNotebookStudio() {
             <span className="text-[12px] text-slate-500">Exact device aspect ratio · Ultra-lightweight vector PDF</span>
           </div>
           <h1 className="mt-2 text-[28px] leading-[1.12] font-extrabold tracking-[-0.03em] text-slate-900 sm:text-[36px]">
-            Free Hyperlinked E-Ink &amp; GoodNotes Notebook Builder
+            {customH1 ?? 'Free Hyperlinked E-Ink & GoodNotes Notebook Builder'}
           </h1>
           <p className="mt-2 max-w-[720px] text-[15px] leading-relaxed text-slate-600">
-            Stop buying blind-box Etsy PDFs that lag or leave ugly black bars. Pick your exact device (<strong>reMarkable 2, Paper Pro, Kindle Scribe, Supernote, iPad</strong>), customize clickable tabs &amp; section names, test every hyperlink live right here, and download a crisp vector PDF free.
+            {customLead ?? (
+              <>
+                Stop buying blind-box Etsy PDFs that lag or leave ugly black bars. Pick your exact device (
+                <strong>reMarkable 2, Paper Pro, Kindle Scribe, Supernote, iPad</strong>), customize clickable tabs
+                &amp; section names, test every hyperlink live right here, and download a crisp vector PDF free.
+              </>
+            )}
           </p>
         </div>
 
