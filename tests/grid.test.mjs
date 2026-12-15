@@ -824,3 +824,17 @@ test('separate Name and Date placement (top/bottom, left/right) and mutual-exclu
   assert.ok(nVal && nLbl && nVal.x > nLbl.x + 10 && Math.abs(nVal.y - nLbl.y) < 0.2, 'Name value must sit right on the Name underline');
   assert.ok(dVal && dLbl && dVal.x > dLbl.x + 8 && Math.abs(dVal.y - dLbl.y) < 0.2, 'Date value must sit right on the Date underline');
 });
+
+test('static template thumbnails exist for every style and preset page (no inline SVG bloat)', () => {
+  const thumbDir = path.join(process.cwd(), 'public', 'thumbs');
+  for (const st of STYLES) {
+    for (const kind of ['gallery', 'library']) {
+      const file = path.join(thumbDir, `style-${st.id}-${kind}.svg`);
+      assert.ok(existsSync(file), `missing ${file} — run npm run thumbs`);
+      assert.match(readFileSync(file, 'utf8').slice(0, 80), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+    }
+  }
+  for (const p of getAllPresetPages()) {
+    assert.ok(existsSync(path.join(thumbDir, `related-${p.slug}.svg`)), `missing related-${p.slug}.svg — run npm run thumbs`);
+  }
+});

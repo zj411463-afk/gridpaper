@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { PresetTemplateClient } from '@/components/PresetTemplateClient';
-import { SheetPreview } from '@/components/SheetPreview';
+import { StaticThumb } from '@/components/StaticThumb';
 import {
   buildGridScene,
   findPresetBySlug,
@@ -278,18 +278,6 @@ export default async function PresetTemplatePage({ params }: { params: Promise<{
             <h2 className="mb-4 text-[24px] font-extrabold tracking-tight text-slate-900">Related printable templates</h2>
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {related.map((rel) => {
-                const relSize = rel.config.styleId === 'millimeter' ? 2 : (rel.config.sizeMm ?? 6.35);
-                const thumbScene = buildGridScene({
-                  styleId: rel.config.styleId ?? 'square',
-                  sizeMm: relSize,
-                  paper: rel.config.paper ?? 'letter',
-                  orient: 'p',
-                  color: rel.config.color ?? '#93C5FD',
-                  weight: 1.8,
-                  major: rel.config.major ?? true,
-                  header: false,
-                  marginMm: 8,
-                });
                 return (
                   <Link
                     key={rel.slug}
@@ -297,11 +285,11 @@ export default async function PresetTemplatePage({ params }: { params: Promise<{
                     className="overflow-hidden rounded-[14px] border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(15,23,42,0.25)]"
                   >
                     <div className="grid h-[150px] place-items-center border-b border-slate-200 bg-slate-50">
-                      <SheetPreview
-                        scene={thumbScene}
+                      <StaticThumb
+                        src={`/thumbs/related-${rel.slug}.svg`}
+                        alt={`${rel.breadcrumb} printable template preview`}
                         widthPx={90}
                         heightPx={116}
-                        clipId={`rel-${rel.slug}`}
                         className="shadow-[0_6px_16px_-6px_rgba(15,23,42,0.25)]"
                       />
                     </div>

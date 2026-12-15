@@ -27,6 +27,7 @@ import {
 } from '@/lib/grid';
 import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
+import { StaticThumb } from './StaticThumb';
 
 const DEFAULT_CONFIG: GridConfig = {
   styleId: 'square',
@@ -243,38 +244,6 @@ export function GeneratorApp() {
     });
   }, [cat, normalizedQuery]);
 
-  const styleThumbMap = useMemo(() => {
-    const map = new Map<string, { gallery: ReturnType<typeof buildGridScene>; library: ReturnType<typeof buildGridScene> }>();
-    for (const st of STYLES) {
-      const thumbSize = st.id === 'millimeter' ? 2 : Math.min(10, Math.max(5, st.defaultSizeMm ?? 6));
-      map.set(st.id, {
-        gallery: buildGridScene({
-          styleId: st.id,
-          sizeMm: thumbSize,
-          paper: 'letter',
-          orient: 'p',
-          color: st.defaultColor ?? '#93C5FD',
-          weight: 2.25,
-          major: true,
-          header: false,
-          marginMm: 7,
-        }),
-        library: buildGridScene({
-          styleId: st.id,
-          sizeMm: thumbSize,
-          paper: 'letter',
-          orient: 'p',
-          color: st.defaultColor ?? '#93C5FD',
-          weight: 1.8,
-          major: true,
-          header: false,
-          marginMm: 7,
-        }),
-      });
-    }
-    return map;
-  }, []);
-
   const selectStyle = (id: string) => {
     const st = findStyleById(id);
     trackEvent('select_template', { style_id: st.id, page_path: '/' });
@@ -487,7 +456,6 @@ export function GeneratorApp() {
                 ) : (
                   <div className="grid max-h-[246px] grid-cols-4 gap-2 overflow-y-auto py-0.5 pr-1">
                     {filteredStyles.map((st) => {
-                      const thumb = styleThumbMap.get(st.id)!;
                       const active = config.styleId === st.id;
                       return (
                         <button
@@ -502,11 +470,11 @@ export function GeneratorApp() {
                           }`}
                         >
                           <div className="flex justify-center">
-                            <SheetPreview
-                              scene={thumb.gallery}
+                            <StaticThumb
+                              src={`/thumbs/style-${st.id}-gallery.svg`}
+                              alt={`${st.name} template thumbnail`}
                               widthPx={48}
                               heightPx={62}
-                              clipId={`gal-${st.id}`}
                               className="shadow-[0_1px_3px_rgba(15,23,42,0.14)]"
                             />
                           </div>
@@ -1040,7 +1008,6 @@ export function GeneratorApp() {
 
                 <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
                   {group.map((st) => {
-                    const thumb = styleThumbMap.get(st.id)!;
                     const cardHref = st.slug ? `/${st.slug}` : '/quarter-inch-graph-paper';
                     return (
                       <div
@@ -1055,11 +1022,11 @@ export function GeneratorApp() {
                           }}
                           className="grid h-[130px] w-full cursor-pointer place-items-center border-b border-slate-200 bg-slate-50"
                         >
-                          <SheetPreview
-                            scene={thumb.library}
+                          <StaticThumb
+                            src={`/thumbs/style-${st.id}-library.svg`}
+                            alt={`${st.name} printable ${st.shortDesc.toLowerCase()}`}
                             widthPx={82}
                             heightPx={106}
-                            clipId={`lib-${st.id}`}
                             className="shadow-[0_5px_14px_-6px_rgba(15,23,42,0.3)]"
                           />
                         </button>
