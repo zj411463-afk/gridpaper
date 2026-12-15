@@ -44,7 +44,7 @@ const AUDIENCE = [
 const HOME_FAQ = [
   {
     q: 'What is the difference between graph paper and grid paper?',
-    a: 'Graph paper and grid paper refer to the same quad-ruled square sheets. Choose 1/4 inch or 1/8 inch (small square) for algebra and technical drawing, 1/2 inch or 1 inch (large square) for elementary math and RPG maps, or 1 cm / 5 mm / 1 mm for metric work.',
+    a: 'Graph paper and grid paper refer to the same quad-ruled square sheets. Choose 1/4 inch or 1/8 inch (small square) for algebra and technical drawing, 1/2 inch or 1 inch (large square) for elementary math and RPG maps, or 1 cm / 5 mm / 1 mm (mm grid paper) for metric science work.',
   },
   {
     q: 'How do I print full-page graph paper on 8.5 × 11 Letter?',
@@ -127,6 +127,37 @@ export default function HomePage() {
                   </div>
                 </Link>
               ))}
+            </div>
+
+            <div className="mt-4 grid gap-2.5 border-t border-slate-200/80 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Link
+                href="/online-graph-paper"
+                className="flex items-center justify-between rounded-xl border border-violet-200 bg-violet-50/60 px-3.5 py-2.5 text-[13.5px] font-semibold text-violet-900 transition hover:border-violet-400"
+              >
+                <span>Draw on Online Graph Paper</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href="/eink-notebook"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] font-semibold text-slate-900 transition hover:border-blue-500"
+              >
+                <span>Hyperlinked E-Ink &amp; iPad PDF</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href="/teacher-worksheets"
+                className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/60 px-3.5 py-2.5 text-[13.5px] font-semibold text-blue-900 transition hover:border-blue-400"
+              >
+                <span>Teacher Math &amp; Trig Worksheets</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href="/battle-map-poster"
+                className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5 text-[13.5px] font-semibold text-emerald-900 transition hover:border-emerald-400"
+              >
+                <span>D&amp;D Battle Map &amp; Poster Tiling</span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
           </div>
         </section>

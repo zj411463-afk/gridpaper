@@ -19,6 +19,25 @@ export const metadata: Metadata = {
   },
 };
 
+const ONLINE_FAQ = [
+  {
+    q: 'How do I draw on graph paper online without installing anything?',
+    a: 'Select Fill Cell to click or drag-fill squares, or choose Snap Line to draw crisp straight walls and edges along grid intersections. Everything runs interactively in your browser with zero sign-up.',
+  },
+  {
+    q: 'Can I use this interactive grid plotter for math and X/Y coordinate graphing?',
+    a: 'Yes. Toggle X/Y Coordinate Axes in the toolbar to turn the canvas into an online coordinate plane, plot points or polygons, add text labels, and export a clean vector PDF.',
+  },
+  {
+    q: 'Can I fill in graph paper online for room floor plans or D&D maps?',
+    a: 'Yes. Switch between fine, standard, or 16 × 12 large grid presets to sketch floor plans, city-builder layouts, pixel art, or tabletop RPG dungeon maps, then download as vector PDF or PNG.',
+  },
+  {
+    q: 'Are exported PDFs from the online graph paper board printable at 100% scale?',
+    a: 'Yes. Exported PDFs are true vector files authored with ISO /PrintScaling /None so your grid drawing prints cleanly at full scale.',
+  },
+];
+
 export default function OnlineGraphPaperPage() {
   const appSchema = {
     '@context': 'https://schema.org',
@@ -29,7 +48,17 @@ export default function OnlineGraphPaperPage() {
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     url: `${SITE_URL}/online-graph-paper`,
     description:
-      'Free browser-based virtual graph paper drawing board with cell fill, snap-to-grid straight lines, labels, X/Y axes toggle, and vector PDF/PNG export.',
+      'Free browser-based interactable graph paper drawing board to fill cells, draw on graph grids, plot X/Y coordinates, add labels, and export vector PDF/PNG.',
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: ONLINE_FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   };
 
   return (
@@ -88,10 +117,33 @@ export default function OnlineGraphPaperPage() {
               </p>
             </div>
           </section>
+
+          <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 print:hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[19px] font-bold text-slate-900">Online Graph Paper FAQ</h2>
+              <div className="flex flex-wrap gap-3 text-[13px] font-semibold">
+                <Link href="/coordinate-plane" className="text-blue-600 hover:underline">
+                  Printable Coordinate Plane →
+                </Link>
+                <Link href="/battle-map-poster" className="text-blue-600 hover:underline">
+                  D&amp;D Battle Map Posters →
+                </Link>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {ONLINE_FAQ.map((f) => (
+                <div key={f.q} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                  <h3 className="text-[14.5px] font-bold text-slate-900">{f.q}</h3>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       </main>
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
     </>
   );
 }
