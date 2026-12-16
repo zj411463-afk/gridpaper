@@ -5,7 +5,7 @@ import { Navbar } from '@/components/Navbar';
 export const metadata: Metadata = {
   title: 'Privacy Policy — MMGrid',
   description:
-    'How MMGrid handles data: no accounts, no sign-up, and how cookies and third-party services such as Google AdSense may be used.',
+    'How MMGrid handles data: no accounts, no sign-up, and how cookies and third-party services such as Google Analytics are used.',
   alternates: { canonical: '/privacy' },
   robots: { index: true, follow: true },
 };
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <Navbar />
       <main className="mx-auto w-full max-w-[780px] flex-1 px-5 py-12 sm:px-7">
         <h1 className="text-[34px] font-extrabold tracking-tight text-slate-900 sm:text-[40px]">Privacy Policy</h1>
-        <p className="mt-3 text-[14px] text-slate-400">Last updated: December 13, 2026</p>
+        <p className="mt-3 text-[14px] text-slate-400">Last updated: December 16, 2026</p>
         <div className="mt-5 space-y-6 text-[16px] leading-relaxed text-slate-600">
           <p>
             MMGrid (mmgrid.com) provides free printable graph paper templates. This policy explains what
@@ -33,12 +33,15 @@ export default function PrivacyPage() {
             <h2 className="text-[20px] font-bold text-slate-900">Cookies and third-party services</h2>
             <ul className="mt-2 list-disc space-y-2 pl-5">
               <li>
-                Analytics: We may use privacy-respecting analytics (such as Cloudflare Web Analytics or
-                Google Analytics) to count page views and understand which templates are popular. This
-                data is aggregated and is not used to identify individual visitors.
+                Analytics: We use Google Analytics 4 to count page views and understand which templates
+                are popular. Google Analytics uses cookies and collects usage data such as pages
+                visited, approximate location, and device and browser type. We may also use Cloudflare
+                Web Analytics, which is designed to measure traffic without cookies or fingerprinting.
+                This data is aggregated and is not used to identify individual visitors.
               </li>
               <li>
-                Advertising: We may display ads served by Google AdSense. Google and its partners may use
+                Advertising: We do not currently display advertising on MMGrid. If we add ads served by
+                Google AdSense in the future, we will update this policy first. Google and its partners may use
                 cookies, including the DoubleClick cookie, to serve ads based on your visits to this and
                 other websites. You can opt out of personalized advertising in{' '}
                 <a
