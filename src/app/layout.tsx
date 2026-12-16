@@ -61,7 +61,7 @@ const ORGANIZATION_SCHEMA = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const cfToken = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  const gaId = process.env.NEXT_PUBLIC_GA_ID ?? 'G-J7CCEVBMVV';
 
   return (
     <html lang="en">
