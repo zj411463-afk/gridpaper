@@ -30,6 +30,7 @@ export interface LocalizedStrings {
   buildingPdf: string;
   downloadPng: string;
   printTip: string;
+  dotsLabel?: string;
   fileStem: string;
   pdfTitle: string;
 }
@@ -133,7 +134,7 @@ export function LocalizedGridStudio({
                       : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'
                   }`}
                 >
-                  {opt.label}
+                  {opt.styleId === 'dot' && t.dotsLabel ? t.dotsLabel : opt.label}
                 </button>
               ))}
             </div>

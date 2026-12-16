@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CopyEmbedBox } from '@/components/CopyEmbedBox';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { STYLES } from '@/lib/grid';
@@ -45,7 +46,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <section id="embed" className="mt-10 rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
+        <section id="embed" className="mt-10 scroll-mt-24 rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
           <h2 className="text-[20px] font-bold text-slate-900">
             Embed Free Graph Paper Generator on Your Blog or School Page
           </h2>
@@ -53,9 +54,7 @@ export default function AboutPage() {
             Teachers, homeschool bloggers, and math departments can embed a lightweight, ad-free MMGrid PDF widget on
             any webpage using the snippet below:
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white p-3.5 text-[12.5px] leading-relaxed text-slate-800">
-            {`<iframe src="https://mmgrid.com/embed" width="100%" height="310" style="border:0;max-width:560px;" title="MMGrid Free Printable Graph Paper Generator" loading="lazy"></iframe>\n<p style="font-size:12px;">Free printable graph paper by <a href="https://mmgrid.com/">MMGrid</a></p>`}
-          </pre>
+          <CopyEmbedBox />
         </section>
       </main>
       <Footer />

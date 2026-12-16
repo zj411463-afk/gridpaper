@@ -56,6 +56,7 @@ export default function SpanishGraphPaperPage() {
             buildingPdf: 'Generando PDF…',
             downloadPng: 'PNG 300 DPI (Word / Docs 1:1)',
             printTip: 'Consejo: imprime al 100 % (Tamaño real) y desactiva «Ajustar a la página» para mantener medidas exactas.',
+            dotsLabel: 'Puntos 5 mm',
             fileStem: 'papel-cuadriculado',
             pdfTitle: 'MMGrid Papel Cuadriculado PDF',
           }}

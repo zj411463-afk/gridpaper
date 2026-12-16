@@ -55,7 +55,8 @@ export default function GermanGraphPaperPage() {
             downloadPdf: 'Vektor-PDF herunterladen',
             buildingPdf: 'PDF wird erstellt…',
             downloadPng: '300 DPI PNG (Word / Docs 1:1)',
-            printTip: 'Drucktipp: Im Druckdialog „100 % / Tatsächliche Größe“ wählen, damit 5 mm genau 5,0 mm bleiben.',
+            printTip: 'Drucktipp: Im Druckdialog „100 % / Tatsächliche Größe“ wählen, damit alle Kästchen exakt maßstabsgetreu bleiben.',
+            dotsLabel: '5 mm Punkte',
             fileStem: 'kariertes-papier',
             pdfTitle: 'MMGrid Kariertes Papier PDF',
           }}

@@ -56,6 +56,7 @@ export default function FrenchGraphPaperPage() {
             buildingPdf: 'Création du PDF…',
             downloadPng: 'PNG 300 DPI (Word / Docs 1:1)',
             printTip: 'Astuce : sélectionnez « Taille réelle / 100 % » à l’impression (sans « Ajuster à la page »).',
+            dotsLabel: 'Points 5 mm',
             fileStem: 'papier-millimetre',
             pdfTitle: 'MMGrid Papier Millimétré PDF',
           }}

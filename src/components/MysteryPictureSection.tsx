@@ -36,7 +36,7 @@ export function MysteryPictureSection() {
   };
 
   return (
-    <section id="mystery-pictures" className="mx-auto max-w-[1100px] px-5 pb-10 sm:px-7 print:hidden">
+    <section id="mystery-pictures" className="mx-auto max-w-[1100px] scroll-mt-24 px-5 pb-10 sm:px-7 print:hidden">
       <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/50 via-white to-white p-6 sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
