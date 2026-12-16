@@ -81,7 +81,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
       paper,
       orient,
       color,
-      weight: 0.85,
+      weight: preset.config.weight ?? 0.85,
       major: preset.config.major ?? true,
       header: showName || showDate,
       showName,
@@ -100,6 +100,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
     }),
     [
       preset.config.major,
+      preset.config.weight,
       styleId,
       paper,
       orient,

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
+import { MysteryPictureSection } from '@/components/MysteryPictureSection';
 import { Navbar } from '@/components/Navbar';
 import { TeacherWorksheetStudio } from '@/components/TeacherWorksheetStudio';
 
@@ -51,6 +52,7 @@ export default function TeacherWorksheetsPage() {
       <Navbar active="teacher-worksheets" />
       <main className="flex-1">
         <TeacherWorksheetStudio />
+        <MysteryPictureSection />
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7 print:hidden">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">

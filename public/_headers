@@ -3,6 +3,10 @@
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
 
+/embed
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *
+
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 

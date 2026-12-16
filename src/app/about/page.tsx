@@ -31,9 +31,10 @@ export default function AboutPage() {
           </p>
           <p>
             All blank templates are dedicated to the public domain under{' '}
-            <strong>CC0 1.0 Universal (Public Domain)</strong> — 100% free for personal, classroom, office, and
-            commercial use with no sign-up, no watermark, and no attribution required. Teachers, students, engineers,
-            designers, Etsy/printable creators, and crafters can print, photocopy, or bundle MMGrid sheets freely.
+            <strong>CC0 1.0 Universal (Public Domain)</strong> — 100% royalty-free for personal, classroom, office, and
+            commercial use (including <strong>Teachers Pay Teachers (TpT)</strong> packets, <strong>Etsy</strong>{' '}
+            printables, and <strong>Amazon KDP</strong> interior notebooks) with no sign-up, no watermark, and no
+            attribution required.
           </p>
           <p>
             Questions or template requests? See our{' '}
@@ -43,6 +44,19 @@ export default function AboutPage() {
             .
           </p>
         </div>
+
+        <section id="embed" className="mt-10 rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
+          <h2 className="text-[20px] font-bold text-slate-900">
+            Embed Free Graph Paper Generator on Your Blog or School Page
+          </h2>
+          <p className="mt-2 text-[14.5px] leading-relaxed text-slate-600">
+            Teachers, homeschool bloggers, and math departments can embed a lightweight, ad-free MMGrid PDF widget on
+            any webpage using the snippet below:
+          </p>
+          <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white p-3.5 text-[12.5px] leading-relaxed text-slate-800">
+            {`<iframe src="https://mmgrid.com/embed" width="100%" height="310" style="border:0;max-width:560px;" title="MMGrid Free Printable Graph Paper Generator" loading="lazy"></iframe>\n<p style="font-size:12px;">Free printable graph paper by <a href="https://mmgrid.com/">MMGrid</a></p>`}
+          </pre>
+        </section>
       </main>
       <Footer />
     </>

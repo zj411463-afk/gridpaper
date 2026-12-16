@@ -165,9 +165,10 @@ export function ExportButtons({
         type="button"
         onClick={handlePng}
         disabled={busy !== null}
+        title="300 DPI PNG with physical pHYs metadata — pastes at exact 1:1 width in Word & Google Docs"
         className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-3 text-[14px] font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
       >
-        {busy === 'png' ? 'Exporting…' : 'PNG'}
+        {busy === 'png' ? 'Exporting…' : 'PNG (Word/Docs)'}
       </button>
       <button
         type="button"

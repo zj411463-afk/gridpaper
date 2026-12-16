@@ -57,6 +57,7 @@ export function Footer() {
               <li><Link href="/coordinate-plane" className="hover:text-blue-600">Coordinate Plane (X &amp; Y Axis)</Link></li>
               <li><Link href="/trig-graph-paper" className="hover:text-blue-600">Trig Graph Paper (-2π to 2π)</Link></li>
               <li><Link href="/unit-circle-worksheet" className="hover:text-blue-600">Blank Unit Circle Worksheet</Link></li>
+              <li><Link href="/low-vision-graph-paper" className="hover:text-blue-600">Low Vision Bold-Line Grid</Link></li>
               <li><Link href="/dot-grid-paper" className="hover:text-blue-600">Dot Grid Paper (5 mm &amp; 1/4&quot;)</Link></li>
               <li><Link href="/isometric-graph-paper" className="hover:text-blue-600">Isometric 3D Graph Paper</Link></li>
               <li><Link href="/engineering-graph-paper" className="hover:text-blue-600">Engineering Graph Paper</Link></li>
@@ -96,10 +97,14 @@ export function Footer() {
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-slate-200/80 pt-5 text-[12px] text-slate-400 sm:flex-row sm:items-center">
           <span>© {new Date().getFullYear()} MMGrid · True physical vector scale · CC0 1.0 Public Domain (Free personal, classroom &amp; commercial use)</span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/de/kariertes-papier" className="hover:text-blue-600">Deutsch (A4)</Link>
+            <Link href="/es/papel-cuadriculado" className="hover:text-blue-600">Español (A4)</Link>
+            <Link href="/fr/papier-millimetre" className="hover:text-blue-600">Français (A4)</Link>
+            <Link href="/incompetech-alternative" className="hover:text-blue-600">Compare</Link>
+            <Link href="/about#embed" className="hover:text-blue-600">Embed</Link>
             <Link href="/about" className="hover:text-blue-600">About</Link>
             <Link href="/contact" className="hover:text-blue-600">Contact</Link>
             <Link href="/privacy" className="hover:text-blue-600">Privacy Policy</Link>
-            <span>US Letter · A4 · A5 · Tabloid · A3 · Arch C / D (24×36 in) · E-Ink Tablets</span>
           </span>
         </div>
       </div>

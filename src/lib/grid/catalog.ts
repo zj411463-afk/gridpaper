@@ -1227,6 +1227,50 @@ export const PRESET_PAGES: PresetPageDefinition[] = [
     ],
     relatedSlugs: ['millimeter-graph-paper', '5mm-graph-paper', 'centimeter-graph-paper', 'engineering-graph-paper'],
   },
+  {
+    slug: 'low-vision-graph-paper',
+    tier: 'P1',
+    h1: 'Free Printable Low Vision Bold-Line Graph Paper (PDF)',
+    lead: 'High-contrast pure-black bold-line graph paper with extra-large 1/2 inch, 1 inch, and 2 cm squares — designed for low-vision students, SPED math accommodations, and occupational therapy.',
+    seoTitle: 'Low Vision Graph Paper PDF – Bold Line Large Grid | MMGrid',
+    seoDescription:
+      'Free printable low vision bold-line graph paper PDF with high-contrast pure black thick lines and large 1/2 inch, 1 inch & 2 cm squares for SPED & accessibility.',
+    breadcrumb: 'Low Vision Bold-Line Grid',
+    config: { styleId: 'square', sizeMm: 12.7, paper: 'letter', color: '#000000', weight: 1.9, major: true },
+    gridLabel: 'High-contrast pure black · Bold 1.9× lines · 1/2 in default',
+    spacingChoices: [
+      { label: '1/2 in (Large)', mm: 12.7 },
+      { label: '1 in (Jumbo)', mm: 25.4 },
+      { label: '2 cm (Metric)', mm: 20 },
+      { label: '1 cm', mm: 10 },
+    ],
+    uses: [
+      'Low-vision & visually impaired math graphing',
+      'IEP & SPED multi-digit arithmetic column alignment',
+      'Occupational therapy & fine-motor handwriting support',
+      'Senior-friendly large-square sketching & layouts',
+    ],
+    aboutTitle: 'Why standard faint blue graph paper fails low-vision learners',
+    aboutParagraphs: [
+      'Ordinary 1/4-inch graph paper uses thin, low-contrast cyan or light-gray lines that blend into white paper for students with visual impairments, amblyopia, or visual-tracking difficulties. Bold-line low-vision graph paper uses high-contrast pure black (#000000) strokes at nearly double line weight paired with spacious 1/2-inch (12.7 mm), 1-inch (25.4 mm), or 2 cm squares.',
+      'All MMGrid low-vision sheets are 100% free under CC0 1.0 Public Domain—school districts, TVIs (Teachers of the Visually Impaired), and parents can print 1–50 page sets or photocopy freely with zero watermarks.',
+    ],
+    faq: [
+      {
+        q: 'What grid size works best for low-vision math worksheets?',
+        a: '1/2 inch (12.7 mm) is the most common starting size for multi-digit arithmetic and basic graphing; switch to 1 inch (25.4 mm) or 2 cm when students use bold felt-tip markers (such as 20/20 pens) or need maximum spacing.',
+      },
+      {
+        q: 'Can Teachers of the Visually Impaired (TVIs) photocopy or bundle these PDFs?',
+        a: 'Yes. Every sheet is CC0 1.0 Public Domain—free to print, photocopy, or include in IEP accommodation packets with no sign-up or attribution needed.',
+      },
+      {
+        q: 'Do the thick black lines stay sharp when printed on school copiers?',
+        a: 'Yes. Because the PDF uses pure vector geometry with /PrintScaling /None, bold 1.9× pure-black lines print razor-sharp on laser printers and high-volume school photocopiers.',
+      },
+    ],
+    relatedSlugs: ['half-inch-graph-paper', 'one-inch-graph-paper', 'centimeter-graph-paper', 'coordinate-plane'],
+  },
 ];
 
 const P0_STYLE_SLUGS = new Set(['coordinate-plane', 'isometric-graph-paper', 'dot-grid-paper']);
@@ -1265,6 +1309,7 @@ export const INDEXABLE_PRESET_SLUGS = new Set([
   'trig-graph-paper',
   'unit-circle-worksheet',
   '2mm-graph-paper',
+  'low-vision-graph-paper',
 ]);
 
 const STYLE_VARIANTS: Record<string, PresetPageDefinition['variants']> = {

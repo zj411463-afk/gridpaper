@@ -60,7 +60,11 @@ const HOME_FAQ = [
   },
   {
     q: 'Are all blank graph paper and table PDFs completely free for commercial and classroom use?',
-    a: 'Yes. Every blank grid, coordinate plane, and printable table PDF on MMGrid is released under CC0 1.0 Public Domain — 100% free for personal, classroom, office, and commercial use with no sign-up, watermark, or attribution required.',
+    a: 'Yes. Every blank grid, coordinate plane, and printable table PDF on MMGrid is released under CC0 1.0 Public Domain — 100% royalty-free for personal, classroom, office, and commercial use (including Teachers Pay Teachers, Etsy, and Amazon KDP interiors) with no sign-up, watermark, or attribution required.',
+  },
+  {
+    q: 'Can I paste MMGrid PNG images into Microsoft Word or Google Docs at exact size?',
+    a: 'Yes. Our 300 DPI PNG export injects a standard physical pHYs DPI metadata chunk (11,811 px/m), so pasting the image into Microsoft Word, Google Docs, or PowerPoint preserves its true physical width without manual resizing.',
   },
 ];
 

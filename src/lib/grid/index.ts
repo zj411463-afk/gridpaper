@@ -4,3 +4,4 @@ export * from './catalog';
 export * from './svg';
 export * from './png';
 export * from './download';
+export * from './mysteryPictures';

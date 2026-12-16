@@ -838,3 +838,17 @@ test('static template thumbnails exist for every style and preset page (no inlin
     assert.ok(existsSync(path.join(thumbDir, `related-${p.slug}.svg`)), `missing related-${p.slug}.svg — run npm run thumbs`);
   }
 });
+
+test('all Mystery Picture worksheets generate valid 2-page PDFs (Student + Answer Key) with /PrintScaling /None', async () => {
+  const { MYSTERY_PICTURES, buildMysteryPictureScenes } = require('../.tmp-test/index.js');
+  assert.ok(MYSTERY_PICTURES.length >= 5);
+  for (const pic of MYSTERY_PICTURES) {
+    const { student, answer } = buildMysteryPictureScenes(pic.id, 'letter');
+    assert.ok(student.commands.length > 40);
+    assert.ok(answer.commands.length > student.commands.length);
+    const bytes = await generateMultiPagePdfBytes([student, answer], `Mystery ${pic.name}`);
+    const doc = await PDFDocument.load(bytes);
+    assert.equal(doc.getPageCount(), 2);
+    assertPdfPrintScalingNone(doc, `mystery-${pic.id}`);
+  }
+});
