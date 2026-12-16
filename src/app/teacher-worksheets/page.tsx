@@ -30,8 +30,8 @@ const TEACHER_FAQ = [
     a: 'Yes. PDFs are drawn in exact physical units and tell the printer not to scale. Print at 100% / Actual Size and squares measure exactly 1/4 inch, 5 mm, or 1 cm. See our actual-size printing guide if your printer shrinks pages.',
   },
   {
-    q: 'Is it free to use for a whole school?',
-    a: 'Yes. All worksheets are free for personal and classroom use with no sign-up and no watermark. You can photocopy them or share the PDF with colleagues.',
+    q: 'Is it free to use for a whole school or commercial packets?',
+    a: 'Yes. All MMGrid blank worksheets are released under CC0 1.0 Public Domain — free for personal, classroom, school-wide, and commercial use with no sign-up, watermark, or attribution required.',
   },
 ];
 

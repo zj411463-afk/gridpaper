@@ -1355,6 +1355,58 @@ const P0_STATIC_ASSETS: Record<
   },
 };
 
+const STYLE_ABOUT: Record<string, { title: string; paragraphs: string[] }> = {
+  'dot-grid-paper': {
+    title: 'Choosing between 5 mm and 1/4 inch dot grid paper',
+    paragraphs: [
+      '5 mm dot grid paper is the international bullet journal standard used in Leuchtturm1917, Rhodia, and Hobonichi notebooks—giving 26 × 38 dots on A5 (with 10 mm margins) so monthly trackers, habit grids, and compact handwriting align cleanly without visual clutter.',
+      'Prefer slightly taller writing lines or US Letter binder inserts? Switch Spacing to 1/4 inch (6.35 mm) for a roomier 4-dots-per-inch grid, or enable 2-Up A5 Cut-Sheet to print two A5 journal pages side by side on a single Landscape Letter/A4 sheet.',
+    ],
+  },
+  'isometric-graph-paper': {
+    title: 'How 30° isometric grids differ from perspective and square grids',
+    paragraphs: [
+      'Unlike 1-point or 2-point perspective grids where parallel edges converge toward a vanishing point, isometric graph paper divides the sheet into exact 30° / 90° / 150° equilateral triangles so all three axes (X, Y, and vertical Z) share an identical 1:1 physical unit scale.',
+      'That equal scale makes isometric sheets ideal for mechanical assembly views, woodworking joinery, 3D volume cubes in geometry class, and isometric game-level blockouts—every triangle edge measures the exact chosen pitch with zero floating-point drift.',
+    ],
+  },
+  'engineering-graph-paper': {
+    title: 'Classic 5×5 engineering pad geometry (1/5 inch vs 1/4 inch)',
+    paragraphs: [
+      'Traditional green-tinted US engineering pads use 5 squares per inch (1/5 inch = 5.08 mm) with bold major lines every 5 squares and a clean framing border—making decimal subdivisions (0.2 in, 0.4 in, 0.6 in, 0.8 in, 1.0 in) far easier to read than 1/4-inch quad paper.',
+      'Print with Soft Mint or Light Gray lines at 75% opacity to mimic faint back-printed engineering pad grids that disappear neatly on black-and-white scanners and homework uploads.',
+    ],
+  },
+  'polar-graph-paper': {
+    title: 'Plotting r = f(θ) curves in degrees and radians',
+    paragraphs: [
+      'Polar coordinate paper replaces rectangular X/Y squares with concentric radius circles and radial spokes spaced every 15° (π/12 radians), letting Precalculus, AP Calculus BC, and antenna-pattern students plot cardioids, limaçons, rose curves, and spirals directly from (r, θ) tables.',
+      'Centered radial labels and crisp concentric rings keep origin intersections uncluttered even when plotting multi-petal rose curves or phased-array radiation lobes.',
+    ],
+  },
+  'hexagonal-graph-paper': {
+    title: 'Organic chemistry rings vs 1-inch tabletop hex crawls',
+    paragraphs: [
+      'Small 1/4-inch and 5 mm hexagons match the bond geometry of benzene rings, cyclohexane chairs, and biochemical structures—allowing chemistry students to sketch reaction mechanisms far faster than on square lined paper.',
+      'Running a tabletop RPG overland campaign instead? Switch Spacing to 1 inch (25.4 mm) or open our Battle Map Poster Studio for numbered 0101 / 0102 hex crawl maps tiled across 2×2 or 3×3 sheets.',
+    ],
+  },
+  'logarithmic-graph-paper': {
+    title: 'When to use Semi-Log vs Log-Log graph paper',
+    paragraphs: [
+      'Semi-Log paper pairs a logarithmic vertical axis (3 decades: 1–10, 10–100, 100–1000) with a linear horizontal axis—turning exponential growth, radioactive decay, RC circuit discharge, and pH titration curves into straight lines whose slope gives the rate constant.',
+      'Switch to the Log-Log (2 × 3 Cycles) variant when both variables span orders of magnitude, such as Bode magnitude plots, Reynolds-number friction charts, or power-law relationships y = a·x^k.',
+    ],
+  },
+  'cornell-grid-notes': {
+    title: 'Why STEM students combine Cornell Notes with a 5 mm grid',
+    paragraphs: [
+      'Standard ruled Cornell sheets break down during calculus, physics, and engineering lectures where equations, free-body diagrams, circuit schematics, and small coordinate plots sit right beside written definitions.',
+      'This hybrid Cornell Grid layout keeps the classic left-hand Cue/Question column and bottom Summary box while filling the main Notes zone with a crisp 5 mm square grid—ready for 3-hole binder punching or duplex front-and-back mirroring.',
+    ],
+  },
+};
+
 export function getAllPresetPages(): PresetPageDefinition[] {
   const seenSlugs = new Set(PRESET_PAGES.map((p) => p.slug));
   const fromStyles: PresetPageDefinition[] = [];
@@ -1423,11 +1475,13 @@ export function getAllPresetPages(): PresetPageDefinition[] {
       previewAlt: staticAssets?.alt,
       uses: st.uses,
       aboutTitle:
-        st.slug === 'coordinate-plane'
+        STYLE_ABOUT[st.slug]?.title ??
+        (st.slug === 'coordinate-plane'
           ? 'Coordinate planes with X & Y axis, numbers, or blank quadrants'
-          : `What is ${st.name.toLowerCase()} paper used for?`,
+          : `What is ${st.name.toLowerCase()} paper used for?`),
       aboutParagraphs:
-        st.slug === 'coordinate-plane'
+        STYLE_ABOUT[st.slug]?.paragraphs ??
+        (st.slug === 'coordinate-plane'
           ? [
               'Download numbered 4-quadrant coordinate plane PDFs (with X and Y axis arrows and crisp integer labels), blank unnumbered axes, positive 1st-quadrant sheets, or 6-per-page classroom worksheets.',
               'At 1/4 inch (6.35 mm) spacing on 8.5 × 11 US Letter, bold 1-inch lines and axis numbers align every 4 squares so students can plot ordered pairs and linear equations accurately.',
@@ -1435,10 +1489,13 @@ export function getAllPresetPages(): PresetPageDefinition[] {
           : [
               `${st.name} paper (${st.shortDesc.toLowerCase()}) is generated in exact physical vector units so every line weight, angle, and grid spacing prints accurately at 100% scale.`,
               'Switch between US Letter and A4, adjust spacing or color, or open the full generator to enable landscape layout, custom line weights, or a Name & Date header.',
-            ],
+            ]),
       faq: [
         ...st.faq,
-        { q: 'Is this printable template free?', a: 'Yes. All MMGrid templates are 100% free for personal, classroom, and everyday project use.' },
+        {
+          q: 'Is this printable template free for classroom and commercial use?',
+          a: 'Yes. All MMGrid blank templates are released under CC0 1.0 Public Domain — 100% free for personal, classroom, office, and commercial use with no watermark or attribution required.',
+        },
       ],
       relatedSlugs: others,
     });

@@ -127,6 +127,92 @@ export const GUIDES: GuideArticle[] = [
       },
     ],
   },
+  {
+    slug: 'bullet-journal-dot-grid-5mm-vs-quarter-inch',
+    title: 'Bullet Journal Dot Grid: 5 mm vs 1/4 Inch (Which Size Fits Best?)',
+    description:
+      'Compare 5 mm metric dot grids with 1/4 inch imperial dots for A5 notebooks, US Letter binders, monthly trackers, and E-Ink tablets.',
+    readTime: '4 min read',
+    ctaHref: '/dot-grid-paper',
+    ctaLabel: 'Open Dot Grid Paper PDF',
+    sections: [
+      {
+        heading: '5 mm dot grid: the classic A5 bullet journal standard',
+        body: [
+          'Most popular dot-grid notebooks (Leuchtturm1917, Rhodia, Archer & Olive) use 5 mm spacing. On an A5 sheet (148 × 210 mm) with 10 mm margins, 5 mm spacing gives you roughly 26 × 38 dots—wide enough for a full 31-day vertical habit tracker with room left over for habit labels.',
+          'Because 5 mm equals half a centimeter, dividing a page into 2, 3, or 4 equal columns for weekly spreads takes seconds without a ruler.',
+        ],
+      },
+      {
+        heading: '1/4 inch (6.35 mm) dot grid: better for larger handwriting & US binders',
+        body: [
+          'If 5 mm lines feel cramped for your everyday handwriting—or you print loose-leaf US Letter pages for a standard 3-ring binder—1/4 inch (6.35 mm) spacing gives 27% more vertical breathing room per row while still fitting 30 × 40 squares on 8.5 × 11 Letter.',
+        ],
+      },
+      {
+        heading: 'Printing A5 inserts on US Letter or A4 paper',
+        body: [
+          'You do not need special A5 printer paper to make DIY bullet journal inserts. Enable "2-Up A5 Cut-Sheet" on our Dot Grid page to print two exact A5 dot-grid pages side by side on a single landscape Letter or A4 sheet with a center cut guide.',
+          'Prefer digital planning on iPad or reMarkable? Use our Hyperlinked E-Ink & GoodNotes Notebook Builder for native 5 mm or 3 mm dot-grid PDFs with clickable section tabs.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'dnd-battle-map-scale-and-poster-printing-guide',
+    title: 'D&D Battle Map Scale Guide: Printing 1-Inch (28 mm) Grids at Home',
+    description:
+      'How to keep 1-inch tabletop RPG squares exact for 28 mm miniatures, tile 2×2 and 3×3 maps on a home printer, or export 24×36" Arch D blueprints.',
+    readTime: '4 min read',
+    ctaHref: '/battle-map-poster',
+    ctaLabel: 'Open Battle Map Poster Studio',
+    sections: [
+      {
+        heading: 'Why 1 inch = 5 feet matters for 28 mm miniatures',
+        body: [
+          'D&D 5e and Pathfinder combat assumes every 5-foot square measures 1.00 inch (25.4 mm), matching standard 25–28 mm miniature bases. If your browser prints at "Fit to Page" (typically 94–96% scale), a 1-inch square shrinks to ~24 mm—causing a 10-square room to lose more than half a square across the table.',
+          'Always download a vector PDF authored with /PrintScaling /None and confirm Scale: 100% / Actual Size in your print dialog.',
+        ],
+      },
+      {
+        heading: 'Tiling a giant battle map on a home Letter or A4 printer',
+        body: [
+          'A single US Letter page holds only 7 × 10 one-inch squares—fine for a tavern room, too small for a multi-room dungeon. Poster tiling splits one continuous grid across 2×2 (4 sheets, ~15×20 in), 3×2 (6 sheets, ~23×20 in), or 3×3 (9 sheets, ~23×30 in) pages with corner alignment crosshairs.',
+          'Trim along the dashed guide on each sheet, align the corner crosshairs, and tape from the back for a flat dry-erase-ready table map.',
+        ],
+      },
+      {
+        heading: 'When to export 24×36" Arch D for a copy shop',
+        body: [
+          'For boss encounters or long-running campaign hubs, printing a single 24×36 inch Arch D black-and-white engineering blueprint at Staples, FedEx, or a local copy shop usually costs just a few dollars and gives you 22 × 34 uninterrupted 1-inch squares with zero taping.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'knitting-and-cross-stitch-graph-paper-ratios',
+    title: 'Knitting (5:4) vs Cross-Stitch (1:1) Graph Paper: Why Aspect Ratio Matters',
+    description:
+      'Why square 1:1 graph paper stretches knitted colorwork motifs vertically, and how to pick 5:4 knitters graph paper vs 10×10 cross-stitch charts.',
+    readTime: '3 min read',
+    ctaHref: '/cross-stitch-graph-paper',
+    ctaLabel: 'Open Craft Grid Templates',
+    sections: [
+      {
+        heading: 'Cross-stitch uses a true 1:1 square grid',
+        body: [
+          'Aida cloth has equal warp and weft thread counts (such as 14-count or 18-count per inch), so every X stitch is a true square. Cross-stitch charts use 1:1 square graph paper with bold 10×10 counting blocks and a clear center crosshair so you can start stitching from the middle of your fabric.',
+        ],
+      },
+      {
+        heading: 'Knitting stitches are wider than they are tall (roughly 5:4)',
+        body: [
+          'A standard stockinette knit stitch is typically about 4 stitches wide by 5 rows tall per inch—meaning each stitch is a squat rectangle rather than a square. If you chart a Fair Isle heart or circular motif on ordinary 1:1 square graph paper, your finished sweater will look noticeably squashed vertically.',
+          'Knitter’s graph paper uses rectangular cells proportioned at 5:4 (width : height) so what you sketch on paper matches the real knitted gauge on your needles.',
+        ],
+      },
+    ],
+  },
 ];
 
 export function findGuideBySlug(slug: string): GuideArticle | undefined {

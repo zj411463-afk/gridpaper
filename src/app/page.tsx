@@ -59,8 +59,8 @@ const HOME_FAQ = [
     a: 'Select 100% or Actual Size in your printer dialog and disable Fit to Page. You can also check "50 mm / 1 in ruler check" to print a physical verification scale bar at the bottom margin.',
   },
   {
-    q: 'Are all blank graph paper and table PDFs completely free?',
-    a: 'Yes. Every blank grid, coordinate plane, and printable table PDF on MMGrid is 100% free for personal, classroom, and office use with no sign-up or watermark.',
+    q: 'Are all blank graph paper and table PDFs completely free for commercial and classroom use?',
+    a: 'Yes. Every blank grid, coordinate plane, and printable table PDF on MMGrid is released under CC0 1.0 Public Domain — 100% free for personal, classroom, office, and commercial use with no sign-up, watermark, or attribution required.',
   },
 ];
 

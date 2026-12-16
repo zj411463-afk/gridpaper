@@ -577,7 +577,7 @@ export function PresetTemplateClient({ preset }: { preset: PresetPageDefinition 
             <dt className="text-slate-400">Export Format</dt>
             <dd className="text-right font-semibold text-slate-800">Vector PDF (1–50p) / 300 DPI PNG / SVG</dd>
             <dt className="text-slate-400">License</dt>
-            <dd className="text-right font-semibold text-slate-800">Free personal &amp; classroom</dd>
+            <dd className="text-right font-semibold text-slate-800">CC0 1.0 (Free personal, classroom &amp; commercial)</dd>
           </dl>
         </aside>
       </div>

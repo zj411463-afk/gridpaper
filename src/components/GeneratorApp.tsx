@@ -98,7 +98,16 @@ export function GeneratorApp() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    let rawSearch = window.location.search;
+    if (!rawSearch) {
+      try {
+        const saved = window.localStorage.getItem('mmgrid:last-config:v1');
+        if (saved) rawSearch = `?${saved}`;
+      } catch {
+        // Ignore storage restrictions (e.g. private browsing)
+      }
+    }
+    const params = new URLSearchParams(rawSearch);
     const styleParam = params.get('style');
     const sizeParam = params.get('size');
     const paperParam = params.get('paper') as PaperId | null;
@@ -184,7 +193,13 @@ export function GeneratorApp() {
     if (config.quadrantLabels) params.set('quad', '1');
     if (pageCount > 1) params.set('pages', String(pageCount));
     if (posterTiles !== '1x1') params.set('poster', posterTiles);
-    const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+    const qs = params.toString();
+    try {
+      window.localStorage.setItem('mmgrid:last-config:v1', qs);
+    } catch {
+      // Ignore storage quota/privacy errors
+    }
+    const nextUrl = `${window.location.pathname}?${qs}${window.location.hash}`;
     window.history.replaceState(null, '', nextUrl);
   }, [config, marginPreset, pageCount, posterTiles, hydrated]);
 

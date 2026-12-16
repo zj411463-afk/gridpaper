@@ -30,9 +30,10 @@ export default function AboutPage() {
             matches the grid on screen.
           </p>
           <p>
-            All blank templates are free for personal, classroom, and office use, with no sign-up and no
-            watermark. Teachers, students, engineers, designers, and crafters use MMGrid for algebra
-            worksheets, lab plots, RPG battle maps, bullet journals, and design sketches.
+            All blank templates are dedicated to the public domain under{' '}
+            <strong>CC0 1.0 Universal (Public Domain)</strong> — 100% free for personal, classroom, office, and
+            commercial use with no sign-up, no watermark, and no attribution required. Teachers, students, engineers,
+            designers, Etsy/printable creators, and crafters can print, photocopy, or bundle MMGrid sheets freely.
           </p>
           <p>
             Questions or template requests? See our{' '}

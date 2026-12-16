@@ -84,6 +84,7 @@ export function Footer() {
               <li><Link href="/eink-notebook" className="font-semibold text-slate-900 hover:underline">Hyperlinked E-Ink &amp; iPad PDF</Link></li>
               <li><Link href="/remarkable-templates" className="hover:text-blue-600">reMarkable 2 &amp; Paper Pro PDF</Link></li>
               <li><Link href="/kindle-scribe-templates" className="hover:text-blue-600">Kindle Scribe Hyperlinked PDF</Link></li>
+              <li><Link href="/goodnotes-templates" className="hover:text-blue-600">GoodNotes &amp; iPad Notebook PDF</Link></li>
               <li><Link href="/teacher-worksheets" className="font-semibold text-blue-600 hover:underline">Teacher Math &amp; Trig Studio</Link></li>
               <li><Link href="/battle-map-poster" className="font-semibold text-emerald-700 hover:underline">D&amp;D Battle Map &amp; Poster Tiling</Link></li>
               <li><Link href="/online-graph-paper" className="font-semibold text-violet-700 hover:underline">Online Graph Paper Board</Link></li>
@@ -93,7 +94,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-slate-200/80 pt-5 text-[12px] text-slate-400 sm:flex-row sm:items-center">
-          <span>© {new Date().getFullYear()} MMGrid · True physical vector scale · Free for personal, classroom &amp; office printing</span>
+          <span>© {new Date().getFullYear()} MMGrid · True physical vector scale · CC0 1.0 Public Domain (Free personal, classroom &amp; commercial use)</span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href="/about" className="hover:text-blue-600">About</Link>
             <Link href="/contact" className="hover:text-blue-600">Contact</Link>
