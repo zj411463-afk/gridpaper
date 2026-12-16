@@ -105,6 +105,7 @@ export function Footer() {
             <Link href="/about" className="hover:text-blue-600">About</Link>
             <Link href="/contact" className="hover:text-blue-600">Contact</Link>
             <Link href="/privacy" className="hover:text-blue-600">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-blue-600">Terms of Use</Link>
           </span>
         </div>
       </div>
