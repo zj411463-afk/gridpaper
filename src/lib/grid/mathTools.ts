@@ -372,9 +372,10 @@ function drawProtractor(cmds: DrawCommand[], cx: number, cy: number, outerR: num
 
     if (isTen) {
       // Outer scale: 0° right -> 180° left (standard math CCW)
+      const isBaseline = deg === 0 || deg === 180;
       const rOuterLbl = outerR - 11.4;
       const ox = round4(cx + rOuterLbl * cos);
-      const oy = round4(cy - rOuterLbl * sin + 0.9);
+      const oy = round4(isBaseline ? cy - 1.5 : cy - rOuterLbl * sin + 0.9);
       cmds.push({
         kind: 'text',
         x: ox,
@@ -389,7 +390,7 @@ function drawProtractor(cmds: DrawCommand[], cx: number, cy: number, outerR: num
       if (deg !== 90) {
         const rInnerLbl = outerR - 18.2;
         const ix = round4(cx + rInnerLbl * cos);
-        const iy = round4(cy - rInnerLbl * sin + 0.85);
+        const iy = round4(isBaseline ? cy - 1.5 : cy - rInnerLbl * sin + 0.85);
         cmds.push({
           kind: 'text',
           x: ix,
