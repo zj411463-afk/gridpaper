@@ -96,24 +96,33 @@ export default function MultiplicationChartPage() {
               to your student&apos;s exact progress in seconds.
             </p>
 
-            <div className="mt-6 grid gap-5 md:grid-cols-3">
-              <div>
-                <h3 className="text-[16px] font-bold text-slate-900">1. Shrink 100→21 / 144→36 facts</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-600">
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              <div className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-4">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-amber-500 text-[12px] font-extrabold text-white">
+                  1
+                </span>
+                <h3 className="mt-2.5 text-[15.5px] font-bold text-slate-900">Shrink 100→21 / 144→36 facts</h3>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">
                   Toggle off already-known tables (×1, ×2, ×5, ×10) and fold away the duplicate mirror half to turn a
                   daunting wall of numbers into a short, motivating checklist.
                 </p>
               </div>
-              <div>
-                <h3 className="text-[16px] font-bold text-slate-900">2. Interactive whiteboard mode</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-600">
+              <div className="rounded-xl border border-blue-200/80 bg-blue-50/40 p-4">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-blue-600 text-[12px] font-extrabold text-white">
+                  2
+                </span>
+                <h3 className="mt-2.5 text-[15.5px] font-bold text-slate-900">Interactive whiteboard mode</h3>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">
                   Hover any product to project its geometric <strong>Area Model</strong> rectangle, or highlight two
                   rows to show <strong>Equivalent Fractions</strong> live on screen and on paper.
                 </p>
               </div>
-              <div>
-                <h3 className="text-[16px] font-bold text-slate-900">3. 2-Up, 4-Up &amp; 6-Page Bundle</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-600">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-900 text-[12px] font-extrabold text-white">
+                  3
+                </span>
+                <h3 className="mt-2.5 text-[15.5px] font-bold text-slate-900">2-Up, 4-Up &amp; 6-Page Bundle</h3>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">
                   Print 2-Up half-page inserts for interactive notebooks, 4-Up mini desk cards with cut lines, or grab
                   the complete 6-page classroom bundle PDF in one click.
                 </p>
