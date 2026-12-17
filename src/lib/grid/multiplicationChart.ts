@@ -3,7 +3,7 @@ import type { DrawCommand, GridScene } from './types';
 
 export type ChartSize = 10 | 12 | 15 | 20;
 export type ChartMode = 'completed' | 'blank' | 'quiz';
-export type ChartLayout = 'full' | '2up' | '4up';
+export type ChartLayout = 'full' | '2up' | '4up' | 'bookmarks';
 export type ChartTheme = 'rainbow' | 'zebra' | 'blue' | 'bw';
 
 export interface MultiplicationChartConfig {
@@ -12,6 +12,7 @@ export interface MultiplicationChartConfig {
   layout: ChartLayout;
   theme: ChartTheme;
   paper: 'letter' | 'a4';
+  includeZero?: boolean;
   highlightSquares: boolean;
   hideMirror: boolean;
   masteredFactors: number[];
@@ -30,6 +31,7 @@ export const DEFAULT_MULT_CONFIG: MultiplicationChartConfig = {
   layout: 'full',
   theme: 'rainbow',
   paper: 'letter',
+  includeZero: false,
   highlightSquares: true,
   hideMirror: false,
   masteredFactors: [],
@@ -101,12 +103,15 @@ export function countRemainingFacts(
   size: ChartSize,
   masteredFactors: number[],
   hideMirror: boolean,
+  includeZero = false,
 ): { total: number; remaining: number; eliminatedPct: number } {
-  const total = size * size;
+  const start = includeZero ? 0 : 1;
+  const span = size - start + 1;
+  const total = span * span;
   const masteredSet = new Set(masteredFactors);
   let remaining = 0;
-  for (let r = 1; r <= size; r++) {
-    for (let c = 1; c <= size; c++) {
+  for (let r = start; r <= size; r++) {
+    for (let c = start; c <= size; c++) {
       if (hideMirror && c > r) continue;
       if (isCellMastered(r, c, masteredSet)) continue;
       remaining++;
@@ -128,6 +133,9 @@ function drawSingleChartBlock(
   },
 ): void {
   const { size, theme, highlightSquares, hideMirror, fractionRows } = config;
+  const includeZero = Boolean(config.includeZero);
+  const start = includeZero ? 0 : 1;
+  const factorCount = size - start + 1;
   const masteredSet = new Set(config.masteredFactors);
   const missedSet = new Set(config.missedFacts);
 
@@ -180,7 +188,8 @@ function drawSingleChartBlock(
           ? `Practice Quiz (${config.quizMissingPct}% Blank)`
           : 'Multiplication Chart';
 
-  const heading = opts.titleText ?? `${size} × ${size} ${modeLabel}`;
+  const rangeTag = includeZero ? `0–${size}` : `${size} × ${size}`;
+  const heading = opts.titleText ?? `${rangeTag} ${modeLabel}`;
   cmds.push({
     kind: 'text',
     x: box.x + box.w / 2,
@@ -200,7 +209,7 @@ function drawSingleChartBlock(
       const chain = [1, 2, 3, 4, 5, 6].map((k) => `${n * k}/${d * k}`).join(' = ');
       badges.push(`Equivalent Fractions: ${chain} ...`);
     } else if (config.masteredFactors.length > 0 || hideMirror) {
-      const stats = countRemainingFacts(size, config.masteredFactors, hideMirror);
+      const stats = countRemainingFacts(size, config.masteredFactors, hideMirror, includeZero);
       badges.push(
         `Focus Mode: ${stats.remaining} active facts of ${stats.total} (${stats.eliminatedPct}% simplified)`,
       );
@@ -219,8 +228,8 @@ function drawSingleChartBlock(
     }
   }
 
-  // Fit square (size + 1) x (size + 1) table cleanly inside remaining box
-  const cols = size + 1;
+  // Fit square (factorCount + 1) x (factorCount + 1) table cleanly inside remaining box
+  const cols = factorCount + 1;
   const availH = box.y + box.h - topY - (opts.compact ? 2 : 6);
   const cell = Math.min(box.w / cols, availH / cols);
   const gridW = cell * cols;
@@ -228,16 +237,16 @@ function drawSingleChartBlock(
   const gx = box.x + (box.w - gridW) / 2;
   const gy = topY + Math.max(0, (availH - gridH) / 2);
 
-  const fontSize = Math.max(1.85, Math.min(cell * (size >= 20 ? 0.36 : 0.42), opts.compact ? 3.2 : 5.4));
+  const fontSize = Math.max(1.8, Math.min(cell * (size >= 20 ? 0.35 : 0.42), opts.compact ? 3.2 : 5.4));
   const hdrBg = theme === 'bw' || theme === 'zebra' ? '#1E293B' : '#1D4ED8';
   const borderCol = theme === 'bw' ? '#334155' : '#94A3B8';
 
   // Cell fills
-  for (let r = 0; r <= size; r++) {
-    for (let c = 0; c <= size; c++) {
-      const cx = gx + c * cell;
-      const cy = gy + r * cell;
-      const isHdr = r === 0 || c === 0;
+  for (let ri = 0; ri <= factorCount; ri++) {
+    for (let ci = 0; ci <= factorCount; ci++) {
+      const cx = gx + ci * cell;
+      const cy = gy + ri * cell;
+      const isHdr = ri === 0 || ci === 0;
 
       if (isHdr) {
         cmds.push({
@@ -246,11 +255,13 @@ function drawSingleChartBlock(
           y: cy,
           w: cell,
           h: cell,
-          fill: r === 0 && c === 0 ? '#0F172A' : hdrBg,
+          fill: ri === 0 && ci === 0 ? '#0F172A' : hdrBg,
         });
         continue;
       }
 
+      const r = start + (ri - 1);
+      const c = start + (ci - 1);
       const hiddenMirror = hideMirror && c > r;
       if (hiddenMirror) {
         cmds.push({
@@ -266,8 +277,7 @@ function drawSingleChartBlock(
 
       const mastered = isCellMastered(r, c, masteredSet);
       const isMissed = missedSet.has(factKey(r, c)) || missedSet.has(factKey(c, r));
-      const isFracRow = fractionRows !== null && (r === fractionRows[0] || r === fractionRows[1]);
-      const isSquare = highlightSquares && r === c;
+      const isSquare = highlightSquares && r === c && r > 0;
 
       let fill: string | null = null;
       if (fractionRows) {
@@ -278,6 +288,8 @@ function drawSingleChartBlock(
         fill = '#FFE4E6'; // rose-100
       } else if (mastered && config.masteredStyle === 'dim') {
         fill = '#F1F5F9'; // muted slate-100
+      } else if (r === 0 || c === 0) {
+        fill = '#F1F5F9'; // subtle zero-property row/col tint
       } else if (isSquare) {
         fill = theme === 'bw' ? '#E2E8F0' : '#FEF08A';
       } else if (theme === 'rainbow') {
@@ -321,23 +333,28 @@ function drawSingleChartBlock(
   }
 
   // Cell text
-  for (let r = 0; r <= size; r++) {
-    for (let c = 0; c <= size; c++) {
-      const tx = gx + c * cell + cell / 2;
-      const ty = gy + r * cell + cell / 2 + fontSize * 0.34;
+  for (let ri = 0; ri <= factorCount; ri++) {
+    for (let ci = 0; ci <= factorCount; ci++) {
+      const tx = gx + ci * cell + cell / 2;
+      const ty = gy + ri * cell + cell / 2 + fontSize * 0.34;
 
-      if (r === 0 && c === 0) {
-        cmds.push({ kind: 'text', x: tx, y: ty, text: 'x', size: fontSize * 1.05, color: '#FFFFFF', anchor: 'middle' });
+      if (ri === 0 && ci === 0) {
+        cmds.push({ kind: 'text', x: tx, y: ty, text: '×', size: fontSize * 1.08, color: '#FFFFFF', anchor: 'middle' });
         continue;
       }
-      if (r === 0) {
+      if (ri === 0) {
+        const c = start + (ci - 1);
         cmds.push({ kind: 'text', x: tx, y: ty, text: String(c), size: fontSize, color: '#FFFFFF', anchor: 'middle' });
         continue;
       }
-      if (c === 0) {
+      if (ci === 0) {
+        const r = start + (ri - 1);
         cmds.push({ kind: 'text', x: tx, y: ty, text: String(r), size: fontSize, color: '#FFFFFF', anchor: 'middle' });
         continue;
       }
+
+      const r = start + (ri - 1);
+      const c = start + (ci - 1);
 
       if (hideMirror && c > r) continue;
 
@@ -352,8 +369,8 @@ function drawSingleChartBlock(
         if (opts.onlyMissedBlank) {
           cmds.push({
             kind: 'rect',
-            x: gx + c * cell + 0.45,
-            y: gy + r * cell + 0.45,
+            x: gx + ci * cell + 0.45,
+            y: gy + ri * cell + 0.45,
             w: cell - 0.9,
             h: cell - 0.9,
             stroke: '#E11D48',
@@ -400,6 +417,152 @@ function drawSingleChartBlock(
   }
 }
 
+function drawBookmarkStrip(
+  cmds: DrawCommand[],
+  box: { x: number; y: number; w: number; h: number },
+  config: MultiplicationChartConfig,
+  isAnswerKey: boolean,
+): void {
+  const maxTable = Math.min(config.size, 12);
+  const masteredSet = new Set(config.masteredFactors);
+  const missedSet = new Set(config.missedFacts);
+  const hdrBg = config.theme === 'bw' || config.theme === 'zebra' ? '#1E293B' : '#1D4ED8';
+
+  // Outer bookmark border + top punch hole target
+  cmds.push({
+    kind: 'rect',
+    x: box.x,
+    y: box.y,
+    w: box.w,
+    h: box.h,
+    stroke: '#334155',
+    strokeWidth: 0.35,
+    rx: 2.2,
+  });
+
+  // Top colored header banner
+  const bannerH = 15.5;
+  cmds.push({
+    kind: 'rect',
+    x: box.x + 0.2,
+    y: box.y + 0.2,
+    w: box.w - 0.4,
+    h: bannerH,
+    fill: isAnswerKey ? '#B91C1C' : hdrBg,
+  });
+  // Ribbon hole ring at top center
+  cmds.push({
+    kind: 'circle',
+    cx: box.x + box.w / 2,
+    cy: box.y + 4.0,
+    r: 1.75,
+    fill: '#FFFFFF',
+    stroke: '#CBD5E1',
+    strokeWidth: 0.25,
+  });
+  cmds.push({
+    kind: 'text',
+    x: box.x + box.w / 2,
+    y: box.y + 10.6,
+    text: isAnswerKey ? 'ANSWER KEY' : `TIMES TABLE (1–${maxTable})`,
+    size: 2.75,
+    color: '#FFFFFF',
+    anchor: 'middle',
+  });
+  cmds.push({
+    kind: 'text',
+    x: box.x + box.w / 2,
+    y: box.y + 14.0,
+    text: config.includeZero ? 'Zero Rule: n × 0 = 0  ·  mmgrid.com' : 'Pocket Bookmark  ·  mmgrid.com',
+    size: 1.85,
+    color: '#E2E8F0',
+    anchor: 'middle',
+  });
+
+  // 2 columns x (maxTable/2) rows of crisp pocket times-table mini cards
+  const cols = 2;
+  const rows = Math.ceil(maxTable / 2);
+  const padX = 2.0;
+  const gapX = 1.6;
+  const gapY = 1.6;
+  const bodyTop = box.y + bannerH + 2.2;
+  const bodyH = box.h - bannerH - 5.2;
+  const cardW = (box.w - padX * 2 - gapX) / cols;
+  const cardH = (bodyH - gapY * (rows - 1)) / rows;
+  const cardHdrH = 3.8;
+  const lineH = (cardH - cardHdrH - 1.2) / maxTable;
+  const eqFont = Math.min(2.15, lineH * 0.72);
+
+  for (let t = 1; t <= maxTable; t++) {
+    const idx = t - 1;
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const cx = box.x + padX + col * (cardW + gapX);
+    const cy = bodyTop + row * (cardH + gapY);
+
+    const cardFill =
+      config.theme === 'rainbow'
+        ? PASTEL_ROW_COLORS[(t - 1) % PASTEL_ROW_COLORS.length]
+        : config.theme === 'blue'
+          ? '#EFF6FF'
+          : config.theme === 'zebra' && t % 2 === 0
+            ? '#F1F5F9'
+            : '#FFFFFF';
+
+    cmds.push({
+      kind: 'rect',
+      x: cx,
+      y: cy,
+      w: cardW,
+      h: cardH,
+      fill: cardFill,
+      stroke: '#CBD5E1',
+      strokeWidth: 0.2,
+    });
+    cmds.push({
+      kind: 'rect',
+      x: cx,
+      y: cy,
+      w: cardW,
+      h: cardHdrH,
+      fill: config.theme === 'bw' || config.theme === 'zebra' ? '#334155' : '#2563EB',
+    });
+    cmds.push({
+      kind: 'text',
+      x: cx + cardW / 2,
+      y: cy + 2.75,
+      text: `×${t} Table`,
+      size: 2.15,
+      color: '#FFFFFF',
+      anchor: 'middle',
+    });
+
+    for (let m = 1; m <= maxTable; m++) {
+      const ly = cy + cardHdrH + 0.6 + m * lineH - lineH * 0.18;
+      const blank = isQuizBlankCell(t, m, config, masteredSet, missedSet, false);
+      const ans = blank && !isAnswerKey ? '___' : String(t * m);
+      const colTxt = blank && isAnswerKey ? '#DC2626' : '#0F172A';
+      cmds.push({
+        kind: 'text',
+        x: cx + 1.4,
+        y: ly,
+        text: `${t}×${m}`,
+        size: eqFont,
+        color: '#475569',
+      });
+      cmds.push({
+        kind: 'text',
+        x: cx + cardW - 1.4,
+        y: ly,
+        text: `= ${ans}`,
+        size: eqFont,
+        color: colTxt,
+        anchor: 'end',
+      });
+    }
+  }
+}
+
 export function buildMultiplicationChartScene(
   config: MultiplicationChartConfig,
   options?: { isAnswerKey?: boolean; onlyMissedBlank?: boolean; titleOverride?: string },
@@ -408,13 +571,38 @@ export function buildMultiplicationChartScene(
   const onlyMissedBlank = options?.onlyMissedBlank ?? false;
   const spec = PAPERS[config.paper] ?? PAPERS.letter;
 
-  // 2-Up Half-Page uses Landscape; Full Page and 4-Up Mini Desk Cards use Portrait
+  // 2-Up Half-Page uses Landscape; Full Page, 4-Up Mini Desk Cards, and Bookmarks use Portrait
   const isLandscape = config.layout === '2up';
   const W = isLandscape ? spec.heightMm : spec.widthMm;
   const H = isLandscape ? spec.widthMm : spec.heightMm;
   const cmds: DrawCommand[] = [];
 
-  if (config.layout === 'full') {
+  if (config.layout === 'bookmarks') {
+    const stripW = W / 4;
+    // 3 crisp vertical dashed cut lines
+    for (let i = 1; i <= 3; i++) {
+      cmds.push({
+        kind: 'line',
+        x1: stripW * i,
+        y1: 4,
+        x2: stripW * i,
+        y2: H - 4,
+        width: 0.3,
+        color: '#94A3B8',
+        dashMm: 2.5,
+      });
+    }
+    const padX = 3.2;
+    const padY = 9;
+    for (let i = 0; i < 4; i++) {
+      drawBookmarkStrip(
+        cmds,
+        { x: i * stripW + padX, y: padY, w: stripW - padX * 2, h: H - padY * 2 },
+        config,
+        isAnswerKey,
+      );
+    }
+  } else if (config.layout === 'full') {
     const m = 12;
     drawSingleChartBlock(cmds, { x: m, y: m, w: W - m * 2, h: H - m * 2 }, config, {
       compact: false,
@@ -492,18 +680,20 @@ export function buildMultiplicationChartScene(
   }
 
   const layoutLabel =
-    config.layout === '4up'
-      ? '4-Up Mini Desk Cards'
-      : config.layout === '2up'
-        ? '2-Up Half-Page Cut-Sheet'
-        : 'Full Page';
+    config.layout === 'bookmarks'
+      ? 'Bookmarks (4 Cut-Out Strips)'
+      : config.layout === '4up'
+        ? '4-Up Mini Desk Cards'
+        : config.layout === '2up'
+          ? '2-Up Half-Page Cut-Sheet'
+          : 'Full Page';
 
   return {
     widthMm: W,
     heightMm: H,
     clipBox: { x: 0, y: 0, w: W, h: H },
     commands: cmds,
-    info: `${spec.name} · ${config.size}×${config.size} · ${layoutLabel}${isAnswerKey ? ' · Answer Key' : ''}`,
+    info: `${spec.name} · ${config.includeZero ? `0–${config.size}` : `${config.size}×${config.size}`} · ${layoutLabel}${isAnswerKey ? ' · Answer Key' : ''}`,
   };
 }
 

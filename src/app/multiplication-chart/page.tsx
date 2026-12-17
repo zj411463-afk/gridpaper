@@ -142,17 +142,20 @@ export default function MultiplicationChartPage() {
             </div>
 
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-semibold">
+              <Link href="/hundreds-chart" className="text-blue-600 hover:underline">
+                Printable Hundreds Chart (1–100 &amp; 1–120) →
+              </Link>
+              <Link href="/number-line" className="text-blue-600 hover:underline">
+                Printable Number Lines (Integers &amp; Fractions) →
+              </Link>
+              <Link href="/fraction-strips" className="text-blue-600 hover:underline">
+                Printable Fraction Wall &amp; Cut-Out Strips →
+              </Link>
+              <Link href="/printable-ruler" className="text-blue-600 hover:underline">
+                1:1 Printable Ruler &amp; 180° Protractor →
+              </Link>
               <Link href="/teacher-worksheets" className="text-blue-600 hover:underline">
                 Teacher Coordinate &amp; Mystery Picture Studio →
-              </Link>
-              <Link href="/coordinate-plane" className="text-blue-600 hover:underline">
-                Printable Coordinate Plane →
-              </Link>
-              <Link href="/one-inch-graph-paper" className="text-blue-600 hover:underline">
-                1-Inch Counting &amp; Elementary Grid →
-              </Link>
-              <Link href="/low-vision-graph-paper" className="text-blue-600 hover:underline">
-                Low Vision Bold-Line Math Grid →
               </Link>
             </div>
           </div>

@@ -114,7 +114,7 @@ function drawSceneOnPage(page: PDFPage, scene: GridScene, fontRegular: PDFFont, 
           .replace(/[−–—]/g, '-')
           .replace(/[“”]/g, '"')
           .replace(/[‘’]/g, "'")
-          .replace(/[^\x20-\x7E\xB0]/g, '');
+          .replace(/[^\x20-\x7E\xB0\xB7\xD7]/g, '');
         if (!safeText) break;
         const font = cmd.italic ? fontItalic : fontRegular;
         const sizePt = toPt(cmd.size);

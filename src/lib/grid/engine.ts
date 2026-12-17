@@ -804,6 +804,7 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
       const cy = g.y0 + 10 * unit;
       const fs = Math.min(2.6, unit * 0.36 + 0.5);
       const step = unit >= 6 ? 2 : 5;
+      const tickHalf = Math.min(1.0, unit * 0.16);
       pushLine(g.x0, cy, g.x1, cy, bw * 1.3, AX);
       pushLine(cx, g.y0, cx, g.y1, bw * 1.3, AX);
       pushArrowRight(g.x1, cy);
@@ -812,14 +813,27 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
       pushArrowDown(cx, g.y1);
       pushText(g.x1 - 1.2, cy - 1.8, 'x', Math.max(2.8, fs * 1.15), AX, 'end', true);
       pushText(cx + 2.2, g.y0 + 3.2, 'y', Math.max(2.8, fs * 1.15), AX, 'start', true);
+      // Origin 0 with subtle white halo so grid lines never bleed through digits
+      pushRect(cx - fs * 0.95 - 1.1, cy + 0.55, fs * 0.85 + 0.5, fs * 1.05, { fill: '#FFFFFF', opacity: 0.92 });
+      pushText(cx - 1.0, cy + fs + 0.65, '0', fs * 0.92, '#475569', 'end');
       for (let i = -10; i <= 10; i += step) {
         if (i !== 0 && Math.abs(i) < 10) {
-          pushText(cx + i * unit, cy + fs + 1, String(i), fs, '#475569', 'middle');
+          const lx = cx + i * unit;
+          const label = String(i);
+          const hw = Math.max(2.0, label.length * fs * 0.62 + 0.8);
+          pushLine(lx, cy - tickHalf, lx, cy + tickHalf, bw * 0.85, AX);
+          pushRect(lx - hw / 2, cy + 0.95, hw, fs * 1.05, { fill: '#FFFFFF', opacity: 0.92 });
+          pushText(lx, cy + fs + 1, label, fs, '#475569', 'middle');
         }
       }
       for (let j = -10; j <= 10; j += step) {
         if (j !== 0 && Math.abs(j) < 10) {
-          pushText(cx - 1.2, cy - j * unit + fs * 0.35, String(j), fs, '#475569', 'end');
+          const ly = cy - j * unit;
+          const label = String(j);
+          const hw = Math.max(2.0, label.length * fs * 0.62 + 0.7);
+          pushLine(cx - tickHalf, ly, cx + tickHalf, ly, bw * 0.85, AX);
+          pushRect(cx - 1.15 - hw, ly - fs * 0.52, hw, fs * 1.05, { fill: '#FFFFFF', opacity: 0.92 });
+          pushText(cx - 1.3, ly + fs * 0.35, label, fs, '#475569', 'end');
         }
       }
       if (config.quadrantLabels) {
@@ -843,6 +857,7 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
       const cx = g.x0 + 20 * unit;
       const cy = g.y0 + 20 * unit;
       const fs = Math.min(2.4, unit * 0.48 + 0.45);
+      const tickHalf = Math.min(0.95, unit * 0.22);
       pushLine(g.x0, cy, g.x1, cy, bw * 1.3, AX);
       pushLine(cx, g.y0, cx, g.y1, bw * 1.3, AX);
       pushArrowRight(g.x1, cy);
@@ -851,14 +866,26 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
       pushArrowDown(cx, g.y1);
       pushText(g.x1 - 1.2, cy - 1.6, 'x', Math.max(2.6, fs * 1.15), AX, 'end', true);
       pushText(cx + 2.0, g.y0 + 3.0, 'y', Math.max(2.6, fs * 1.15), AX, 'start', true);
+      pushRect(cx - fs * 0.9 - 1.0, cy + 0.55, fs * 0.85 + 0.45, fs * 1.05, { fill: '#FFFFFF', opacity: 0.92 });
+      pushText(cx - 0.95, cy + fs + 0.65, '0', fs * 0.9, '#475569', 'end');
       for (let i = -20; i <= 20; i += 5) {
         if (i !== 0 && Math.abs(i) < 20) {
-          pushText(cx + i * unit, cy + fs + 1.1, String(i), fs, '#475569', 'middle');
+          const lx = cx + i * unit;
+          const label = String(i);
+          const hw = Math.max(2.2, label.length * fs * 0.62 + 0.7);
+          pushLine(lx, cy - tickHalf, lx, cy + tickHalf, bw * 0.85, AX);
+          pushRect(lx - hw / 2, cy + 0.95, hw, fs * 1.05, { fill: '#FFFFFF', opacity: 0.92 });
+          pushText(lx, cy + fs + 1.1, label, fs, '#475569', 'middle');
         }
       }
       for (let j = -20; j <= 20; j += 5) {
         if (j !== 0 && Math.abs(j) < 20) {
-          pushText(cx - 1.1, cy - j * unit + fs * 0.35, String(j), fs, '#475569', 'end');
+          const ly = cy - j * unit;
+          const label = String(j);
+          const hw = Math.max(2.2, label.length * fs * 0.62 + 0.65);
+          pushLine(cx - tickHalf, ly, cx + tickHalf, ly, bw * 0.85, AX);
+          pushRect(cx - 1.05 - hw, ly - fs * 0.52, hw, fs * 1.05, { fill: '#FFFFFF', opacity: 0.92 });
+          pushText(cx - 1.2, ly + fs * 0.35, label, fs, '#475569', 'end');
         }
       }
       if (config.quadrantLabels) {
@@ -1773,23 +1800,61 @@ function buildSingleSheetScene(config: GridConfig, W: number, H: number): GridSc
     }
   }
 
+  if (config.bindingMargin && H >= 200) {
+    // Faint standard binder punch-hole guides (mirrors automatically on duplex even pages)
+    const holeX = bindingSide === 'left' ? 11.5 : W - 11.5;
+    const isUsBinder =
+      config.paper === 'letter' ||
+      config.paper === 'legal' ||
+      config.paper === 'tabloid' ||
+      config.paper === 'archc' ||
+      config.paper === 'archd';
+    const holeYs = isUsBinder
+      ? [H / 2 - 107.95, H / 2, H / 2 + 107.95] // Standard US 3-hole (4.25 in = 107.95 mm spacing)
+      : [H / 2 - 40, H / 2 + 40]; // Standard ISO 838 2-hole (80 mm spacing)
+    for (const hy of holeYs) {
+      if (hy > 10 && hy < H - 10) {
+        pushCircle(holeX, hy, 3.0, undefined, '#CBD5E1', 0.22);
+        pushCircle(holeX, hy, 0.35, '#CBD5E1');
+      }
+    }
+  }
+
   if (config.calibration) {
     const calY = Math.min(H - margin - 1.5, H - 6.5);
     const calColor = '#475569';
-    // 50 mm metric calibration ruler (left)
+    const subTickColor = '#64748B';
+    // 50 mm precision vernier metric calibration ruler (left): 1 mm / 5 mm / 10 mm ticks
     pushLine(X0, calY, X0 + 50, calY, 0.3, calColor);
-    for (let mm = 0; mm <= 50; mm += 10) {
-      pushLine(X0 + mm, calY - 1.8, X0 + mm, calY, 0.3, calColor);
+    for (let mm = 0; mm <= 50; mm++) {
+      const isCm = mm % 10 === 0;
+      const isHalfCm = !isCm && mm % 5 === 0;
+      const tickH = isCm ? 2.1 : isHalfCm ? 1.4 : 0.8;
+      const tickW = isCm ? 0.3 : isHalfCm ? 0.22 : 0.14;
+      pushLine(X0 + mm, calY - tickH, X0 + mm, calY, tickW, isCm || isHalfCm ? calColor : subTickColor);
+      if (isCm) {
+        const cmVal = mm / 10;
+        pushText(X0 + mm, calY - 2.45, cmVal === 5 ? '5 cm' : String(cmVal), 1.8, calColor, cmVal === 0 ? 'start' : 'middle');
+      }
     }
-    pushText(X0 + 52, calY - 0.3, AW < 130 ? '50 mm' : '50 mm scale check (print at 100%)', 2.4, calColor);
+    pushText(X0 + 53, calY - 0.3, AW < 130 ? '50 mm' : '50 mm scale check (print at 100%)', 2.35, calColor);
 
-    // 1 inch (25.4 mm) imperial calibration ruler (right)
+    // 1 inch (25.4 mm) precision imperial calibration ruler (right): 1/8" / 1/4" / 1/2" / 1" ticks
     const ix = X1 - 25.4;
     pushLine(ix, calY, X1, calY, 0.3, calColor);
-    pushLine(ix, calY - 1.8, ix, calY, 0.3, calColor);
-    pushLine(ix + 12.7, calY - 1.2, ix + 12.7, calY, 0.25, calColor);
-    pushLine(X1, calY - 1.8, X1, calY, 0.3, calColor);
-    pushText(ix - 2, calY - 0.3, '1 in', 2.4, calColor, 'end');
+    for (let k = 0; k <= 8; k++) {
+      const tx = ix + (k * 25.4) / 8;
+      const isWhole = k === 0 || k === 8;
+      const isHalf = k === 4;
+      const isQuarter = k === 2 || k === 6;
+      const tickH = isWhole ? 2.1 : isHalf ? 1.65 : isQuarter ? 1.25 : 0.8;
+      const tickW = isWhole ? 0.3 : isHalf ? 0.24 : isQuarter ? 0.18 : 0.14;
+      pushLine(tx, calY - tickH, tx, calY, tickW, isWhole || isHalf || isQuarter ? calColor : subTickColor);
+      if (k === 0) pushText(tx, calY - 2.45, '0', 1.8, calColor, 'start');
+      else if (k === 4) pushText(tx, calY - 2.45, '1/2', 1.65, calColor, 'middle');
+      else if (k === 8) pushText(tx, calY - 2.45, '1"', 1.8, calColor, 'end');
+    }
+    pushText(ix - 2, calY - 0.3, '1 in', 2.35, calColor, 'end');
   }
 
   return {

@@ -112,19 +112,25 @@ export default function TeacherWorksheetsPage() {
 
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-semibold">
               <Link href="/multiplication-chart" className="text-blue-600 hover:underline">
-                Printable Multiplication Chart (1–20 + Quiz) →
+                Printable Multiplication Chart (0–20 + Bookmarks) →
+              </Link>
+              <Link href="/printable-ruler" className="text-blue-600 hover:underline">
+                1:1 Printable Ruler &amp; 180° Protractor →
+              </Link>
+              <Link href="/hundreds-chart" className="text-blue-600 hover:underline">
+                Hundreds Chart (1–100 &amp; 1–120) →
+              </Link>
+              <Link href="/number-line" className="text-blue-600 hover:underline">
+                Printable Number Line Strips →
+              </Link>
+              <Link href="/fraction-strips" className="text-blue-600 hover:underline">
+                Printable Fraction Wall &amp; Strips →
               </Link>
               <Link href="/coordinate-plane" className="text-blue-600 hover:underline">
                 Coordinate plane graph paper →
               </Link>
               <Link href="/guides/coordinate-plane-worksheets-for-teachers" className="text-blue-600 hover:underline">
                 Choosing coordinate worksheets (guide) →
-              </Link>
-              <Link href="/guides/how-to-print-graph-paper-at-actual-size" className="text-blue-600 hover:underline">
-                Print at actual size →
-              </Link>
-              <Link href="/centimeter-graph-paper" className="text-blue-600 hover:underline">
-                1 cm graph paper →
               </Link>
             </div>
           </div>

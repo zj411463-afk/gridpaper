@@ -894,4 +894,163 @@ test('multiplication chart engine: 100->21 magic filter, 2-Up/4-Up layouts, miss
   const missedDoc = await PDFDocument.load(missedBytes);
   assert.equal(missedDoc.getPageCount(), 2);
   assertPdfPrintScalingNone(missedDoc, 'multiplication-missed-facts');
+
+  // Include 0 (0-12 = 169 facts), typographic '×' corner, and 4-Strip Bookmarks layout
+  const stats0 = countRemainingFacts(12, [], false, true);
+  assert.equal(stats0.total, 169);
+  const sZero = buildMultiplicationChartScene({ ...DEFAULT_MULT_CONFIG, size: 12, includeZero: true });
+  assert.ok(sZero.commands.some((c) => c.kind === 'text' && c.text === '×'), 'Corner must use typographic ×');
+  assert.ok(sZero.commands.some((c) => c.kind === 'text' && c.text === '0'), 'Zero row/col must render 0');
+  const sBm = buildMultiplicationChartScene({ ...DEFAULT_MULT_CONFIG, layout: 'bookmarks', theme: 'rainbow' });
+  assert.ok(sBm.heightMm > sBm.widthMm, 'Bookmarks 4-strip sheet must be portrait');
+  const bmCutLines = sBm.commands.filter((c) => c.kind === 'line' && c.dashMm && Math.abs(c.x1 - c.x2) < 1e-6);
+  assert.equal(bmCutLines.length, 3, '4 bookmark strips require exactly 3 vertical cut lines');
+  const bmPdf = await generateVectorPdfBytes(sBm, 'Multiplication Bookmarks');
+  assertPdfPrintScalingNone(await PDFDocument.load(bmPdf), 'multiplication-bookmarks');
+});
+
+test('Wave 1 precision upgrades: vernier 1mm/1-8in calibration ticks, coord origin 0 halo, punch rings, and Q1 mystery pictures', async () => {
+  const { MYSTERY_PICTURES, buildMysteryPictureScenes } = require('../.tmp-test/index.js');
+
+  // Vernier calibration ticks: 51 vertical ticks on 50mm bar + 9 vertical ticks on 1-inch bar
+  const cal = buildGridScene({
+    styleId: 'square',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.8,
+    major: true,
+    header: false,
+    calibration: true,
+  });
+  const calVertTicks = cal.commands.filter(
+    (c) =>
+      c.kind === 'line' &&
+      Math.abs(c.x1 - c.x2) < 1e-6 &&
+      (c.color === '#475569' || c.color === '#64748B') &&
+      Math.abs(c.y2 - c.y1) <= 2.3,
+  );
+  assert.equal(calVertTicks.length, 60, `Expected 51 (1mm) + 9 (1/8") = 60 vernier ticks, got ${calVertTicks.length}`);
+
+  // Coordinate plane origin 0 + white halo rectangles
+  const c10 = buildGridScene({
+    styleId: 'coord10',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.8,
+    major: true,
+    header: false,
+  });
+  assert.ok(c10.commands.some((c) => c.kind === 'text' && c.text === '0'), 'coord10 must label origin 0');
+  assert.ok(c10.commands.some((c) => c.kind === 'rect' && c.fill === '#FFFFFF'), 'coord10 must include white label halos');
+
+  // US Letter 3-hole punch rings vs ISO A4 2-hole punch rings (and right-edge duplex mirror)
+  const us3 = buildGridScene({
+    styleId: 'square',
+    sizeMm: 6.35,
+    paper: 'letter',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.8,
+    major: true,
+    header: false,
+    bindingMargin: true,
+    bindingSide: 'left',
+  });
+  const usRings = us3.commands.filter((c) => c.kind === 'circle' && c.r === 3 && c.stroke === '#CBD5E1');
+  assert.equal(usRings.length, 3, 'US Letter binding margin must render 3 standard punch rings');
+  assert.ok(Math.abs(usRings[1].cy - usRings[0].cy - 107.95) < 0.01, 'US 3-hole spacing must be exact 107.95 mm (4.25 in)');
+
+  const a4Mirror = buildGridScene({
+    styleId: 'square',
+    sizeMm: 5,
+    paper: 'a4',
+    orient: 'p',
+    color: '#93C5FD',
+    weight: 0.8,
+    major: true,
+    header: false,
+    bindingMargin: true,
+    bindingSide: 'right',
+  });
+  const a4Rings = a4Mirror.commands.filter((c) => c.kind === 'circle' && c.r === 3 && c.stroke === '#CBD5E1');
+  assert.equal(a4Rings.length, 2, 'ISO A4 binding margin must render 2 ISO 838 punch rings');
+  assert.ok(Math.abs(a4Rings[1].cy - a4Rings[0].cy - 80) < 0.01, 'ISO 838 spacing must be exact 80 mm');
+  assert.ok(a4Rings[0].cx > 195, 'Right-side duplex binding must mirror punch rings to right edge');
+
+  // Quadrant 1 positive-only Mystery Pictures
+  const q1Pics = MYSTERY_PICTURES.filter((p) => p.quadrantMode === 'q1');
+  assert.ok(q1Pics.length >= 2, 'Must include at least 2 Quadrant 1 positive-only Mystery Pictures');
+  for (const p of q1Pics) {
+    for (const sh of p.shapes) {
+      for (const [x, y] of sh.points) {
+        assert.ok(x >= 0 && y >= 0, `Q1 picture ${p.id} must have strictly non-negative coords, got (${x}, ${y})`);
+      }
+    }
+    const { student, answer } = buildMysteryPictureScenes(p.id, 'letter');
+    const doc = await PDFDocument.load(await generateMultiPagePdfBytes([student, answer], p.name));
+    assert.equal(doc.getPageCount(), 2);
+    assertPdfPrintScalingNone(doc, `q1-mystery-${p.id}`);
+  }
+});
+
+test('Wave 2 precision tools: 1:1 Printable Ruler & 180° Protractor, Hundreds Chart, Number Line, and 240mm Fraction Wall', async () => {
+  const {
+    DEFAULT_RULER_CONFIG,
+    buildPrintableRulerScene,
+    DEFAULT_HUNDREDS_CONFIG,
+    buildHundredsChartScene,
+    isPrimeNumber,
+    DEFAULT_NUMBER_LINE_CONFIG,
+    buildNumberLineScene,
+    DEFAULT_FRACTION_STRIPS_CONFIG,
+    buildFractionStripsScene,
+  } = require('../.tmp-test/index.js');
+
+  // 1. Printable Ruler & 180° Protractor (all 3 modes + 85.60 mm credit-card verification box)
+  for (const mode of ['4up-dual', 'tape-12in', 'protractor-2up']) {
+    const scene = buildPrintableRulerScene({ ...DEFAULT_RULER_CONFIG, mode, paper: 'letter' });
+    const cardBox = scene.commands.find((c) => c.kind === 'rect' && Math.abs(c.w - 85.6) < 0.001);
+    assert.ok(cardBox, `${mode} must include exact 85.60 mm ISO ID-1 credit-card calibration check box`);
+    const svg = renderSceneToSvgDocument(scene);
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'));
+    const bytes = await generateVectorPdfBytes(scene, `Ruler ${mode}`);
+    const doc = await PDFDocument.load(bytes);
+    assertPdfPrintScalingNone(doc, `ruler-${mode}`);
+  }
+
+  // 2. Hundreds Chart (1-100, 1-120, Primes highlighter, and 2-page Fill-in Quiz + Answer Key)
+  assert.equal(isPrimeNumber(2), true);
+  assert.equal(isPrimeNumber(97), true);
+  assert.equal(isPrimeNumber(1), false);
+  assert.equal(isPrimeNumber(100), false);
+  const h120 = buildHundredsChartScene({ ...DEFAULT_HUNDREDS_CONFIG, maxNum: 120, skipHighlight: 'primes' });
+  assert.ok(h120.commands.some((c) => c.kind === 'text' && c.text === '120'), '1-120 chart must include 120');
+  const hQuiz = buildHundredsChartScene({ ...DEFAULT_HUNDREDS_CONFIG, mode: 'quiz', quizMissingPct: 50 }, { isAnswerKey: false });
+  const hKey = buildHundredsChartScene({ ...DEFAULT_HUNDREDS_CONFIG, mode: 'quiz', quizMissingPct: 50 }, { isAnswerKey: true });
+  const hDoc = await PDFDocument.load(await generateMultiPagePdfBytes([hQuiz, hKey], 'Hundreds Quiz'));
+  assert.equal(hDoc.getPageCount(), 2);
+  assertPdfPrintScalingNone(hDoc, 'hundreds-quiz-2p');
+
+  // 3. Number Line (integers, negatives with blue 0 dot, fractions, blank)
+  for (const preset of ['0-20', '-20-20', 'frac-8', 'frac-10', 'blank']) {
+    const nl = buildNumberLineScene({ ...DEFAULT_NUMBER_LINE_CONFIG, preset, linesPerPage: 6 });
+    assert.ok(nl.commands.length > 30, `Number line ${preset} too sparse`);
+    const doc = await PDFDocument.load(await generateVectorPdfBytes(nl, `NumberLine ${preset}`));
+    assertPdfPrintScalingNone(doc, `number-line-${preset}`);
+  }
+
+  // 4. Fraction Wall / Strips (exact 240.0000 mm alignment across all 9 denominators)
+  for (const mode of ['color', 'decimals', 'bw', 'blank']) {
+    const fs = buildFractionStripsScene({ ...DEFAULT_FRACTION_STRIPS_CONFIG, mode, paper: 'letter' });
+    const wholeRect = fs.commands.find((c) => c.kind === 'rect' && Math.abs(c.w - 240) < 0.0001);
+    const twelfthRects = fs.commands.filter((c) => c.kind === 'rect' && Math.abs(c.w - 20) < 0.0001);
+    assert.ok(wholeRect, `Fraction wall (${mode}) must have exact 240.0000 mm 1 Whole bar`);
+    assert.equal(twelfthRects.length, 12, `Fraction wall (${mode}) must have 12 exact 20.0000 mm twelfth tiles`);
+    const doc = await PDFDocument.load(await generateVectorPdfBytes(fs, `Fractions ${mode}`));
+    assertPdfPrintScalingNone(doc, `fraction-strips-${mode}`);
+  }
 });

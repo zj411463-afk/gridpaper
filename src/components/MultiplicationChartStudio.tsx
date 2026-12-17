@@ -95,6 +95,19 @@ function LayoutIcon({ layout }: { layout: ChartLayout }) {
       </span>
     );
   }
+  if (layout === 'bookmarks') {
+    return (
+      <span
+        className="inline-grid h-3.5 w-3.5 grid-cols-4 gap-[1px] rounded-[2px] border border-current p-[1px] opacity-80"
+        aria-hidden="true"
+      >
+        <span className="bg-current/35" />
+        <span className="bg-current/35" />
+        <span className="bg-current/35" />
+        <span className="bg-current/35" />
+      </span>
+    );
+  }
   return (
     <span
       className="inline-grid h-3.5 w-3 grid-cols-2 grid-rows-2 gap-[1px] rounded-[2px] border border-current p-[1px] opacity-80"
@@ -148,8 +161,8 @@ export function MultiplicationChartStudio() {
   const missedSet = useMemo(() => new Set(config.missedFacts), [config.missedFacts]);
   const correctSet = useMemo(() => new Set(correctKeys), [correctKeys]);
   const stats = useMemo(
-    () => countRemainingFacts(config.size, config.masteredFactors, config.hideMirror),
-    [config.size, config.masteredFactors, config.hideMirror],
+    () => countRemainingFacts(config.size, config.masteredFactors, config.hideMirror, Boolean(config.includeZero)),
+    [config.size, config.masteredFactors, config.hideMirror, config.includeZero],
   );
 
   const isMagicFilterActive =
@@ -714,7 +727,7 @@ export function MultiplicationChartStudio() {
                   <div className="mb-1.5 flex items-center justify-between">
                     <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">Chart Size</span>
                     <span className="text-[11px] font-medium text-slate-400">
-                      {config.size * config.size} total cells
+                      {stats.total} total cells
                     </span>
                   </div>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -808,12 +821,13 @@ export function MultiplicationChartStudio() {
                   <div className="mb-1.5 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                     Page Layout
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
                         ['full', 'Full Page'],
                         ['2up', '2-Up Half'],
                         ['4up', '4-Up Mini'],
+                        ['bookmarks', 'Bookmarks (4)'],
                       ] as [ChartLayout, string][]
                     ).map(([l, label]) => (
                       <button
@@ -928,6 +942,15 @@ export function MultiplicationChartStudio() {
                 </div>
 
                 <div className="mt-3 space-y-1.5 text-[12px] text-slate-700">
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(config.includeZero)}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, includeZero: e.target.checked }))}
+                      className="rounded border-slate-300 text-blue-600"
+                    />
+                    <span>Include 0 Row &amp; Column (0–{config.size} Zero Facts)</span>
+                  </label>
                   <label className="flex cursor-pointer items-center gap-2">
                     <input
                       type="checkbox"
@@ -1088,7 +1111,13 @@ export function MultiplicationChartStudio() {
                   </div>
                 ) : (
                   <span className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-[12px] font-bold text-slate-700 shadow-2xs">
-                    Exact {config.layout === '2up' ? '2-Up Half-Page' : '4-Up Mini Desk Cards'} Print Preview
+                    Exact{' '}
+                    {config.layout === '2up'
+                      ? '2-Up Half-Page'
+                      : config.layout === 'bookmarks'
+                        ? '4-Strip Cut-Out Bookmarks'
+                        : '4-Up Mini Desk Cards'}{' '}
+                    Print Preview
                   </span>
                 )}
 
@@ -1154,7 +1183,7 @@ export function MultiplicationChartStudio() {
                       </div>
                     ) : null}
                     <div className="mb-3.5 text-center text-[15.5px] font-extrabold tracking-tight text-slate-900">
-                      {config.size} × {config.size}{' '}
+                      {config.includeZero ? `0–${config.size}` : `${config.size} × ${config.size}`}{' '}
                       {config.mode === 'blank'
                         ? 'Blank Multiplication Chart'
                         : config.mode === 'quiz'
@@ -1169,8 +1198,11 @@ export function MultiplicationChartStudio() {
                             <th className="aspect-square border border-slate-900 bg-slate-900 p-0 text-[11px] font-extrabold text-white">
                               ×
                             </th>
-                            {Array.from({ length: config.size }, (_, idx) => idx + 1).map((c) => {
-                              const inArea = previewMode === 'interactive' && c <= hoveredCell.c;
+                            {Array.from(
+                              { length: config.includeZero ? config.size + 1 : config.size },
+                              (_, idx) => (config.includeZero ? idx : idx + 1),
+                            ).map((c) => {
+                              const inArea = previewMode === 'interactive' && c > 0 && c <= hoveredCell.c;
                               return (
                                 <th
                                   key={c}
@@ -1197,20 +1229,26 @@ export function MultiplicationChartStudio() {
                           </tr>
                         </thead>
                         <tbody>
-                          {Array.from({ length: config.size }, (_, rIdx) => rIdx + 1).map((r) => {
+                          {Array.from(
+                            { length: config.includeZero ? config.size + 1 : config.size },
+                            (_, rIdx) => (config.includeZero ? rIdx : rIdx + 1),
+                          ).map((r) => {
                             const isFracNum = previewMode === 'fractions' && r === activeFractionPair[0];
                             const isFracDen = previewMode === 'fractions' && r === activeFractionPair[1];
                             return (
                               <tr key={r}>
                                 <th
                                   onClick={() => {
+                                    if (r === 0) return;
                                     if (previewMode === 'fractions') handleFractionRowPick(r);
                                     else toggleFactor(r);
                                   }}
                                   title={
-                                    previewMode === 'fractions'
-                                      ? `Compare Row ${r} in Equivalent Fractions`
-                                      : `Toggle Row ×${r} mastered`
+                                    r === 0
+                                      ? 'Zero Property row (0 × n = 0)'
+                                      : previewMode === 'fractions'
+                                        ? `Compare Row ${r} in Equivalent Fractions`
+                                        : `Toggle Row ×${r} mastered`
                                   }
                                   className={`cursor-pointer border border-slate-700/80 py-1.5 font-extrabold text-white transition-colors ${
                                     config.size >= 20
@@ -1234,13 +1272,20 @@ export function MultiplicationChartStudio() {
                                 >
                                   {r}
                                 </th>
-                                {Array.from({ length: config.size }, (_, cIdx) => cIdx + 1).map((c) => {
+                                {Array.from(
+                                  { length: config.includeZero ? config.size + 1 : config.size },
+                                  (_, cIdx) => (config.includeZero ? cIdx : cIdx + 1),
+                                ).map((c) => {
                                   const hiddenMirror = config.hideMirror && c > r;
                                   const mastered = isCellMastered(r, c, masteredSet);
                                   const isMissed = missedSet.has(factKey(r, c)) || missedSet.has(factKey(c, r));
                                   const blank = isQuizBlankCell(r, c, effectiveConfig, masteredSet, missedSet, false);
                                   const inArea =
-                                    previewMode === 'interactive' && r <= hoveredCell.r && c <= hoveredCell.c;
+                                    previewMode === 'interactive' &&
+                                    r > 0 &&
+                                    c > 0 &&
+                                    r <= hoveredCell.r &&
+                                    c <= hoveredCell.c;
                                   const isExact =
                                     previewMode === 'interactive' && r === hoveredCell.r && c === hoveredCell.c;
 
@@ -1253,6 +1298,7 @@ export function MultiplicationChartStudio() {
                                   else if (inArea) cellBg = 'bg-blue-100/90 text-blue-950 font-semibold';
                                   else if (isMissed) cellBg = 'bg-rose-100 font-extrabold text-rose-800';
                                   else if (mastered) cellBg = 'bg-slate-100/80 text-slate-300';
+                                  else if (r === 0 || c === 0) cellBg = 'bg-slate-100/85 text-slate-500 font-medium';
                                   else if (config.highlightSquares && r === c)
                                     cellBg =
                                       config.theme === 'bw'

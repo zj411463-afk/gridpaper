@@ -47,8 +47,10 @@ export function MysteryPictureSection() {
               Coordinate Plane Mystery Picture Worksheets (With Answer Key)
             </h2>
             <p className="mt-1.5 max-w-[680px] text-[14.5px] leading-relaxed text-slate-600">
-              Ready-to-print 4-quadrant plotting activities: <strong>Page 1</strong> gives students the numbered -10 to
-              10 coordinate plane and ordered pairs list; <strong>Page 2</strong> is the plotted Teacher Answer Key.
+              Ready-to-print <strong>4-Quadrant (-10 to 10)</strong> and{' '}
+              <strong>Quadrant 1 Positive-Only (0 to 15)</strong> plotting activities: <strong>Page 1</strong> gives
+              students the numbered coordinate plane and ordered pairs list; <strong>Page 2</strong> is the plotted
+              Teacher Answer Key.
             </p>
           </div>
 
@@ -81,8 +83,13 @@ export function MysteryPictureSection() {
                         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                     }`}
                   >
-                    <span className="text-[13.5px] font-bold">{m.name}</span>
-                    <span className="text-[11.5px] text-slate-500">{m.difficulty}</span>
+                    <span className="flex items-center gap-2 text-[13.5px] font-bold">
+                      <span>{m.name}</span>
+                    </span>
+                    <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                      {m.quadrantMode === 'q1' ? 'Q1 · ' : '4Q · '}
+                      {m.difficulty}
+                    </span>
                   </button>
                 ))}
               </div>
