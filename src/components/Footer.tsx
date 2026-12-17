@@ -87,6 +87,7 @@ export function Footer() {
               <li><Link href="/kindle-scribe-templates" className="hover:text-blue-600">Kindle Scribe Hyperlinked PDF</Link></li>
               <li><Link href="/goodnotes-templates" className="hover:text-blue-600">GoodNotes &amp; iPad Notebook PDF</Link></li>
               <li><Link href="/teacher-worksheets" className="font-semibold text-blue-600 hover:underline">Teacher Math &amp; Trig Studio</Link></li>
+              <li><Link href="/multiplication-chart" className="font-semibold text-amber-700 hover:underline">Multiplication Chart (1–20 PDF)</Link></li>
               <li><Link href="/battle-map-poster" className="font-semibold text-emerald-700 hover:underline">D&amp;D Battle Map &amp; Poster Tiling</Link></li>
               <li><Link href="/online-graph-paper" className="font-semibold text-violet-700 hover:underline">Online Graph Paper Board</Link></li>
               <li><Link href="/#library" className="hover:text-blue-600">Browse All {STYLES.length} Templates</Link></li>

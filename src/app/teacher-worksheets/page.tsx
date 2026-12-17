@@ -111,6 +111,9 @@ export default function TeacherWorksheetsPage() {
             </div>
 
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-semibold">
+              <Link href="/multiplication-chart" className="text-blue-600 hover:underline">
+                Printable Multiplication Chart (1–20 + Quiz) →
+              </Link>
               <Link href="/coordinate-plane" className="text-blue-600 hover:underline">
                 Coordinate plane graph paper →
               </Link>

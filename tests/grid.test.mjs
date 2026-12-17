@@ -852,3 +852,46 @@ test('all Mystery Picture worksheets generate valid 2-page PDFs (Student + Answe
     assertPdfPrintScalingNone(doc, `mystery-${pic.id}`);
   }
 });
+
+test('multiplication chart engine: 100->21 magic filter, 2-Up/4-Up layouts, missed-facts 2p PDF, and 6-page bundle', async () => {
+  const {
+    DEFAULT_MULT_CONFIG,
+    countRemainingFacts,
+    buildMultiplicationChartScene,
+    buildMultiplicationBundleScenes,
+    buildMissedFactsWorksheetScenes,
+  } = require('../.tmp-test/index.js');
+
+  const stats10 = countRemainingFacts(10, [1, 2, 5, 10], true);
+  assert.equal(stats10.total, 100);
+  assert.equal(stats10.remaining, 21);
+  assert.equal(stats10.eliminatedPct, 79);
+
+  const stats12 = countRemainingFacts(12, [1, 2, 5, 10], true);
+  assert.equal(stats12.total, 144);
+  assert.equal(stats12.remaining, 36);
+  assert.equal(stats12.eliminatedPct, 75);
+
+  // Verify 2-Up landscape, 4-Up portrait, 20x20, and Equivalent Fractions
+  const s2up = buildMultiplicationChartScene({ ...DEFAULT_MULT_CONFIG, layout: '2up', theme: 'zebra' });
+  assert.ok(s2up.widthMm > s2up.heightMm, '2-Up half-page must be landscape');
+  const s4up = buildMultiplicationChartScene({ ...DEFAULT_MULT_CONFIG, layout: '4up', size: 12 });
+  assert.ok(s4up.heightMm > s4up.widthMm, '4-Up desk cards must be portrait');
+  const s20 = buildMultiplicationChartScene({ ...DEFAULT_MULT_CONFIG, size: 20, fractionRows: [2, 3] });
+  assert.ok(s20.commands.length > 400);
+
+  // 6-Page Classroom Bundle PDF
+  const bundleScenes = buildMultiplicationBundleScenes('letter');
+  assert.equal(bundleScenes.length, 6);
+  const bundleBytes = await generateMultiPagePdfBytes(bundleScenes, 'Multiplication 6-Page Bundle');
+  const bundleDoc = await PDFDocument.load(bundleBytes);
+  assert.equal(bundleDoc.getPageCount(), 6);
+  assertPdfPrintScalingNone(bundleDoc, 'multiplication-6page-bundle');
+
+  // Missed-Facts 2-Page Custom Practice PDF (+ Answer Key)
+  const { student, answer } = buildMissedFactsWorksheetScenes(['7x8', '6x7', '8x9'], 12, 'a4');
+  const missedBytes = await generateMultiPagePdfBytes([student, answer], 'Missed Facts Practice');
+  const missedDoc = await PDFDocument.load(missedBytes);
+  assert.equal(missedDoc.getPageCount(), 2);
+  assertPdfPrintScalingNone(missedDoc, 'multiplication-missed-facts');
+});

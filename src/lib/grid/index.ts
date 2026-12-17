@@ -5,3 +5,4 @@ export * from './svg';
 export * from './png';
 export * from './download';
 export * from './mysteryPictures';
+export * from './multiplicationChart';
