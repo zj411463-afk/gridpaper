@@ -698,6 +698,7 @@ export function MultiplicationChartStudio() {
                     onClick={() => {
                       setConfig((prev) => ({ ...prev, mode: m }));
                       setQuizPreviewKey(false);
+                      if (m !== 'completed' && previewMode === 'fractions') setPreviewMode('interactive');
                     }}
                     className={`cursor-pointer rounded-lg border py-1.5 text-[12.5px] font-bold transition ${
                       config.mode === m
@@ -757,7 +758,10 @@ export function MultiplicationChartStudio() {
                   <button
                     key={l}
                     type="button"
-                    onClick={() => setConfig((prev) => ({ ...prev, layout: l }))}
+                    onClick={() => {
+                      setConfig((prev) => ({ ...prev, layout: l }));
+                      if (l !== 'full' && previewMode === 'fractions') setPreviewMode('interactive');
+                    }}
                     className={`cursor-pointer rounded-lg border py-1.5 text-[12px] font-bold transition ${
                       config.layout === l
                         ? 'border-slate-900 bg-slate-900 text-white'
@@ -805,8 +809,8 @@ export function MultiplicationChartStudio() {
                   <Sparkles className="h-3.5 w-3.5 text-amber-600" />
                   Shrink the Chart (Hide Mastered)
                 </span>
-                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200">
-                  {stats.remaining} of {stats.total} left
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200">
+                  {stats.remaining}/{stats.total} left
                   {stats.eliminatedPct > 0 ? ` (-${stats.eliminatedPct}%)` : ''}
                 </span>
               </div>
