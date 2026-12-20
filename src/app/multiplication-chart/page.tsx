@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     title: 'Free Printable Multiplication Chart Generator (1–20 PDF) | MMGrid',
     description:
       'Customize 10×10 to 20×20 times tables, blank quizzes with Answer Keys, 4-Up mini desk cards, or download the 6-Page Classroom Bundle PDF. CC0 free, zero watermark.',
-    images: ['/previews/quarter-inch-graph-paper-8.5x11.png'],
+    images: ['/previews/printable-multiplication-chart-12x12-pdf.png'],
   },
 };
 
@@ -86,15 +86,33 @@ export default function MultiplicationChartPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7 print:hidden">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              More than a static times table: built for real math fluency
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              Traditional printable multiplication chart sites hand you dozens of fixed static PDFs—forcing parents and
-              teachers to hunt through 30+ links just to find a half-page notebook insert, a blank quiz with an answer
-              key, or a color-coded chart for visual tracking. MMGrid generates crisp, exact-scale vector PDFs tailored
-              to your student&apos;s exact progress in seconds.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_210px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+                  More than a static times table: built for real math fluency
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  Traditional printable multiplication chart sites hand you dozens of fixed static PDFs—forcing parents and
+                  teachers to hunt through 30+ links just to find a half-page notebook insert, a blank quiz with an answer
+                  key, or a color-coded chart for visual tracking. MMGrid generates crisp, exact-scale vector PDFs tailored
+                  to your student&apos;s exact progress in seconds.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[210px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/printable-multiplication-chart-12x12-pdf.png"
+                  alt="Free printable 12x12 rainbow multiplication chart PDF with highlighted perfect squares preview"
+                  width={210}
+                  height={272}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  12×12 Multiplication Chart · Vector PDF
+                </figcaption>
+              </figure>
+            </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-3">
               <div className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-4">

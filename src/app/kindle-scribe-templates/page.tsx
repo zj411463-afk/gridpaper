@@ -8,14 +8,14 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Free Kindle Scribe Templates PDF – Hyperlinked Notebooks | MMGrid',
   description:
-    'Create free hyperlinked Kindle Scribe PDF notebooks (155×207 mm, 300 PPI) with clickable tabs, Master Index, 5mm dot grid, square grid & Cornell notes.',
+    'Download free hyperlinked Kindle Scribe PDF notebook templates (155×207 mm, 300 PPI) with clickable tabs, 5 mm dot grid, square & Cornell notes. Send to Kindle ready, no sign-up.',
   alternates: { canonical: '/kindle-scribe-templates' },
   robots: { index: true, follow: true },
   openGraph: {
     title: 'Free Kindle Scribe Hyperlinked Templates PDF | MMGrid',
     description:
       'Build custom hyperlinked dot-grid, graph & Cornell PDF notebooks sized natively for Amazon Kindle Scribe. Send to Kindle ready, 100% free.',
-    images: ['/previews/dot-grid-paper-5mm.png'],
+    images: ['/previews/kindle-scribe-hyperlinked-templates-pdf.png'],
   },
 };
 
@@ -61,6 +61,15 @@ export default function KindleScribeTemplatesPage() {
     })),
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Kindle Scribe Templates', item: `${SITE_URL}/kindle-scribe-templates` },
+    ],
+  };
+
   return (
     <>
       <Navbar active="eink-notebook" />
@@ -73,15 +82,33 @@ export default function KindleScribeTemplatesPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              How to use hyperlinked PDF templates on Kindle Scribe
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              Kindle Scribe&apos;s built-in notebook templates can&apos;t include multi-section clickable tabs or custom
-              subject indexes. By generating a custom hyperlinked PDF sized to 155 × 207 mm and sending it through
-              Amazon&apos;s <strong>Send to Kindle</strong> service, you get a single organized project book, bullet
-              journal, or STEM workbook with instant one-tap tab navigation.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_220px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+                  How to use hyperlinked PDF templates on Kindle Scribe
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  Kindle Scribe&apos;s built-in notebook templates can&apos;t include multi-section clickable tabs or custom
+                  subject indexes. By generating a custom hyperlinked PDF sized to 155 × 207 mm and sending it through
+                  Amazon&apos;s <strong>Send to Kindle</strong> service, you get a single organized project book, bullet
+                  journal, or STEM workbook with instant one-tap tab navigation.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[220px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/kindle-scribe-hyperlinked-templates-pdf.png"
+                  alt="Free Kindle Scribe hyperlinked notebook template PDF preview with clickable side tabs and Cornell notes grid"
+                  width={220}
+                  height={293}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  Kindle Scribe · 155×207 mm Hyperlinked PDF
+                </figcaption>
+              </figure>
+            </div>
 
             <ol className="mt-5 list-decimal space-y-2 pl-5 text-[14.5px] leading-relaxed text-slate-600">
               <li>
@@ -128,6 +155,7 @@ export default function KindleScribeTemplatesPage() {
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </>
   );
 }

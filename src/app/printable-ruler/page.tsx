@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     title: 'Free Printable Ruler & 180° Protractor PDF (Actual Size) | MMGrid',
     description:
       'Exact 1:1 scale printable rulers (1/16" & 1 mm), 12-inch tape-together ruler, and 2-Up 180° protractors with credit-card scale verification. Zero watermark, CC0 free.',
-    images: ['/previews/millimeter-graph-paper-a4.png'],
+    images: ['/previews/printable-ruler-actual-size-pdf.png'],
   },
 };
 
@@ -86,15 +86,33 @@ export default function PrintableRulerPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7 print:hidden">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              Engineered to exact physical millimeters—no blurry scans, no scale drift
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              Many online printable rulers are recycled low-DPI images that stretch slightly between US Letter and A4
-              printers. MMGrid draws every 1/16-inch tick (1.5875 mm), every 1-millimeter line, and every 1-degree
-              protractor chord directly in vector PDF points (72 pt = 25.4 mm) with ISO{' '}
-              <code>/PrintScaling /None</code> locked in.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_260px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+                  Engineered to exact physical millimeters—no blurry scans, no scale drift
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  Many online printable rulers are recycled low-DPI images that stretch slightly between US Letter and A4
+                  printers. MMGrid draws every 1/16-inch tick (1.5875 mm), every 1-millimeter line, and every 1-degree
+                  protractor chord directly in vector PDF points (72 pt = 25.4 mm) with ISO{' '}
+                  <code>/PrintScaling /None</code> locked in.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[260px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/printable-ruler-actual-size-pdf.png"
+                  alt="Free 1:1 actual size printable ruler PDF with 1/16 inch, 1 mm metric ticks, and 85.60 mm credit card scale check"
+                  width={260}
+                  height={201}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  4-Up Dual Ruler · Exact 1:1 Scale PDF
+                </figcaption>
+              </figure>
+            </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-3">
               <div className="rounded-xl border border-blue-200/80 bg-blue-50/40 p-4">
@@ -143,7 +161,7 @@ export default function PrintableRulerPage() {
               <Link href="/unit-circle-worksheet" className="text-blue-600 hover:underline">
                 Unit Circle &amp; Angles Worksheet →
               </Link>
-              <Link href="/guides/print-graph-paper-actual-size" className="text-blue-600 hover:underline">
+              <Link href="/guides/how-to-print-graph-paper-at-actual-size" className="text-blue-600 hover:underline">
                 How to Print at 100% Actual Size →
               </Link>
             </div>

@@ -8,7 +8,7 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Papel Cuadriculado para Imprimir (PDF A4) – 5mm y 1cm | MMGrid',
   description:
-    'Descarga gratis papel cuadriculado y milimetrado para imprimir en PDF (A4, A5 y Carta) con cuadros exactos de 5 mm, 1 cm, 2 mm y 1 mm. Sin marca de agua.',
+    'Descarga gratis al instante papel cuadriculado y milimetrado en PDF (A4, A5 y Carta) con cuadros exactos de 5 mm, 1 cm, 2 mm y 1 mm a escala 100 %. Sin registro ni marca de agua.',
   alternates: {
     canonical: '/es/papel-cuadriculado',
     languages: {
@@ -20,6 +20,12 @@ export const metadata: Metadata = {
     },
   },
   robots: { index: true, follow: true },
+  openGraph: {
+    title: 'Papel Cuadriculado y Milimetrado para Imprimir (PDF Gratis A4) | MMGrid',
+    description:
+      'Hojas cuadriculadas de 5 mm, 1 cm y papel milimetrado en PDF vectorial exacto para imprimir en A4 o Carta sin marca de agua.',
+    images: ['/previews/papel-cuadriculado-5mm-a4-pdf.png'],
+  },
 };
 
 const ES_FAQ = [
@@ -34,6 +40,38 @@ const ES_FAQ = [
 ];
 
 export default function SpanishGraphPaperPage() {
+  const appSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'MMGrid Generador de Papel Cuadriculado y Milimetrado PDF (A4)',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    inLanguage: 'es',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    url: `${SITE_URL}/es/papel-cuadriculado`,
+    description:
+      'Generador gratuito de hojas cuadriculadas (5 mm, 1 cm) y papel milimetrado (1 mm, 2 mm) en PDF vectorial a escala exacta 100 %.',
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: ES_FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Papel Cuadriculado (PDF A4)', item: `${SITE_URL}/es/papel-cuadriculado` },
+    ],
+  };
+
   return (
     <>
       <Navbar />
@@ -64,14 +102,32 @@ export default function SpanishGraphPaperPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold text-slate-900">
-              Guía rápida: cuadrícula de 5 mm, 1 cm y papel milimetrado
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              La cuadrícula de <strong>5 mm en A4</strong> es el estándar para matemáticas, física y apuntes escolares.
-              Elige <strong>1 cm</strong> para primaria, geometría o planos sencillos, y{' '}
-              <strong>papel milimetrado (1 mm / 2 mm)</strong> para gráficas de laboratorio e ingeniería.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_200px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold text-slate-900">
+                  Guía rápida: cuadrícula de 5 mm, 1 cm y papel milimetrado
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  La cuadrícula de <strong>5 mm en A4</strong> es el estándar para matemáticas, física y apuntes escolares.
+                  Elige <strong>1 cm</strong> para primaria, geometría o planos sencillos, y{' '}
+                  <strong>papel milimetrado (1 mm / 2 mm)</strong> para gráficas de laboratorio e ingeniería.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[200px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/papel-cuadriculado-5mm-a4-pdf.png"
+                  alt="Papel cuadriculado 5 mm A4 para imprimir gratis en PDF vista previa"
+                  width={200}
+                  height={283}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  Cuadrícula 5 mm · A4 (Escala 100 %)
+                </figcaption>
+              </figure>
+            </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {ES_FAQ.map((f) => (
                 <div key={f.q} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
@@ -98,6 +154,9 @@ export default function SpanishGraphPaperPage() {
         </section>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </>
   );
 }

@@ -1054,3 +1054,46 @@ test('Wave 2 precision tools: 1:1 Printable Ruler & 180° Protractor, Hundreds C
     assertPdfPrintScalingNone(doc, `fraction-strips-${mode}`);
   }
 });
+
+test('SEO integrity guard: zero 404 /previews/*.png references and zero broken /guides/* internal links across src/', async () => {
+  const { readdirSync } = await import('node:fs');
+  const root = process.cwd();
+  const srcRoot = path.join(root, 'src');
+  const files = [];
+  const walk = (dir) => {
+    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(ent.name)) files.push(full);
+    }
+  };
+  walk(srcRoot);
+
+  // Extract valid guide slugs from src/lib/guides.ts
+  const guidesSrc = readFileSync(path.join(srcRoot, 'lib', 'guides.ts'), 'utf8');
+  const validGuideSlugs = new Set([...guidesSrc.matchAll(/slug:\s*'([^']+)'/g)].map((m) => m[1]));
+  assert.ok(validGuideSlugs.size >= 7, 'Expected at least 7 guides');
+
+  let checkedPreviews = 0;
+  let checkedGuides = 0;
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8');
+    for (const m of text.matchAll(/\/previews\/([a-zA-Z0-9._-]+\.png)/g)) {
+      const rel = path.join('public', 'previews', m[1]);
+      const full = path.join(root, rel);
+      assert.ok(existsSync(full), `Broken preview PNG reference /previews/${m[1]} in ${path.relative(root, f)}`);
+      const magic = readFileSync(full).subarray(0, 8);
+      assert.deepEqual([...magic], [137, 80, 78, 71, 13, 10, 26, 10], `Invalid PNG signature in ${rel}`);
+      checkedPreviews++;
+    }
+    for (const m of text.matchAll(/href="\/guides\/([a-z0-9-]+)"/g)) {
+      assert.ok(
+        validGuideSlugs.has(m[1]),
+        `Broken internal guide link /guides/${m[1]} in ${path.relative(root, f)}`,
+      );
+      checkedGuides++;
+    }
+  }
+  assert.ok(checkedPreviews >= 20, `Expected >=20 verified preview PNG refs, found ${checkedPreviews}`);
+  assert.ok(checkedGuides >= 8, `Expected >=8 verified guide links, found ${checkedGuides}`);
+});

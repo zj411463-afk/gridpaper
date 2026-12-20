@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     title: 'Free Printable Fraction Strips & Fraction Wall PDF (1 to 1/12) | MMGrid',
     description:
       'Exact 240 mm aligned cut-out fraction manipulatives (1, 1/2, 1/3, 1/4, 1/5, 1/6, 1/8, 1/10, 1/12) with Color, B&W, Blank, and Decimals & % versions. Free CC0.',
-    images: ['/previews/quarter-inch-graph-paper-8.5x11.png'],
+    images: ['/previews/printable-fraction-strips-wall-pdf.png'],
   },
 };
 
@@ -86,15 +86,33 @@ export default function FractionStripsPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7 print:hidden">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              Hands-on fraction manipulatives aligned to the exact millimeter
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              Plastic classroom fraction tiles are pricey and easy to lose. MMGrid lets teachers and homeschool parents
-              print crisp, proportional paper fraction bars anytime—in pastel color for reference binders, B&amp;W
-              color-in sheets for copier-friendly lessons, blank walls for quizzes, or combined Fraction + Decimal + %
-              strips for upper elementary math.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_260px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+                  Hands-on fraction manipulatives aligned to the exact millimeter
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  Plastic classroom fraction tiles are pricey and easy to lose. MMGrid lets teachers and homeschool parents
+                  print crisp, proportional paper fraction bars anytime—in pastel color for reference binders, B&amp;W
+                  color-in sheets for copier-friendly lessons, blank walls for quizzes, or combined Fraction + Decimal + %
+                  strips for upper elementary math.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[260px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/printable-fraction-strips-wall-pdf.png"
+                  alt="Free printable color fraction wall and cut-out fraction strips 1 whole to 1/12 PDF preview"
+                  width={260}
+                  height={201}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  240 mm Aligned Fraction Wall (1 to 1/12)
+                </figcaption>
+              </figure>
+            </div>
 
             <h2 className="mt-8 text-[20px] font-extrabold tracking-tight text-slate-900">
               Printable Fraction Strips FAQ

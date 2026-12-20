@@ -8,7 +8,7 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Kariertes Papier zum Ausdrucken (PDF A4) – 5mm, 1cm & 1mm | MMGrid',
   description:
-    'Kostenlos kariertes Papier (5 mm Rechenkästchen, 1 cm, 2 mm & 1 mm Millimeterpapier) im exakten DIN-A4-Maßstab als PDF ohne Wasserzeichen ausdrucken.',
+    'Sofort kostenlos kariertes Papier (5 mm Rechenkästchen, 1 cm, 2 mm & 1 mm Millimeterpapier) im exakten DIN-A4-Maßstab als Vektor-PDF ohne Anmeldung & ohne Wasserzeichen drucken.',
   alternates: {
     canonical: '/de/kariertes-papier',
     languages: {
@@ -20,6 +20,12 @@ export const metadata: Metadata = {
     },
   },
   robots: { index: true, follow: true },
+  openGraph: {
+    title: 'Kariertes Papier zum Ausdrucken (PDF A4 – 5mm, 1cm & 1mm) | MMGrid',
+    description:
+      'Maßstabsgetreues kariertes Rechenpapier (5 mm), 1-cm-Kästchen und Millimeterpapier für DIN A4 als kostenloses Vektor-PDF ohne Wasserzeichen.',
+    images: ['/previews/kariertes-papier-5mm-a4-pdf.png'],
+  },
 };
 
 const DE_FAQ = [
@@ -34,6 +40,38 @@ const DE_FAQ = [
 ];
 
 export default function GermanGraphPaperPage() {
+  const appSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'MMGrid Kariertes Papier & Millimeterpapier PDF-Generator (DIN A4)',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    inLanguage: 'de',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    url: `${SITE_URL}/de/kariertes-papier`,
+    description:
+      'Kostenloser Vektor-PDF-Generator für kariertes Papier (5 mm, 1 cm) und Millimeterpapier (1 mm, 2 mm) im exakten DIN-A4-Maßstab.',
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: DE_FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Kariertes Papier (DIN A4)', item: `${SITE_URL}/de/kariertes-papier` },
+    ],
+  };
+
   return (
     <>
       <Navbar />
@@ -64,15 +102,33 @@ export default function GermanGraphPaperPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold text-slate-900">
-              Welches Karopapier passt für Mathe, Studium und Technik?
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              In Deutschland, Österreich und der Schweiz sind <strong>5-mm-Kästchen auf DIN A4</strong> (Lineatur 26 /
-              28) der Standard für Mathematik, Schule und Uni. Für Grundschüler eignen sich größere{' '}
-              <strong>1-cm-Kästchen</strong>, während Ingenieure und Physik-Praktika{' '}
-              <strong>1-mm- oder 2-mm-Millimeterpapier</strong> mit hervorgehobenen 1-cm-Hauptlinien nutzen.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_200px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold text-slate-900">
+                  Welches Karopapier passt für Mathe, Studium und Technik?
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  In Deutschland, Österreich und der Schweiz sind <strong>5-mm-Kästchen auf DIN A4</strong> (Lineatur 26 /
+                  28) der Standard für Mathematik, Schule und Uni. Für Grundschüler eignen sich größere{' '}
+                  <strong>1-cm-Kästchen</strong>, während Ingenieure und Physik-Praktika{' '}
+                  <strong>1-mm- oder 2-mm-Millimeterpapier</strong> mit hervorgehobenen 1-cm-Hauptlinien nutzen.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[200px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/kariertes-papier-5mm-a4-pdf.png"
+                  alt="Kariertes Papier 5 mm DIN A4 zum Ausdrucken als maßstabsgetreues PDF Vorschau"
+                  width={200}
+                  height={283}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  5 mm Karopapier · DIN A4 (100 % Maßstab)
+                </figcaption>
+              </figure>
+            </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {DE_FAQ.map((f) => (
                 <div key={f.q} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
@@ -99,6 +155,9 @@ export default function GermanGraphPaperPage() {
         </section>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </>
   );
 }

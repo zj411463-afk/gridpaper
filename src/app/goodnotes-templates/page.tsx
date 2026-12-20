@@ -8,14 +8,14 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Free GoodNotes Hyperlinked Notebook Templates PDF | MMGrid',
   description:
-    'Build free hyperlinked GoodNotes & Notability PDF notebooks (3:4 iPad ratio) with clickable index tabs, 5mm dot grid, square grid, Cornell & isometric pages.',
+    'Download free hyperlinked GoodNotes 6 & Notability iPad notebook templates (3:4 ratio) with clickable pastel index tabs, 5 mm dot grid, square & Cornell pages. Zero sign-up.',
   alternates: { canonical: '/goodnotes-templates' },
   robots: { index: true, follow: true },
   openGraph: {
     title: 'Free GoodNotes & Notability Hyperlinked Notebook Templates PDF | MMGrid',
     description:
       'Generate custom hyperlinked grid, dot-grid & Cornell PDF notebooks for GoodNotes 6, Notability, and iPad Apple Pencil. 100% free CC0 vector PDF.',
-    images: ['/previews/dot-grid-paper-5mm.png'],
+    images: ['/previews/goodnotes-hyperlinked-notebook-templates-pdf.png'],
   },
 };
 
@@ -61,6 +61,15 @@ export default function GoodNotesTemplatesPage() {
     })),
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'GoodNotes Templates', item: `${SITE_URL}/goodnotes-templates` },
+    ],
+  };
+
   return (
     <>
       <Navbar active="eink-notebook" />
@@ -73,14 +82,32 @@ export default function GoodNotesTemplatesPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              How to import and use hyperlinked templates in GoodNotes
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              Many paid digital notebooks on Etsy bundle heavy raster graphics that bloat to 80–200 MB and stutter when
-              zooming in with Apple Pencil. MMGrid generates pure vector PDFs—typically under 150 KB for a full
-              66-page hyperlinked notebook—so strokes stay razor-sharp at 400% zoom and sync effortlessly over iCloud.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_220px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+                  How to import and use hyperlinked templates in GoodNotes
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  Many paid digital notebooks on Etsy bundle heavy raster graphics that bloat to 80–200 MB and stutter when
+                  zooming in with Apple Pencil. MMGrid generates pure vector PDFs—typically under 150 KB for a full
+                  66-page hyperlinked notebook—so strokes stay razor-sharp at 400% zoom and sync effortlessly over iCloud.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[220px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/goodnotes-hyperlinked-notebook-templates-pdf.png"
+                  alt="Free GoodNotes and Notability hyperlinked iPad notebook template PDF preview with clickable pastel side tabs"
+                  width={220}
+                  height={293}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  GoodNotes &amp; iPad · 3:4 Hyperlinked PDF
+                </figcaption>
+              </figure>
+            </div>
 
             <ol className="mt-5 list-decimal space-y-2 pl-5 text-[14.5px] leading-relaxed text-slate-600">
               <li>
@@ -129,6 +156,7 @@ export default function GoodNotesTemplatesPage() {
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </>
   );
 }

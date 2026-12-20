@@ -81,6 +81,18 @@ export default async function GuideDetailPage({ params }: { params: Promise<{ sl
         </h1>
         <p className="mt-3 text-[17px] leading-relaxed text-slate-600">{guide.description}</p>
 
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200/80 bg-blue-50/60 px-4 py-3">
+          <span className="text-[13.5px] font-medium text-slate-700">
+            Need ready-to-print 100% scale sheets right now?
+          </span>
+          <Link
+            href={guide.ctaHref}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-blue-600 px-3.5 py-1.5 text-[13px] font-bold text-white transition hover:bg-blue-700"
+          >
+            {guide.ctaLabel} →
+          </Link>
+        </div>
+
         <div className="mt-8 space-y-8">
           {guide.sections.map((sec) => (
             <section key={sec.heading}>

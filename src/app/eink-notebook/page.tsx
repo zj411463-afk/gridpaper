@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     title: 'Free Hyperlinked E-Ink & GoodNotes Notebook PDF | MMGrid',
     description:
       'Create free hyperlinked grid & dot-grid PDF notebooks with clickable index tabs for reMarkable 2, Paper Pro, Kindle Scribe, Supernote, and iPad GoodNotes.',
-    images: ['/previews/quarter-inch-graph-paper-8.5x11.png'],
+    images: ['/previews/remarkable-2-paper-pro-templates-pdf.png'],
   },
 };
 

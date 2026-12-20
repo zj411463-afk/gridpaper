@@ -78,12 +78,12 @@ export const GUIDES: GuideArticle[] = [
   },
   {
     slug: 'what-is-isometric-graph-paper-used-for',
-    title: 'What Is Isometric Graph Paper Used For? (With Drawing Tips)',
+    title: 'How to Draw on Isometric Grids: 3D Cube Tips & Uses',
     description:
-      'Learn how 30° / 90° / 150° equilateral triangle grids let you draw accurate 3D cubes, architecture, and game art without vanishing points.',
+      'Learn how 30° / 90° / 150° equilateral triangle grids let you sketch accurate 3D cubes, isometric dot art, architecture, and game maps without vanishing points.',
     readTime: '4 min read',
     ctaHref: '/isometric-graph-paper',
-    ctaLabel: 'Download Isometric Paper PDF',
+    ctaLabel: 'Free Printable Isometric Graph Paper PDF',
     sections: [
       {
         heading: 'How isometric projection works',
@@ -104,12 +104,12 @@ export const GUIDES: GuideArticle[] = [
   },
   {
     slug: 'coordinate-plane-worksheets-for-teachers',
-    title: 'Printable Coordinate Plane Worksheets for Math Classrooms',
+    title: 'How to Choose Coordinate Plane Layouts by Grade (4-Quad, Q1 & 6-Up)',
     description:
-      'Choose between 4-quadrant, 1st-quadrant, and 6-per-page multi-coordinate sheets for algebra, geometry, and quick daily warm-ups.',
+      'Compare 4-quadrant (-10 to 10), Quadrant 1 positive-only, and 6-per-page multi-coordinate grids for grades 4–12 algebra, geometry, and quick daily warm-ups.',
     readTime: '3 min read',
     ctaHref: '/coordinate-plane',
-    ctaLabel: 'Open Coordinate Plane PDF',
+    ctaLabel: 'Open Printable Coordinate Plane PDF',
     sections: [
       {
         heading: 'Choosing the right coordinate layout',

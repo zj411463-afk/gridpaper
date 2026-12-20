@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     title: 'Free Printable Number Line Generator (0–20, Negative & Fractions) | MMGrid',
     description:
       'Cut-out student desk number lines and math worksheets in crisp vector PDF: whole numbers, negative integers with blue 0 anchor, 0–1 fractions, and open lines.',
-    images: ['/previews/coordinate-plane-paper-8.5x11.png'],
+    images: ['/previews/printable-number-line-0-20-pdf.png'],
   },
 };
 
@@ -86,14 +86,32 @@ export default function NumberLinePage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7 print:hidden">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              Clean classroom number lines from Kindergarten counting to Grade 7 integers
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              Every tick mark on MMGrid number lines is mathematically positioned in exact vector millimeters so halves,
-              quarters, thirds, eighths, and negative intervals space evenly across US Letter and ISO A4 paper—whether
-              you print a full worksheet with Name &amp; Date headers or slice 6–8 laminated strips for student desks.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_210px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+                  Clean classroom number lines from Kindergarten counting to Grade 7 integers
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  Every tick mark on MMGrid number lines is mathematically positioned in exact vector millimeters so halves,
+                  quarters, thirds, eighths, and negative intervals space evenly across US Letter and ISO A4 paper—whether
+                  you print a full worksheet with Name &amp; Date headers or slice 6–8 laminated strips for student desks.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[210px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/printable-number-line-0-20-pdf.png"
+                  alt="Free printable 0 to 20 cut-out number line strips PDF worksheet preview"
+                  width={210}
+                  height={272}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  0–20 Cut-Out Number Lines (6 per Page)
+                </figcaption>
+              </figure>
+            </div>
 
             <h2 className="mt-8 text-[20px] font-extrabold tracking-tight text-slate-900">Printable Number Line FAQ</h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">

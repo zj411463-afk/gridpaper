@@ -8,7 +8,7 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Papier Millimétré et Quadrillé à Imprimer (PDF A4) | MMGrid',
   description:
-    'Téléchargez gratuitement du papier millimétré (1 mm, 2 mm) et quadrillé (5×5 mm, 1 cm) en PDF vectoriel A4 exact à 100 %, sans filigrane ni inscription.',
+    'Téléchargez gratuitement et immédiatement du papier millimétré (1 mm, 2 mm) et quadrillé (5×5 mm, 1 cm) en PDF vectoriel A4 à échelle exacte 100 %. Sans filigrane ni inscription.',
   alternates: {
     canonical: '/fr/papier-millimetre',
     languages: {
@@ -20,6 +20,12 @@ export const metadata: Metadata = {
     },
   },
   robots: { index: true, follow: true },
+  openGraph: {
+    title: 'Papier Millimétré 1 mm et Quadrillé 5×5 à Imprimer (PDF A4) | MMGrid',
+    description:
+      'Générateur gratuit de papier millimétré (1 mm / 2 mm) et quadrillage 5×5 mm en PDF vectoriel A4 exact sans filigrane.',
+    images: ['/previews/papier-millimetre-1mm-a4-pdf.png'],
+  },
 };
 
 const FR_FAQ = [
@@ -34,6 +40,38 @@ const FR_FAQ = [
 ];
 
 export default function FrenchGraphPaperPage() {
+  const appSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'MMGrid Générateur de Papier Millimétré et Quadrillé PDF (A4)',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    inLanguage: 'fr',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    url: `${SITE_URL}/fr/papier-millimetre`,
+    description:
+      'Générateur gratuit de papier millimétré (1 mm, 2 mm) et quadrillé (5×5 mm, 1 cm) en PDF vectoriel A4 à échelle 100 %.',
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FR_FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Papier Millimétré (PDF A4)', item: `${SITE_URL}/fr/papier-millimetre` },
+    ],
+  };
+
   return (
     <>
       <Navbar />
@@ -64,15 +102,33 @@ export default function FrenchGraphPaperPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold text-slate-900">
-              Papier millimétré 1 mm vs petits carreaux 5×5 mm
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              Le <strong>papier millimétré 1 mm</strong> distingue clairement les traits fins (1 mm), moyens (5 mm) et
-              épais (1 cm) pour les courbes scientifiques, schémas techniques et TP de physique-chimie. Pour les
-              exercices de mathématiques courants, basculez en un clic sur le <strong>quadrillage 5 mm</strong> ou{' '}
-              <strong>1 cm</strong>.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_200px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold text-slate-900">
+                  Papier millimétré 1 mm vs petits carreaux 5×5 mm
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  Le <strong>papier millimétré 1 mm</strong> distingue clairement les traits fins (1 mm), moyens (5 mm) et
+                  épais (1 cm) pour les courbes scientifiques, schémas techniques et TP de physique-chimie. Pour les
+                  exercices de mathématiques courants, basculez en un clic sur le <strong>quadrillage 5 mm</strong> ou{' '}
+                  <strong>1 cm</strong>.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[200px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/papier-millimetre-1mm-a4-pdf.png"
+                  alt="Papier millimétré 1 mm format A4 à imprimer en PDF aperçu haute précision"
+                  width={200}
+                  height={283}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  Papier Millimétré 1 mm · A4 (Échelle 100 %)
+                </figcaption>
+              </figure>
+            </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {FR_FAQ.map((f) => (
                 <div key={f.q} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
@@ -99,6 +155,9 @@ export default function FrenchGraphPaperPage() {
         </section>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </>
   );
 }

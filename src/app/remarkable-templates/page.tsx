@@ -8,14 +8,14 @@ import { SITE_URL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Free reMarkable 2 & Paper Pro Templates PDF (Hyperlinked) | MMGrid',
   description:
-    'Generate free hyperlinked reMarkable 2 (157×209 mm) & Paper Pro (179×238 mm) grid, dot-grid & Cornell templates with clickable index tabs. Zero lag vector PDF.',
+    'Download free hyperlinked reMarkable 2 (157×209 mm) & Paper Pro (179×238 mm) PDF templates with clickable side tabs, 5 mm dot grid, square & Cornell layouts. No sign-up, zero lag.',
   alternates: { canonical: '/remarkable-templates' },
   robots: { index: true, follow: true },
   openGraph: {
     title: 'Free reMarkable 2 & Paper Pro Hyperlinked Templates PDF | MMGrid',
     description:
       'Build native 3:4 hyperlinked grid, 5mm dot, isometric & Cornell notebooks for reMarkable 2 and reMarkable Paper Pro. 100% free vector PDF.',
-    images: ['/previews/dot-grid-paper-5mm.png'],
+    images: ['/previews/remarkable-2-paper-pro-templates-pdf.png'],
   },
 };
 
@@ -61,6 +61,15 @@ export default function RemarkableTemplatesPage() {
     })),
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'reMarkable 2 & Paper Pro Templates', item: `${SITE_URL}/remarkable-templates` },
+    ],
+  };
+
   return (
     <>
       <Navbar active="eink-notebook" />
@@ -73,15 +82,33 @@ export default function RemarkableTemplatesPage() {
 
         <section className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-7">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              Native 3:4 templates built for reMarkable 2 and Paper Pro
-            </h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
-              Standard A4 and US Letter PDFs have taller proportions than reMarkable&apos;s 3:4 E-Ink screen, leaving
-              wasted white bars along the sides and shrinking your 5 mm grid down to ~4.3 mm. Generating your notebook
-              at the exact 157 × 209 mm (reMarkable 2) or 179 × 238 mm (Paper Pro) physical canvas keeps 5 mm dots and
-              squares true to life and reserves a thumb-friendly gutter for clickable index tabs.
-            </p>
+            <div className="grid gap-6 md:grid-cols-[1fr_220px] md:items-start">
+              <div>
+                <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+                  Native 3:4 templates built for reMarkable 2 and Paper Pro
+                </h2>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-600">
+                  Standard A4 and US Letter PDFs have taller proportions than reMarkable&apos;s 3:4 E-Ink screen, leaving
+                  wasted white bars along the sides and shrinking your 5 mm grid down to ~4.3 mm. Generating your notebook
+                  at the exact 157 × 209 mm (reMarkable 2) or 179 × 238 mm (Paper Pro) physical canvas keeps 5 mm dots and
+                  squares true to life and reserves a thumb-friendly gutter for clickable index tabs.
+                </p>
+              </div>
+              <figure className="mx-auto w-full max-w-[220px] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/previews/remarkable-2-paper-pro-templates-pdf.png"
+                  alt="Free reMarkable 2 and Paper Pro hyperlinked 5mm dot grid template PDF preview with clickable side tabs"
+                  width={220}
+                  height={293}
+                  loading="lazy"
+                  className="h-auto w-full rounded border border-slate-200 bg-white shadow-xs"
+                />
+                <figcaption className="mt-2 text-[11.5px] leading-snug text-slate-500">
+                  reMarkable 2 &amp; Paper Pro · 3:4 Hyperlinked PDF
+                </figcaption>
+              </figure>
+            </div>
 
             <div className="mt-6 grid gap-5 md:grid-cols-3">
               <div>
@@ -137,6 +164,7 @@ export default function RemarkableTemplatesPage() {
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
     </>
   );
 }
