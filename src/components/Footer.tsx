@@ -94,6 +94,9 @@ export function Footer() {
               <li><Link href="/fraction-strips" className="hover:text-blue-600">Fraction Strips &amp; Fraction Wall</Link></li>
               <li><Link href="/battle-map-poster" className="font-semibold text-emerald-700 hover:underline">D&amp;D Battle Map &amp; Poster Tiling</Link></li>
               <li><Link href="/online-graph-paper" className="font-semibold text-violet-700 hover:underline">Online Graph Paper Board</Link></li>
+              <li><a href="/sudoku" className="font-semibold text-blue-600 hover:underline">Printable &amp; E-Ink Sudoku Studio</a></li>
+              <li><a href="/sudoku/eink" className="hover:text-blue-600">Hyperlinked E-Ink Sudoku PDF</a></li>
+              <li><a href="/sudoku/teacher-worksheets" className="hover:text-blue-600">Anti-Cheat Teacher Sudoku Packs</a></li>
               <li><Link href="/#library" className="hover:text-blue-600">Browse All {STYLES.length} Templates</Link></li>
             </ul>
           </div>

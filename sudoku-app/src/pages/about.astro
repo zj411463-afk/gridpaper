@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About MMGrid Sudoku — Free License, Craft & Contact"
+  description="Why MMGrid Sudoku builds 100% free printable and hyperlinked E-Ink Sudoku PDFs, classroom photocopy permissions, and how to report a puzzle bug or device offset."
+  canonicalPath="/sudoku/about"
+  pageType="article"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'About & License', href: '/sudoku/about' },
+  ]}
+>
+  <section class="section">
+    <div class="container prose">
+      <span class="kicker">Independent Print &amp; E-Ink Logic Studio</span>
+      <h1>About MMGrid Sudoku &amp; Free Reproduction License</h1>
+      <p>
+        MMGrid Sudoku started from a simple frustration: free printable Sudoku websites routinely serve blurry browser screenshots with guess-based difficulty labels and microscopic answer keys, while E-Ink tablet owners are charged $5–$9 per device for rigid 25 MB raster PDFs.
+      </p>
+      <p>
+        Our mission is to bring book-grade typography, transparent mathematical verification, and exact-millimeter E-Ink ergonomics to everyone — compiled instantaneously in your browser for free.
+      </p>
+
+      <h2>Free Personal, Classroom &amp; Community License</h2>
+      <ul>
+        <li><strong>Permitted free of charge:</strong> Printing, photocopying, and sharing MMGrid Sudoku PDFs for personal solving, K–12 classrooms, homeschool co-ops, public libraries, senior centers, memory-care homes, hospital lounges, and personal E-Ink tablets — no attribution or watermark required.</li>
+        <li><strong>Not permitted:</strong> Reselling unmodified MMGrid Sudoku PDFs as paid digital downloads on Etsy, Gumroad, KDP, or template marketplaces.</li>
+      </ul>
+
+      <h2>Editorial Standards &amp; Bug Reports</h2>
+      <p>
+        Every base puzzle in our bank is verified for 180° rotational symmetry (classic 9×9), single-solution uniqueness, and zero-guess human solvability. Read the complete technical breakdown on <a href="/sudoku/how-we-make-puzzles">How We Make &amp; Grade Puzzles</a>.
+      </p>
+      <p>
+        Spotted a link alignment quirk on a specific E-Ink firmware version, a misgraded puzzle, or a tablet screen size we should add? Send the puzzle ID or 81-character string (from our <a href="/sudoku/checker">Uniqueness Checker</a>) to <a href="mailto:hello@mmgrid.com">hello@mmgrid.com</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

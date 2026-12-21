@@ -1,0 +1,207 @@
+---
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { MMGRID_SIBLINGS, SITE, u } from '../config/site';
+import '../styles/global.css';
+
+interface BreadcrumbItem {
+  name: string;
+  href: string;
+}
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  faqs?: FaqItem[];
+  pageType?: 'website' | 'tool' | 'article';
+  appCategory?: string;
+  datePublished?: string;
+  dateModified?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  breadcrumbs = [],
+  faqs = [],
+  pageType = 'tool',
+  appCategory = 'GameApplication',
+  datePublished = SITE.publishedDate,
+  dateModified = SITE.publishedDate,
+  noindex = false,
+} = Astro.props;
+
+// Normalize canonical URL cleanly under https://mmgrid.com/sudoku (never trailing slash)
+const stripped = canonicalPath
+  .replace(/^\/sudoku(?=\/|$)/, '')
+  .replace(/\/+$/, '');
+const canonicalUrl = stripped && stripped !== '/' ? `${SITE.domain}${stripped.startsWith('/') ? stripped : `/${stripped}`}` : SITE.domain;
+const fullTitle = title.includes(SITE.brand) ? title : `${title} | ${SITE.brand}`;
+const ogImageUrl = `${SITE.domain}/og-card.png`;
+const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+
+// Always anchor breadcrumbs to root MMGrid -> Sudoku -> Subpages for tight domain entity consolidation
+const fullBreadcrumbs: BreadcrumbItem[] =
+  breadcrumbs.length > 0
+    ? [
+        { name: SITE.brand, href: MMGRID_SIBLINGS.home },
+        ...breadcrumbs.map((b) => ({
+          name: b.name === 'Home' ? 'Sudoku' : b.name,
+          href: b.href.startsWith('http') ? b.href : u(b.href),
+        })),
+      ]
+    : [];
+
+// Truthful, visible-content-matched Schema.org @graph unified with MMGrid root entity
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${SITE.rootDomain}/#organization`,
+    name: SITE.brand,
+    url: `${SITE.rootDomain}/`,
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE.rootDomain}/#website`,
+    url: `${SITE.rootDomain}/`,
+    name: SITE.brand,
+    description: 'Free exact-scale printable graph paper, E-Ink notebook templates, and Sudoku studio.',
+    publisher: { '@id': `${SITE.rootDomain}/#organization` },
+  },
+];
+
+if (pageType === 'tool') {
+  graph.push({
+    '@type': 'WebApplication',
+    '@id': `${canonicalUrl}#app`,
+    name: title,
+    url: canonicalUrl,
+    description,
+    applicationCategory: appCategory,
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    browserRequirements: 'Requires JavaScript for client-side PDF generation or interactive solving',
+    isPartOf: { '@id': `${SITE.rootDomain}/#website` },
+    publisher: { '@id': `${SITE.rootDomain}/#organization` },
+  });
+} else if (pageType === 'article') {
+  graph.push({
+    '@type': 'Article',
+    '@id': `${canonicalUrl}#article`,
+    headline: title,
+    description,
+    mainEntityOfPage: canonicalUrl,
+    datePublished,
+    dateModified,
+    author: { '@type': 'Organization', name: SITE.author, url: `${SITE.rootDomain}/` },
+    publisher: { '@id': `${SITE.rootDomain}/#organization` },
+    isPartOf: { '@id': `${SITE.rootDomain}/#website` },
+  });
+}
+
+if (fullBreadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalUrl}#breadcrumb`,
+    itemListElement: fullBreadcrumbs.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: item.href.startsWith('http') ? item.href : `${SITE.rootDomain}${item.href}`,
+    })),
+  });
+}
+
+if (faqs.length > 0) {
+  graph.push({
+    '@type': 'FAQPage',
+    '@id': `${canonicalUrl}#faq`,
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  });
+}
+
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="theme-color" content="#faf8f3" />
+    <meta property="og:type" content={pageType === 'article' ? 'article' : 'website'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE.brand} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} — Free Exact-Scale Printable & E-Ink Sudoku Studio`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" href={u('/icon.svg')} type="image/svg+xml" sizes="any" />
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <SiteHeader currentPath={Astro.url.pathname} />
+    <main id="main-content">
+      {fullBreadcrumbs.length > 0 && (
+        <div class="container" style="padding-block-start: 1.15rem;">
+          <nav aria-label="Breadcrumb">
+            <ol class="breadcrumbs">
+              {fullBreadcrumbs.map((b, i) => (
+                <li>
+                  {i === fullBreadcrumbs.length - 1 ? (
+                    <span aria-current="page">{b.name}</span>
+                  ) : (
+                    <a href={b.href}>{b.name}</a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      )}
+      <slot />
+    </main>
+    <SiteFooter />
+    {cfBeaconToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+      />
+    )}
+  </body>
+</html>

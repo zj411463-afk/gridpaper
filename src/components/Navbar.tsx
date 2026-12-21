@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 export function Navbar({ active }: { active?: string }) {
-  const navItems = [
+  const navItems: Array<{ label: string; href: string; key: string; native?: boolean }> = [
     { label: 'All Styles', href: '/#library', key: 'all' },
     { label: '1/4"', href: '/quarter-inch-graph-paper', key: 'quarter-inch-graph-paper' },
     { label: '1 cm', href: '/centimeter-graph-paper', key: 'centimeter-graph-paper' },
@@ -11,6 +11,7 @@ export function Navbar({ active }: { active?: string }) {
     { label: 'Teachers', href: '/teacher-worksheets', key: 'teacher-worksheets' },
     { label: 'D&D Poster', href: '/battle-map-poster', key: 'battle-map-poster' },
     { label: 'Online Board', href: '/online-graph-paper', key: 'online-graph-paper' },
+    { label: 'Sudoku', href: '/sudoku', key: 'sudoku', native: true },
   ];
 
   return (
@@ -29,18 +30,28 @@ export function Navbar({ active }: { active?: string }) {
         </Link>
 
         <div className="hidden items-center gap-4.5 text-[14px] font-medium text-slate-600 lg:flex">
-          {navItems.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={active === item.key ? 'page' : undefined}
-              className={`rounded-md px-1 py-0.5 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                active === item.key ? 'font-semibold text-blue-600' : ''
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) =>
+            item.native ? (
+              <a
+                key={item.key}
+                href={item.href}
+                className="rounded-md px-1 py-0.5 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={item.key}
+                href={item.href}
+                aria-current={active === item.key ? 'page' : undefined}
+                className={`rounded-md px-1 py-0.5 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  active === item.key ? 'font-semibold text-blue-600' : ''
+                }`}
+              >
+                {item.label}
+              </Link>
+            )
+          )}
         </div>
 
         <Link
@@ -54,20 +65,30 @@ export function Navbar({ active }: { active?: string }) {
       {/* Mobile & Tablet Horizontal Quick-Access Bar */}
       <div className="border-t border-slate-100 bg-slate-50/75 lg:hidden">
         <div className="mx-auto flex max-w-[1240px] items-center gap-1.5 overflow-x-auto px-4 py-2 text-[12.5px] font-medium whitespace-nowrap text-slate-600">
-          {navItems.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={active === item.key ? 'page' : undefined}
-              className={`rounded-full border px-2.5 py-1 transition ${
-                active === item.key
-                  ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
-                  : 'border-slate-200 bg-white hover:border-slate-300 hover:text-slate-900'
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navItems.map((item) =>
+            item.native ? (
+              <a
+                key={item.key}
+                href={item.href}
+                className="rounded-full border border-slate-200 bg-white px-2.5 py-1 transition hover:border-slate-300 hover:text-slate-900"
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={item.key}
+                href={item.href}
+                aria-current={active === item.key ? 'page' : undefined}
+                className={`rounded-full border px-2.5 py-1 transition ${
+                  active === item.key
+                    ? 'border-blue-600 bg-blue-50 font-semibold text-blue-600'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:text-slate-900'
+                }`}
+              >
+                {item.label}
+              </Link>
+            )
+          )}
         </div>
       </div>
     </nav>

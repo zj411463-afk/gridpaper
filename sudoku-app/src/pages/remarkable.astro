@@ -1,0 +1,91 @@
+---
+import InteractiveEinkBuilder from '../components/InteractiveEinkBuilder.astro';
+import { MMGRID_SIBLINGS } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Free Hyperlinked Sudoku PDF for reMarkable"
+  description="Create free hyperlinked Sudoku PDFs sized to 157×210 mm (reMarkable 2) and 180×240 mm (Paper Pro) with toolbar safe margins and answer links."
+  canonicalPath="/sudoku/remarkable"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'E-Ink Books', href: '/sudoku/eink' },
+    { name: 'reMarkable 2 & Paper Pro', href: '/sudoku/remarkable' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">reMarkable 2 (157×210 mm) · Paper Pro (180×240 mm)</span>
+        <h1>Free Hyperlinked Sudoku PDF for reMarkable 2 &amp; Paper Pro</h1>
+        <p>
+          Purpose-built for reMarkable’s native PDF reader with zero Connect subscription required. Choose between the monochrome <strong>reMarkable 2</strong> preset or the larger <strong>reMarkable Paper Pro</strong> preset (which automatically enables subtle cobalt answer keys for its Gallery 3 color display), pick left- or right-handed toolbar clearance, and download up to 120 pure-logic puzzles free.
+        </p>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveEinkBuilder defaultDevice="remarkable2" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2>How to Import &amp; Use on reMarkable (30-Second Setup)</h2>
+      <ol>
+        <li><strong>Generate &amp; save your PDF</strong> above — select <em>reMarkable 2</em> (157×210 mm) or <em>reMarkable Paper Pro</em> (180×240 mm) and match your preferred toolbar side.</li>
+        <li><strong>Drag into <code>my.remarkable.com</code></strong> in any desktop browser, or open the file in the reMarkable desktop/mobile app. It syncs over Wi-Fi in seconds (our 24-puzzle book with offline step-order hints is ~265 KB; an 80-puzzle book is ~870 KB — well under the 100 MB limit).</li>
+        <li><strong>Navigate with your finger or Marker</strong>: Tap any button in the top breadcrumb bar (<code>Index</code>, <code>Checklist</code>, <code>&lt; Prev</code>, <code>Next &gt;</code>) or tap <code>Check Answer &gt;</code> at the bottom right. On the Answer page, tap the puzzle header pill to jump right back to your working grid.</li>
+      </ol>
+
+      <div class="callout callout-green">
+        <strong>Best reMarkable Stylus Setup for Sudoku:</strong> Use the <strong>Mechanical Pencil (Thin)</strong> or gray <strong>Fineliner (Thin)</strong> to write small corner candidates, and switch to <strong>Black Fineliner (Medium)</strong> for confirmed digits. Because you are writing on a dedicated ink layer above a crisp vector PDF, erasing a wrong candidate never smudges the printed grid lines underneath.
+      </div>
+
+      <h2>reMarkable 2 vs. reMarkable Paper Pro Template Differences</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="rm-compare">
+        <table class="data-table">
+          <caption id="rm-compare">Hardware-tuned presets built into MMGrid Sudoku</caption>
+          <thead>
+            <tr>
+              <th scope="col">Setting</th>
+              <th scope="col">reMarkable 2</th>
+              <th scope="col">reMarkable Paper Pro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Canvas Dimensions</th>
+              <td class="mono">157 × 210 mm (3:4)</td>
+              <td class="mono">180 × 240 mm (3:4)</td>
+            </tr>
+            <tr>
+              <th scope="row">Toolbar Clearance</th>
+              <td class="mono">15 mm (left or right)</td>
+              <td class="mono">16 mm (left or right)</td>
+            </tr>
+            <tr>
+              <th scope="row">Answer Key Contrast</th>
+              <td>Bold black givens + soft gray solution</td>
+              <td>Bold black givens + crisp cobalt blue solution</td>
+            </tr>
+            <tr>
+              <th scope="row">Quick Test Sample</th>
+              <td colspan="2"><a href="/sudoku/samples/mmgrid-remarkable2-24-puzzles-sample.pdf" download>Download 24-Puzzle rM2 Sample PDF (265 KB · with Offline Hints &amp; Bookmarks)</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mmgrid-bridge">
+        <div>
+          <strong style="display:block; font-size:0.95rem;">Need Free Dot-Grid, Lined, or Graph Templates for reMarkable?</strong>
+          <span class="text-sm text-muted">Visit MMGrid’s dedicated reMarkable 2 &amp; Paper Pro notebook studio — same exact 157×210 mm &amp; 180×240 mm precision.</span>
+        </div>
+        <a href={MMGRID_SIBLINGS.remarkableTemplates} class="btn btn-primary btn-sm">reMarkable Templates on MMGrid →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

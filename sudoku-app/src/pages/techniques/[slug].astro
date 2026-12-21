@@ -1,0 +1,94 @@
+---
+import InteractiveDrill from '../../components/InteractiveDrill.astro';
+import { TECHNIQUE_GUIDES, type TechniqueGuide } from '../../data/techniquesData';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return TECHNIQUE_GUIDES.map((guide, index) => ({
+    params: { slug: guide.slug },
+    props: {
+      guide,
+      prevGuide: index > 0 ? TECHNIQUE_GUIDES[index - 1] : null,
+      nextGuide: index < TECHNIQUE_GUIDES.length - 1 ? TECHNIQUE_GUIDES[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  guide: TechniqueGuide;
+  prevGuide: TechniqueGuide | null;
+  nextGuide: TechniqueGuide | null;
+}
+
+const { guide, prevGuide, nextGuide } = Astro.props;
+---
+
+<BaseLayout
+  title={`${guide.name} (Sudoku Drill)`}
+  description={`Learn ${guide.name} in Sudoku with a plain-English intuition guide, common mistakes, and a clickable 30-second mini-board drill.`}
+  canonicalPath={`/sudoku/techniques/${guide.slug}`}
+  pageType="article"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Techniques', href: '/sudoku/techniques' },
+    { name: guide.name, href: `/sudoku/techniques/${guide.slug}` },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.55rem;">
+          <span class={`badge badge-${guide.tier.toLowerCase()}`}>{guide.tier} Technique</span>
+          <span class="kicker" style="margin:0;">Interactive Drill Included</span>
+        </div>
+        <h1>{guide.name}</h1>
+        <p style="font-size: 1.08rem;">{guide.summary}</p>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveDrill
+          id={guide.slug}
+          prompt={guide.drill.prompt}
+          puzzle={guide.drill.puzzle}
+          candidates={guide.drill.candidates}
+          patternCells={guide.drill.patternCells}
+          targetCells={guide.drill.targetCells}
+          successText={guide.drill.successText}
+          hintText={guide.drill.hintText}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial" style="content-visibility: visible;">
+    <div class="container prose">
+      <h2>The Plain-English Intuition</h2>
+      <p>{guide.intuition}</p>
+
+      <h2>How to Spot {guide.name} on a Real Board</h2>
+      <ol>
+        {guide.howToSpot.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+
+      <div class="callout callout-amber">
+        <strong>Common Mistake to Watch Out For:</strong> {guide.commonMistake}
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.75rem; margin-top:2rem; padding-top:1.25rem; border-top:1px solid var(--border-hairline);">
+        {prevGuide ? (
+          <a href={`/sudoku/techniques/${prevGuide.slug}`} class="btn btn-sm">← Previous: {prevGuide.name}</a>
+        ) : (
+          <a href="/sudoku/techniques" class="btn btn-sm">← All Techniques</a>
+        )}
+        <a href="/sudoku/solver" class="btn btn-accent btn-sm">Test in Spoiler-Free Solver</a>
+        {nextGuide ? (
+          <a href={`/sudoku/techniques/${nextGuide.slug}`} class="btn btn-sm">Next: {nextGuide.name} →</a>
+        ) : (
+          <a href="/sudoku/eink" class="btn btn-sm">Build an E-Ink Practice Book →</a>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

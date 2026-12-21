@@ -1,0 +1,51 @@
+---
+import InteractiveSolver from '../components/InteractiveSolver.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Free Spoiler-Free Sudoku Hint & Step Solver"
+  description="Get 3-level progressive Sudoku hints (Technique → Region → Plain English) without spoiling the board, or solve 4×4–16×16 and X-Sudoku grids."
+  canonicalPath="/sudoku/solver"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Spoiler-Free Hint & Solver', href: '/sudoku/solver' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">3-Level Progressive Hints · 4×4 / 6×6 / 9×9 / 16×16 · Runs Offline in Browser</span>
+        <h1>Spoiler-Free Sudoku Hint &amp; Step-by-Step Solver</h1>
+        <p>
+          Most online solvers either dump the full solution immediately or spit out cryptic computer eliminations. MMGrid Sudoku’s hint engine works like a patient human coach: click once to see <strong>only the technique name</strong>, click twice to <strong>highlight the region</strong>, and click a third time for the <strong>full plain-English explanation</strong> — only revealing as much as you ask for.
+        </p>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveSolver mode="solver" defaultSize={9} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2>How the 3-Level Progressive Hint Engine Helps You Actually Improve</h2>
+      <ol>
+        <li><strong>Level 1 — Technique Nudge (Zero Spoilers):</strong> Tells you only what pattern exists right now (e.g., <em>“Look for a Pointing Pair”</em> or <em>“Look for a Naked Pair”</em>). Over 60% of solvers spot the move on their own the moment they know what to hunt for.</li>
+        <li><strong>Level 2 — Region Highlight:</strong> Shades the specific row, column, or 3×3 box involved without revealing the exact cell or digit — training your eye to recognize real patterns in context.</li>
+        <li><strong>Level 3 — Plain-English Deduction + Interactive Drill:</strong> Names the exact coordinates (<code>R3C5</code>), crosses out eliminated pencil marks in red, explains the logic in plain words, and links directly to a 30-second <a href="/sudoku/techniques">interactive technique drill</a> so you spot it automatically next time.</li>
+      </ol>
+
+      <h2>Fast Keyboard &amp; Text-String Entry</h2>
+      <p>
+        Use the arrow keys to glide across cells and press <code>1–9</code> (or <code>A–G</code> on 16×16 boards) to type clues row by row — the cursor advances automatically. Have a puzzle copied from Reddit, NYT, or a forum? Paste any 81-character string (using <code>0</code> or <code>.</code> for blank squares; line breaks and grid borders are stripped automatically). If you printed a sheet from MMGrid Sudoku, simply scan the corner QR code to load that exact board here with zero typing.
+      </p>
+
+      <div class="callout">
+        <strong>Stuck on today’s New York Times Hard Sudoku?</strong> Check our <a href="/sudoku/guides/nyt-hints">NYT Sudoku Reset Timer &amp; Spoiler-Free Hint Guide</a> explaining why NYT’s built-in yellow square hint often feels confusing — and how to get a clear logical explanation instead.
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found (404)"
+  description="The page you requested could not be found on MMGrid Sudoku. Jump directly to our free printable or E-Ink Sudoku studios."
+  canonicalPath="/404"
+  pageType="website"
+  noindex={true}
+>
+  <section class="section">
+    <div class="container prose">
+      <span class="kicker">404 · Missing Grid</span>
+      <h1>We Couldn’t Find That Page</h1>
+      <p>
+        The URL you visited doesn’t exist — jump straight into one of our free printable or E-Ink studios below:
+      </p>
+      <h2 class="sr-only">Popular Free Studios</h2>
+      <div class="pill-group mt-sm">
+        <a href="/sudoku" class="btn btn-primary">Studio Home</a>
+        <a href="/sudoku/eink" class="btn btn-accent">Free E-Ink Builder</a>
+        <a href="/sudoku/printable" class="btn">Printable PDFs</a>
+        <a href="/sudoku/solver" class="btn">Spoiler-Free Hint Solver</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

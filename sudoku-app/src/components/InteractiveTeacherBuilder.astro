@@ -1,0 +1,209 @@
+---
+interface Props {
+  defaultGridSize?: 4 | 6 | 9;
+  defaultStudents?: number;
+  kidsMode?: boolean;
+}
+
+const { defaultGridSize = 6, defaultStudents = 24, kidsMode = false } = Astro.props;
+---
+
+<div class="studio-split" data-teacher-builder>
+  <form class="card" onsubmit="return false;">
+    <h2 style="font-size: 1.25rem; margin-block-end: 0.9rem;">
+      {kidsMode ? 'Kids 4×4 & 6×6 Sudoku PDF Maker' : 'Anti-Cheat Classroom Pack Generator'}
+    </h2>
+
+    <div class="field">
+      <label class="field-label" for="teach-size">Grid Size & Age Fit</label>
+      <select id="teach-size">
+        <option value="4" selected={defaultGridSize === 4}>4×4 Starter Grid (Ages 4–7 · K–2)</option>
+        <option value="6" selected={defaultGridSize === 6}>6×6 Junior Grid (Ages 6–10 · 2×3 rectangular boxes)</option>
+        <option value="9" selected={defaultGridSize === 9}>9×9 Classic Grid (Ages 9+ · Middle & High School)</option>
+      </select>
+    </div>
+
+    <label class="check-row" data-shapes-wrap>
+      <input type="checkbox" id="teach-shapes" checked={kidsMode && defaultGridSize === 4} />
+      <span>Use vector shapes (Circle, Square, Triangle, Diamond) instead of numbers for 4×4</span>
+    </label>
+
+    <div class="field" data-teach-diff-wrap>
+      <label class="field-label" for="teach-diff">9×9 Difficulty Level</label>
+      <select id="teach-diff">
+        <option value="Easy" selected>Easy (Singles only · ~8–10 min bell ringer)</option>
+        <option value="Medium">Medium (Pointing & Pairs · ~15 min)</option>
+        <option value="Hard">Hard (Enrichment & math club)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Classroom Mode</span>
+      <div class="pill-group" role="group" aria-label="Classroom worksheet mode">
+        <button type="button" class="pill-btn" data-teach-mode="unique" aria-pressed="true">Anti-Cheat: Unique Sheets</button>
+        <button type="button" class="pill-btn" data-teach-mode="identical" aria-pressed="false">Class Race: Identical Sheets</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="teach-students">
+        {kidsMode ? 'Number of Student Pages (1–30)' : 'Number of Student Sheets (1–30)'}
+      </label>
+      <input id="teach-students" type="number" min="1" max="30" value={defaultStudents} />
+      <small class="text-muted" data-mode-help>Every student receives a different puzzle set so neighbors cannot copy answers — matched to one compact Master Teacher Answer Key.</small>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="teach-half-cut" />
+      <span>Half-sheet 2-up with dashed cut line (1 puzzle/student · saves 50% paper)</span>
+    </label>
+
+    <div class="field" data-per-wrap>
+      <label class="field-label" for="teach-per">Puzzles Per Student Sheet</label>
+      <select id="teach-per">
+        <option value="1">1 Large Puzzle per sheet</option>
+        <option value="2" selected>2 Puzzles per sheet (ideal 10-min warm-up)</option>
+        <option value="4">4 Puzzles per sheet (fast finishers / stations)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="teach-title">Worksheet Header Title</label>
+      <input id="teach-title" type="text" maxlength="44" value={kidsMode ? 'Kids Logic Sudoku' : 'Morning Logic Warm-Up'} />
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="teach-paper">Paper Format</label>
+      <select id="teach-paper">
+        <option value="letter" selected>US Letter (8.5 × 11 in)</option>
+        <option value="a4">A4 (210 × 297 mm)</option>
+      </select>
+    </div>
+
+    <button type="button" class="btn btn-primary mt-sm" style="inline-size: 100%;" data-download-teacher>
+      Download Unique Class Pack + Master Key PDF
+    </button>
+    <p class="text-sm text-muted mt-sm mb-0" data-teach-status aria-live="polite">
+      100% free to photocopy & distribute for classrooms, homeschools, and libraries.
+    </p>
+  </form>
+
+  <div class="card">
+    <h3 style="margin-block-end: 0.45rem;">What Your PDF Contains</h3>
+    <p class="text-sm text-muted" data-teach-summary>
+      24 unique student worksheets (Sheet #01 – Sheet #24) + 6-page Master Answer Key.
+    </p>
+    <div class="callout callout-green">
+      <strong>Built-in Anti-Cheat Architecture:</strong> Unlike static PDFs where all 30 pupils get the identical puzzle, every page here is derived via symmetry-preserving isomorphism — guaranteeing <strong>equal difficulty</strong> across the entire room while making copying impossible.
+    </div>
+    <div class="card-muted mt-sm">
+      <div style="display:flex; justify-content:space-between; font-family:var(--font-serif); font-weight:700;">
+        <span data-preview-title>Morning Logic Warm-Up</span>
+        <span>Sheet #01</span>
+      </div>
+      <p class="text-sm text-muted mt-sm mb-0">Name: __________________ &nbsp; Class: ________ &nbsp; Date: _______</p>
+      <p class="text-sm mt-sm mb-0" data-preview-rule>Rule: Fill 1–6 once in every row, column, and outlined 2×3 rectangular box.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import type { DifficultyTier } from '../engine/humanSolver';
+  import type { PaperFormat } from '../pdf/primitives';
+
+  document.querySelectorAll<HTMLElement>('[data-teacher-builder]').forEach((root) => {
+    const sizeSel = root.querySelector<HTMLSelectElement>('#teach-size')!;
+    const shapesChk = root.querySelector<HTMLInputElement>('#teach-shapes')!;
+    const shapesWrap = root.querySelector<HTMLElement>('[data-shapes-wrap]')!;
+    const diffSel = root.querySelector<HTMLSelectElement>('#teach-diff')!;
+    const diffWrap = root.querySelector<HTMLElement>('[data-teach-diff-wrap]')!;
+    const studentsIn = root.querySelector<HTMLInputElement>('#teach-students')!;
+    const halfCutChk = root.querySelector<HTMLInputElement>('#teach-half-cut')!;
+    const perSel = root.querySelector<HTMLSelectElement>('#teach-per')!;
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-teach-mode]'));
+    const modeHelp = root.querySelector<HTMLElement>('[data-mode-help]')!;
+    const titleIn = root.querySelector<HTMLInputElement>('#teach-title')!;
+    const paperSel = root.querySelector<HTMLSelectElement>('#teach-paper')!;
+    const dlBtn = root.querySelector<HTMLButtonElement>('[data-download-teacher]')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-teach-status]')!;
+    const summaryEl = root.querySelector<HTMLElement>('[data-teach-summary]')!;
+    const prevTitle = root.querySelector<HTMLElement>('[data-preview-title]')!;
+    const prevRule = root.querySelector<HTMLElement>('[data-preview-rule]')!;
+
+    let packMode: 'unique' | 'identical' = 'unique';
+
+    function sync() {
+      const sz = Number(sizeSel.value);
+      shapesWrap.style.display = sz === 4 ? '' : 'none';
+      diffWrap.style.display = sz === 9 ? '' : 'none';
+      const students = Math.max(1, Math.min(30, Number(studentsIn.value) || 1));
+      const useHalf = halfCutChk.checked;
+      perSel.disabled = useHalf;
+      const per = useHalf ? 1 : Number(perSel.value);
+      const physicalStudentPages = useHalf ? Math.ceil(students / 2) : students;
+      const keyPages = packMode === 'identical' ? 1 : Math.ceil((students * per) / 9);
+      const modeDesc = packMode === 'identical' ? 'identical race' : 'unique anti-cheat';
+
+      modeHelp.textContent =
+        packMode === 'identical'
+          ? 'Every student receives the exact same board for fair timed class challenges — plus 1 single-page Teacher Answer Key.'
+          : 'Every student receives a different puzzle set so neighbors cannot copy answers — matched to one compact Master Teacher Answer Key.';
+
+      summaryEl.textContent = `${students} ${modeDesc} student sheets (${physicalStudentPages} physical page${physicalStudentPages > 1 ? 's' : ''}${useHalf ? ' · 2 half-sheets per page with dashed cut line' : ''}) + ${keyPages} Master Teacher Answer Key page${keyPages > 1 ? 's' : ''}.`;
+      prevTitle.textContent = titleIn.value.trim() || `${sz}×${sz} Logic Warm-Up`;
+      prevRule.textContent =
+        sz === 4
+          ? shapesChk.checked
+            ? 'Rule: Draw Circle, Square, Triangle, and Diamond once in every row, column, and 2×2 box.'
+            : 'Rule: Fill 1–4 once in every row, column, and 2×2 box. No arithmetic needed!'
+          : sz === 6
+            ? 'Rule: Fill 1–6 once in every row, column, and outlined 2×3 rectangular box.'
+            : 'Rule: Fill 1–9 once in every row, column, and 3×3 box. Verified unique solution.';
+    }
+
+    modeBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        packMode = btn.dataset.teachMode as 'unique' | 'identical';
+        modeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        sync();
+      })
+    );
+
+    [sizeSel, shapesChk, diffSel, studentsIn, halfCutChk, perSel, titleIn, paperSel].forEach((el) =>
+      el.addEventListener('input', sync)
+    );
+
+    dlBtn.addEventListener('click', async () => {
+      dlBtn.disabled = true;
+      const prev = dlBtn.textContent;
+      dlBtn.textContent = 'Building classroom pack…';
+      try {
+        const [{ generateTeacherClassPackPdf }, { triggerPdfDownload }] = await Promise.all([
+          import('../pdf/paperPrintable'),
+          import('../pdf/primitives'),
+        ]);
+        const res = await generateTeacherClassPackPdf({
+          paper: paperSel.value as PaperFormat,
+          gridSize: Number(sizeSel.value) as 4 | 6 | 9,
+          difficulty: diffSel.value as DifficultyTier,
+          studentCount: Math.max(1, Math.min(30, Number(studentsIn.value) || 10)),
+          puzzlesPerStudent: Number(perSel.value) as 1 | 2 | 4,
+          mode: packMode,
+          halfSheetCutLine: halfCutChk.checked,
+          classroomTitle: titleIn.value,
+          useShapesFor4x4: shapesChk.checked,
+          seed: Math.floor(Math.random() * 50000) + 1,
+        });
+        triggerPdfDownload(res.bytes, res.filename);
+        statusEl.textContent = `Downloaded ${res.filename} (${res.pageCount} pages, ${(res.bytes.length / 1024).toFixed(0)} KB).`;
+      } catch (err) {
+        statusEl.textContent = `Error: ${(err as Error).message}`;
+      } finally {
+        dlBtn.disabled = false;
+        dlBtn.textContent = prev;
+      }
+    });
+
+    sync();
+  });
+</script>

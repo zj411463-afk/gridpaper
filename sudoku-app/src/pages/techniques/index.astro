@@ -1,0 +1,47 @@
+---
+import { TECHNIQUE_GUIDES } from '../../data/techniquesData';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Interactive Sudoku Techniques & 30s Drills"
+  description="Learn 7 core human Sudoku techniques—from Hidden Singles and Pointing Pairs to X-Wing, XY-Wing, and Unique Rectangles—with clickable drills."
+  canonicalPath="/sudoku/techniques"
+  pageType="article"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Interactive Technique Drills', href: '/sudoku/techniques' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Learn by Clicking · Zero Jargon · Tied Directly to Our Hint Engine</span>
+        <h1>Interactive Sudoku Techniques &amp; 30-Second Drills</h1>
+        <p>
+          Reading abstract text about X-Wings or Pointing Pairs rarely sticks until your eye spots one on a real grid. Every guide below pairs a <strong>one-sentence human intuition</strong> with a <strong>clickable mini-board drill</strong> where you tap the exact eliminated or forced squares yourself.
+        </p>
+      </div>
+
+      <div class="grid-2 mt-md">
+        {TECHNIQUE_GUIDES.map((g, idx) => (
+          <article class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem;">
+              <span class="mono text-sm text-muted">Lesson 0{idx + 1}</span>
+              <span class={`badge badge-${g.tier.toLowerCase()}`}>{g.tier}</span>
+            </div>
+            <h2 style="font-size: 1.25rem; margin-bottom: 0.4rem;">
+              <a href={`/sudoku/techniques/${g.slug}`}>{g.name}</a>
+            </h2>
+            <p class="text-sm">{g.summary}</p>
+            <a href={`/sudoku/techniques/${g.slug}`} class="btn btn-sm">Open Guide &amp; 30s Drill →</a>
+          </article>
+        ))}
+      </div>
+
+      <div class="callout mt-lg" style="max-inline-size: 46rem;">
+        <strong>Want to practice on paper or E-Ink?</strong> Generate a difficulty-targeted book in our <a href="/sudoku/eink">E-Ink Builder</a> or <a href="/sudoku/printable">Printable Studio</a> — every puzzle labels its hardest required technique right above the grid.
+      </div>
+    </div>
+  </section>
+</BaseLayout>

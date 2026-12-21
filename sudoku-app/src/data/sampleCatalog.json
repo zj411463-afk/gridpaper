@@ -1,0 +1,98 @@
+[
+  {
+    "id": "easy-4-per-page",
+    "tier": "Easy",
+    "layout": "4 per page (Classic Sheet)",
+    "perPage": 4,
+    "puzzlesCount": 16,
+    "pages": 7,
+    "sizeKb": 125,
+    "href": "/sudoku/samples/mmgrid-sudoku-easy-4-per-page.pdf",
+    "previewPuzzle": "000000900201506000700030052300100070014000820070002001450070008000401609009000000",
+    "hardest": "Hidden Single"
+  },
+  {
+    "id": "easy-1-per-page",
+    "tier": "Easy",
+    "layout": "1 per page (42pt Large Print)",
+    "perPage": 1,
+    "puzzlesCount": 6,
+    "pages": 11,
+    "sizeKb": 63,
+    "href": "/sudoku/samples/mmgrid-sudoku-easy-1-per-page.pdf",
+    "previewPuzzle": "000000900201506000700030052300100070014000820070002001450070008000401609009000000",
+    "hardest": "Hidden Single"
+  },
+  {
+    "id": "medium-4-per-page",
+    "tier": "Medium",
+    "layout": "4 per page (Classic Sheet)",
+    "perPage": 4,
+    "puzzlesCount": 16,
+    "pages": 7,
+    "sizeKb": 124,
+    "href": "/sudoku/samples/mmgrid-sudoku-medium-4-per-page.pdf",
+    "previewPuzzle": "204000900600020051000065000080900205000000000701004080000340000390080002007000308",
+    "hardest": "Pointing Pair"
+  },
+  {
+    "id": "medium-1-per-page",
+    "tier": "Medium",
+    "layout": "1 per page + Offline Hint Grid",
+    "perPage": 1,
+    "puzzlesCount": 6,
+    "pages": 9,
+    "sizeKb": 60,
+    "href": "/sudoku/samples/mmgrid-sudoku-medium-1-per-page.pdf",
+    "previewPuzzle": "204000900600020051000065000080900205000000000701004080000340000390080002007000308",
+    "hardest": "Pointing Pair"
+  },
+  {
+    "id": "hard-4-per-page",
+    "tier": "Hard",
+    "layout": "4 per page (Classic Sheet)",
+    "perPage": 4,
+    "puzzlesCount": 16,
+    "pages": 7,
+    "sizeKb": 124,
+    "href": "/sudoku/samples/mmgrid-sudoku-hard-4-per-page.pdf",
+    "previewPuzzle": "900040070000600500567003009070000305200000006805000020400300268003001000050020007",
+    "hardest": "Naked Pair"
+  },
+  {
+    "id": "hard-1-per-page",
+    "tier": "Hard",
+    "layout": "1 per page + Offline Hint Grid",
+    "perPage": 1,
+    "puzzlesCount": 6,
+    "pages": 9,
+    "sizeKb": 60,
+    "href": "/sudoku/samples/mmgrid-sudoku-hard-1-per-page.pdf",
+    "previewPuzzle": "900040070000600500567003009070000305200000006805000020400300268003001000050020007",
+    "hardest": "Naked Pair"
+  },
+  {
+    "id": "expert-4-per-page",
+    "tier": "Expert",
+    "layout": "4 per page (Classic Sheet)",
+    "perPage": 4,
+    "puzzlesCount": 16,
+    "pages": 7,
+    "sizeKb": 124,
+    "href": "/sudoku/samples/mmgrid-sudoku-expert-4-per-page.pdf",
+    "previewPuzzle": "009080072003005006800200001037060000005000700000050430200003007300500100740020500",
+    "hardest": "XY-Wing"
+  },
+  {
+    "id": "expert-1-per-page",
+    "tier": "Expert",
+    "layout": "1 per page + Offline Hint Grid",
+    "perPage": 1,
+    "puzzlesCount": 6,
+    "pages": 9,
+    "sizeKb": 60,
+    "href": "/sudoku/samples/mmgrid-sudoku-expert-1-per-page.pdf",
+    "previewPuzzle": "009080072003005006800200001037060000005000700000050430200003007300500100740020500",
+    "hardest": "XY-Wing"
+  }
+]

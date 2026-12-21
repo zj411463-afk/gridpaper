@@ -1,0 +1,164 @@
+---
+/**
+ * Zero-JS archival SVG Sudoku diagram renderer for worked editorial examples,
+ * 180-degree symmetry visualizations, and 6x6 rectangular-box illustrations.
+ */
+interface HighlightSpec {
+  cells: number[];
+  fill: string;
+}
+
+interface Props {
+  puzzle: string;
+  size?: 4 | 6 | 9;
+  title: string;
+  highlights?: HighlightSpec[];
+  placedCells?: Record<number, { digit: string; color?: string }>;
+  pencilNotes?: Record<number, Array<{ digit: number; eliminated?: boolean }>>;
+  width?: number;
+}
+
+const {
+  puzzle,
+  size = 9,
+  title,
+  highlights = [],
+  placedCells = {},
+  pencilNotes = {},
+  width = 288,
+} = Astro.props;
+
+const boxRows = size === 4 ? 2 : size === 6 ? 2 : 3;
+const boxCols = size === 4 ? 2 : size === 6 ? 3 : 3;
+const cell = width / size;
+
+const cellFill = new Map<number, string>();
+for (const h of highlights) {
+  for (const idx of h.cells) cellFill.set(idx, h.fill);
+}
+---
+
+<svg
+  viewBox={`0 0 ${width} ${width}`}
+  width={width}
+  height={width}
+  role="img"
+  aria-label={title}
+  class="static-board-svg"
+>
+  <rect x="0" y="0" width={width} height={width} fill="#ffffff" />
+
+  {Array.from({ length: size * size }, (_, idx) => {
+    const fill = cellFill.get(idx);
+    if (!fill) return null;
+    const r = Math.floor(idx / size);
+    const c = idx % size;
+    return <rect x={c * cell} y={r * cell} width={cell} height={cell} fill={fill} />;
+  })}
+
+  {/* Thin interior cell lines */}
+  {Array.from({ length: size - 1 }, (_, k) => {
+    const i = k + 1;
+    return (
+      <>
+        {i % boxCols !== 0 && (
+          <line x1={i * cell} y1={0} x2={i * cell} y2={width} stroke="#b8b1a3" stroke-width="0.8" />
+        )}
+        {i % boxRows !== 0 && (
+          <line x1={0} y1={i * cell} x2={width} y2={i * cell} stroke="#b8b1a3" stroke-width="0.8" />
+        )}
+      </>
+    );
+  })}
+
+  {/* Box divider lines */}
+  {Array.from({ length: size - 1 }, (_, k) => {
+    const i = k + 1;
+    return (
+      <>
+        {i % boxCols === 0 && (
+          <line x1={i * cell} y1={0} x2={i * cell} y2={width} stroke="#171717" stroke-width="2" />
+        )}
+        {i % boxRows === 0 && (
+          <line x1={0} y1={i * cell} x2={width} y2={i * cell} stroke="#171717" stroke-width="2" />
+        )}
+      </>
+    );
+  })}
+
+  <rect x="1.2" y="1.2" width={width - 2.4} height={width - 2.4} fill="none" stroke="#171717" stroke-width="2.4" />
+
+  {/* Givens & placed highlight digits */}
+  {Array.from({ length: size * size }, (_, idx) => {
+    const r = Math.floor(idx / size);
+    const c = idx % size;
+    const cx = (c + 0.5) * cell;
+    const cy = (r + 0.5) * cell;
+    const ch = puzzle[idx];
+    const placed = placedCells[idx];
+
+    if (placed) {
+      return (
+        <text
+          x={cx}
+          y={cy + cell * 0.22}
+          text-anchor="middle"
+          font-size={cell * 0.62}
+          font-weight="700"
+          fill={placed.color ?? '#1d4ed8'}
+          font-family="ui-sans-serif, system-ui, sans-serif"
+        >
+          {placed.digit}
+        </text>
+      );
+    }
+
+    if (ch && ch !== '0' && ch !== '.') {
+      return (
+        <text
+          x={cx}
+          y={cy + cell * 0.22}
+          text-anchor="middle"
+          font-size={cell * 0.62}
+          font-weight="700"
+          fill="#171717"
+          font-family="ui-sans-serif, system-ui, sans-serif"
+        >
+          {ch}
+        </text>
+      );
+    }
+
+    const notes = pencilNotes[idx];
+    if (notes && notes.length > 0) {
+      return notes.map((n) => {
+        const sr = Math.floor((n.digit - 1) / 3);
+        const sc = (n.digit - 1) % 3;
+        const nx = c * cell + (sc + 0.5) * (cell / 3);
+        const ny = r * cell + (sr + 0.72) * (cell / 3);
+        return (
+          <text
+            x={nx}
+            y={ny}
+            text-anchor="middle"
+            font-size={cell * 0.26}
+            font-weight={n.eliminated ? '800' : '600'}
+            fill={n.eliminated ? '#b91c1c' : '#4a4742'}
+            text-decoration={n.eliminated ? 'line-through' : undefined}
+            font-family="ui-sans-serif, system-ui, sans-serif"
+          >
+            {n.digit}
+          </text>
+        );
+      });
+    }
+    return null;
+  })}
+</svg>
+
+<style>
+  .static-board-svg {
+    border-radius: 3px;
+    box-shadow: 0 2px 10px rgba(23, 23, 23, 0.06);
+  }
+</style>

@@ -114,6 +114,9 @@ export default function TeacherWorksheetsPage() {
               <Link href="/multiplication-chart" className="text-blue-600 hover:underline">
                 Printable Multiplication Chart (0–20 + Bookmarks) →
               </Link>
+              <a href="/sudoku/teacher-worksheets" className="text-blue-600 hover:underline">
+                Anti-Cheat Classroom Sudoku Packs (1–30 Unique Sheets) →
+              </a>
               <Link href="/printable-ruler" className="text-blue-600 hover:underline">
                 1:1 Printable Ruler &amp; 180° Protractor →
               </Link>

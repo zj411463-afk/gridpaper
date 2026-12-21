@@ -1,0 +1,149 @@
+---
+import InteractiveEinkBuilder from '../components/InteractiveEinkBuilder.astro';
+import { EINK_DEVICES } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const multiBrandModels = EINK_DEVICES.filter(
+  (d) => d.brand === 'BOOX' || d.brand === 'Kobo' || d.brand === 'Fujitsu Quaderno'
+);
+const booxFaqs = [
+  {
+    q: 'Why do hyperlinks sometimes feel offset in BOOX NeoReader?',
+    a: 'NeoReader automatic margin cropping can occasionally shift tap coordinates on PDFs with thin borders. Open Format → Crop → Original (disable Auto-Crop) — since MMGrid Sudoku already sizes the PDF tightly to your exact BOOX panel, you gain maximum grid area with pinpoint link accuracy.',
+  },
+  {
+    q: 'Can I tap internal PDF links with my stylus on BOOX or Kobo?',
+    a: 'On BOOX NeoReader, use a quick finger tap to trigger hyperlinks while keeping your stylus dedicated strictly to writing (prevents accidental page jumps while solving). On Kobo, toggle hand-touch navigation when tapping buttons.',
+  },
+  {
+    q: 'How big is an 80-puzzle BOOX Note Air or Note Max PDF?',
+    a: 'Because every cell, digit, and QR hint code is compiled as crisp vector geometry rather than raster screenshots, an 80-puzzle book with offline step-order hints and answer keys (127 pages, 860+ clickable links) is only ~870 KB.',
+  },
+];
+---
+
+<BaseLayout
+  title="Free E-Ink Sudoku PDF: BOOX, Kobo & Quaderno"
+  description="Build free exact-fit hyperlinked Sudoku PDFs for BOOX NeoReader, Kobo Elipsa/Libra Colour, and Fujitsu Quaderno A5/A4 with sidebar bookmarks."
+  canonicalPath="/sudoku/boox"
+  pageType="tool"
+  faqs={booxFaqs}
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'E-Ink Books', href: '/sudoku/eink' },
+    { name: 'BOOX, Kobo & Quaderno', href: '/sudoku/boox' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">BOOX NeoReader · Kobo Stylus 2 · Fujitsu Quaderno Native ISO PDF</span>
+        <h1>Free Hyperlinked Sudoku PDF for BOOX, Kobo &amp; Fujitsu Quaderno</h1>
+        <p>
+          Whether you solve on a 7" <strong>BOOX Go Color 7</strong>, a 10.3" <strong>BOOX Note Air / Go 10.3</strong>, a massive 13.3" <strong>BOOX Note Max</strong>, a <strong>Kobo Elipsa 2E / Libra Colour</strong>, or an ISO-proportioned <strong>Fujitsu Quaderno A5/A4</strong>, MMGrid Sudoku authors native vector PDFs sized to your exact display — complete with bidirectional answer links, native sidebar TOC bookmarks, and offline step-order hint grids.
+        </p>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveEinkBuilder defaultDevice="boox-note-air" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container">
+      <div class="prose">
+        <h2>Brand-Specific Setup Guides (Avoid Reflow &amp; Crop Issues)</h2>
+      </div>
+
+      <div class="grid-3 mt-sm">
+        <div class="card">
+          <h3>ONYX BOOX (NeoReader)</h3>
+          <ol class="text-sm">
+            <li>Send the PDF via <strong>BOOXDrop</strong> (local Wi-Fi), Google Drive, or USB into <code>/Books</code>.</li>
+            <li>Open in built-in <strong>NeoReader</strong> (not third-party viewers) so handwriting stays zero-latency.</li>
+            <li>Tap center → <strong>Format</strong> → set to <strong>Original / Fit Page</strong> and turn <em>Auto-Crop</em> and <em>Reflow</em> <strong>OFF</strong> so every tap target aligns pixel-accurately.</li>
+            <li>Use the <strong>TOC icon</strong> to jump via our embedded PDF bookmarks, or tap in-page buttons directly with your finger.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Kobo (Elipsa 2E, Sage, Libra Colour)</h3>
+          <ol class="text-sm">
+            <li>Drop the downloaded PDF into your linked <strong>Dropbox</strong> (<code>/Apps/Rakuten Kobo</code>) or <strong>Google Drive</strong> folder and sync — or connect via USB.</li>
+            <li>Open the book and write directly inside cells with the <strong>Kobo Stylus 2</strong>.</li>
+            <li>On <strong>Libra Colour</strong>, our preset automatically enables subtle cobalt blue answer keys and compact 107×142 mm proportions so digits stay sharp at 300 PPI.</li>
+            <li>Use the Kobo bottom scrubber or in-page <code>Hint Order</code> / <code>Answer &gt;</code> links.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Fujitsu Quaderno (A5 &amp; A4)</h3>
+          <ol class="text-sm">
+            <li>Quaderno is a <strong>1:1.414 ISO A-series</strong> PDF-first tablet — unlike 3:4 tablets, generic 3:4 planners leave wide top/bottom gaps.</li>
+            <li>Pick <strong>Quaderno A5 (148×210 mm)</strong> or <strong>Quaderno A4 (210×297 mm)</strong> for edge-to-edge native fit.</li>
+            <li>Transfer via the <strong>Quaderno PC/Mobile App</strong>. Your annotated A4 file can even be printed directly onto A4 paper at 100% scale with zero distortion.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="table-wrapper mt-md" tabindex="0" role="region" aria-labelledby="multi-eink-cap">
+        <table class="data-table">
+          <caption id="multi-eink-cap">BOOX, Kobo, and Fujitsu Quaderno exact canvas dimensions supported in MMGrid Sudoku</caption>
+          <thead>
+            <tr>
+              <th scope="col">Brand</th>
+              <th scope="col">Model Preset</th>
+              <th scope="col">PDF Canvas (mm)</th>
+              <th scope="col">Aspect</th>
+              <th scope="col">Color Answer Keys?</th>
+              <th scope="col">Transfer Path</th>
+            </tr>
+          </thead>
+          <tbody>
+            {multiBrandModels.map((m) => (
+              <tr>
+                <td><strong>{m.brand}</strong></td>
+                <th scope="row">{m.name}</th>
+                <td class="mono">{m.widthMm} × {m.heightMm}</td>
+                <td class="mono">{m.aspect}</td>
+                <td>{m.colorCapable ? 'Yes (Cobalt Blue)' : 'Monochrome Gray'}</td>
+                <td>{m.importSummary}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose mt-md">
+        <section class="accordion" aria-labelledby="boox-faq-heading">
+          <h2 id="boox-faq-heading">BOOX, Kobo &amp; Quaderno FAQ</h2>
+          <details>
+            <summary>Why do hyperlinks sometimes feel offset in BOOX NeoReader?</summary>
+            <div class="faq-body">
+              <p class="mb-0">NeoReader’s automatic margin cropping can occasionally shift tap coordinates on PDFs with thin borders. Open <strong>Format → Crop → Original</strong> (disable Auto-Crop) — since MMGrid Sudoku already sizes the PDF tightly to your exact BOOX panel, you gain maximum grid area with pinpoint link accuracy.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Can I tap internal PDF links with my stylus on BOOX or Kobo?</summary>
+            <div class="faq-body">
+              <p class="mb-0">On BOOX NeoReader, use a quick <strong>finger tap</strong> to trigger hyperlinks while keeping your stylus dedicated strictly to writing (prevents accidental page jumps while solving). On Kobo, toggle hand-touch navigation when tapping buttons.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How big is an 80-puzzle BOOX Note Air or Note Max PDF?</summary>
+            <div class="faq-body">
+              <p class="mb-0">Because every cell, digit, and QR hint code is compiled as crisp vector geometry rather than raster screenshots, an 80-puzzle book with offline step-order hints and answer keys (127 pages, 860+ clickable links) is only <strong>~870 KB</strong> — turning pages instantaneously even on older E-Ink processors.</p>
+            </div>
+          </details>
+        </section>
+
+        <div class="pill-group mt-md">
+          <a href="/sudoku/eink" class="btn btn-sm">All 21 E-Ink Devices</a>
+          <a href="/sudoku/supernote" class="btn btn-sm">Supernote Nomad &amp; Manta</a>
+          <a href="/sudoku/kindle-scribe" class="btn btn-sm">Kindle Scribe Guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

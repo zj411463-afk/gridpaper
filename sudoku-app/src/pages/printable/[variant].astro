@@ -1,0 +1,366 @@
+---
+import InteractivePaperBuilder from '../../components/InteractivePaperBuilder.astro';
+import StaticBoardSvg from '../../components/StaticBoardSvg.astro';
+import sampleCatalog from '../../data/sampleCatalog.json';
+import { PUZZLE_BANK } from '../../engine/bank';
+import { cellCoord, solveWithHumanLogic, type DifficultyTier } from '../../engine/humanSolver';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface VariantConfig {
+  slug: 'easy' | 'medium' | 'hard' | 'expert' | '4-per-page';
+  kicker: string;
+  h1: string;
+  title: string;
+  description: string;
+  intro: string;
+  defaultDifficulty: DifficultyTier | 'Mixed';
+  defaultPerPage: 1 | 2 | 4 | 6;
+  bankTier: DifficultyTier;
+  sampleIds: string[];
+  typicalTime: string;
+  penAdvice: string;
+  paperAdvice: string;
+  whatMakesItSpecial: string;
+  workedHeading: string;
+  workedTakeaway: string;
+  faqs: Array<{ q: string; a: string }>;
+}
+
+export function getStaticPaths() {
+  const VARIANTS: VariantConfig[] = [
+  {
+    slug: 'easy',
+    kicker: 'Easy Printable Sudoku · Singles Only · Pen-Friendly',
+    h1: 'Free Easy Printable Sudoku Puzzles (PDF With Answers)',
+    title: 'Free Easy Printable Sudoku PDFs With Answers',
+    description:
+      'Download free Easy printable Sudoku PDFs (4-up or 1-up Large Print) with answers. 180° symmetric grids solvable strictly with Singles, zero guessing.',
+    intro:
+      'True Easy Sudoku should feel relaxing and rhythmic — never stalling behind hidden subsets, yet never overloaded with 55+ trivial clues. Every MMGrid Sudoku Easy puzzle is 180° rotationally symmetric (25–36 clues) and solves smoothly using strictly Full House, Naked Singles, and Hidden Singles.',
+    defaultDifficulty: 'Easy',
+    defaultPerPage: 4,
+    bankTier: 'Easy',
+    sampleIds: ['easy-4-per-page', 'easy-1-per-page'],
+    typicalTime: '4–8 minutes per grid',
+    penAdvice: 'Solvable cleanly with a ballpoint or gel pen — no pencil marks or erasing required.',
+    paperAdvice: '4 per page or 6 per page works wonderfully for morning coffee; pick 1 per page (42pt) for low-vision comfort.',
+    whatMakesItSpecial:
+      'Many competing “Easy” printables dump 50–62 clues onto the grid (leaving almost nothing to deduce) or sneak in an ungraded Pointing Pair that stalls beginners. Our solver enforces strict singles-only logic on every single Easy board.',
+    workedHeading: 'Inside a Verified Easy Puzzle: Clean Cross-Hatching & Singles',
+    workedTakeaway:
+      'Notice how cross-hatching just two rows and two columns immediately locks a single digit with 100% certainty — the exact rhythm that makes Easy boards ideal for daily warm-ups and older adults.',
+    faqs: [
+      {
+        q: 'How many starting clues do MMGrid Sudoku Easy printable Sudokus have?',
+        a: 'Our audited Easy bank contains 25 to 36 rotationally symmetric clues. Unlike cheap generators that grade by raw clue count (often giving 55+ trivial clues), we grade strictly by required solving technique — guaranteeing every Easy board solves cleanly with Singles alone.',
+      },
+      {
+        q: 'Can beginners solve these Easy PDFs without writing small pencil marks?',
+        a: 'Yes. Because no intersections or pairs are needed, you can solve every Easy grid purely by scanning rows, columns, and 3×3 boxes with a pen.',
+      },
+      {
+        q: 'Do you offer a Large Print version of Easy printable Sudoku?',
+        a: 'Yes! Download the 1-per-page Large Print Easy PDF right below, or open our dedicated 42pt Large Print Seniors Studio for extra-bold digits and enlarged 2-up answer keys.',
+      },
+    ],
+  },
+  {
+    slug: 'medium',
+    kicker: 'Medium Printable Sudoku · Pointing Pairs & Box-Line Logic',
+    h1: 'Free Medium Printable Sudoku Puzzles (PDF With Answers)',
+    title: 'Free Medium Printable Sudoku PDFs With Answers',
+    description:
+      'Print free Medium Sudoku PDFs (1–6 per page) with answers and offline step-order hints. 180° symmetric boards requiring Pointing Pairs and Box-Line logic.',
+    intro:
+      'Medium Sudoku is the sweet spot for daily commuters and newspaper solvers: simple scanning carries you halfway through the grid before asking for one or two crisp intersection deductions (Pointing Pairs or Box-Line Reduction) to break the puzzle wide open.',
+    defaultDifficulty: 'Medium',
+    defaultPerPage: 4,
+    bankTier: 'Medium',
+    sampleIds: ['medium-4-per-page', 'medium-1-per-page'],
+    typicalTime: '8–15 minutes per grid',
+    penAdvice: 'A sharp 0.5 mm mechanical pencil is ideal for light Snyder corner marks (jotting a digit only when it fits in two cells of a 3×3 box).',
+    paperAdvice: '4 per page is compact for travel; choose 2 per page if you prefer extra corner room for Snyder notation.',
+    whatMakesItSpecial:
+      'Every Medium puzzle in our bank is verified to require at least one genuine rank-4/rank-5 intersection step (Pointing Pair or Box-Line Reduction) so it genuinely steps up from Easy without throwing sudden Expert chains at you.',
+    workedHeading: 'Inside a Verified Medium Puzzle: Where Intersection Logic Unlocks the Grid',
+    workedTakeaway:
+      'When plain scanning slows down on a Medium board, check whether a digit inside a 3×3 box is restricted to a single row or column — clearing it along the rest of that line immediately exposes fresh Hidden Singles.',
+    faqs: [
+      {
+        q: 'What is the main difference between Easy and Medium Sudoku here?',
+        a: 'Easy puzzles require only Naked and Hidden Singles. Medium puzzles require at least one locked-candidate deduction (Pointing Pair, Pointing Triple, or Box-Line Reduction) across 24–30 symmetric givens — proving why logic technique matters far more than raw clue count.',
+      },
+      {
+        q: 'What are the Offline Step-Order Hint pages included in the 1-per-page Medium pack?',
+        a: 'Inspired by classic paper hint sheets, each hint grid overlays tiny order numbers (1–25) on empty cells telling you which square to attack next — zero answer digits are spoiled, and it works offline on planes.',
+      },
+      {
+        q: 'Are the answers printed on a separate page?',
+        a: 'Always. Answer keys start on a clean final page (bold black givens vs. muted gray solution digits) so you can print only the puzzle pages and check solutions on your phone later.',
+      },
+    ],
+  },
+  {
+    slug: 'hard',
+    kicker: 'Hard Printable Sudoku · Naked & Hidden Pairs · Zero Guessing',
+    h1: 'Free Hard Printable Sudoku Puzzles (PDF With Answers)',
+    title: 'Free Hard Printable Sudoku PDFs With Answers',
+    description:
+      'Download free Hard printable Sudoku PDFs with wide pencil-mark room, offline step-order hints, and separate answers. Verified Naked & Hidden Pairs.',
+    intro:
+      'Real Hard Sudoku demands disciplined candidate tracking — not blind trial-and-error. Each MMGrid Sudoku Hard board is guaranteed 180° symmetric, mathematically unique, and requires genuine subset logic (Naked Pairs, Hidden Pairs, or intersecting eliminations) that rewards crisp pencil-mark space on paper.',
+    defaultDifficulty: 'Hard',
+    defaultPerPage: 2,
+    bankTier: 'Hard',
+    sampleIds: ['hard-1-per-page', 'hard-4-per-page'],
+    typicalTime: '15–30 minutes per grid',
+    penAdvice: 'Use a pencil with a clean polymer eraser (or solve on an E-Ink tablet). Write Snyder marks first, then expand full candidates inside stalled houses.',
+    paperAdvice: 'We default Hard packs to 2 per page (or 1 per page) so every square gives comfortable space for 3–5 small pencil-mark digits.',
+    whatMakesItSpecial:
+      'Unlike random generators that call any 27-clue grid “Hard” even when it collapses in two minutes of Singles, every Hard board here passes our human deduction engine at rank 6+ (Pairs & Subsets).',
+    workedHeading: 'Inside a Verified Hard Puzzle: Spotting the Locked Subset',
+    workedTakeaway:
+      'Once Singles and Pointing Pairs run dry on a Hard sheet, look for two cells sharing the exact same candidate pair (Naked Pair) or two digits confined to only two squares (Hidden Pair) to strip away stubborn eliminations.',
+    faqs: [
+      {
+        q: 'Why does this page default to 2 puzzles per page instead of 4?',
+        a: 'Hard Sudokus rely on pencil-mark candidates to spot Naked Pairs and Hidden Pairs cleanly. Two large grids per sheet double your writing room inside every square while still staying ink-efficient — and you can switch to 1 or 4 per page anytime.',
+      },
+      {
+        q: 'Will I ever have to guess (bifurcate) on an MMGrid Sudoku Hard puzzle?',
+        a: 'Never. Every puzzle in our Hard tier is proven completely solvable using pure, explainable human deduction.',
+      },
+      {
+        q: 'What if I get stuck halfway through a printed Hard puzzle?',
+        a: 'Either glance at the optional Offline Step-Order Hint page (which highlights the next cell to inspect without revealing the digit) or scan the corner QR code to get a Level 1 technique-only nudge in our solver.',
+      },
+    ],
+  },
+  {
+    slug: 'expert',
+    kicker: 'Expert Printable Sudoku · X-Wing, XY-Wing & Unique Rectangles',
+    h1: 'Free Expert Printable Sudoku Puzzles (PDF With Answers)',
+    title: 'Free Expert Printable Sudoku PDFs (X-Wing)',
+    description:
+      'Print free Expert Sudoku PDFs verified to require Naked Triples, X-Wing, XY-Wing, or Unique Rectangles — 1-per-page layout with offline hint grids.',
+    intro:
+      'Finding genuinely Expert printable Sudoku online is notoriously frustrating: half of “Evil” PDFs collapse to basic pairs, while the other half force ugly brute-force guessing. Every MMGrid Sudoku Expert puzzle is verified to require at least one rank-8+ human tactic — such as Naked Triples, X-Wing, XY-Wing (Y-Wing), or Unique Rectangle — and solves cleanly without a single guess.',
+    defaultDifficulty: 'Expert',
+    defaultPerPage: 1,
+    bankTier: 'Expert',
+    sampleIds: ['expert-1-per-page', 'expert-4-per-page'],
+    typicalTime: '25–55 minutes per grid',
+    penAdvice: 'Full candidate notation recommended. Keep a fine 0.3–0.5 mm mechanical pencil handy — or switch to our free Hyperlinked E-Ink Builder for infinite clean erasing.',
+    paperAdvice: '1 per page gives expansive 18 mm+ squares for full candidate grids; toggle Offline Step-Order Hints so you never have to peek at the full solution.',
+    whatMakesItSpecial:
+      'Every puzzle in our Expert bank (like X-001 below) has its exact hardest technique published transparently right above the grid — so you know before spending 30 minutes that a real XY-Wing or X-Wing is waiting for you.',
+    workedHeading: 'Inside a Verified Expert Puzzle: Advanced Pattern Deduction',
+    workedTakeaway:
+      'Expert grids feature narrow logical corridors (low parallel openings). When stuck, scan bi-value cells (two candidates left) to locate an XY-Wing pivot, or trace one digit’s exact row/column footprint for an X-Wing.',
+    faqs: [
+      {
+        q: 'What techniques are required to finish MMGrid Sudoku Expert printables?',
+        a: 'Every Expert puzzle requires at least one advanced technique (rank 8–12 in our ladder): Naked Triple, X-Wing, XY-Wing (Y-Wing), Swordfish, or Unique Rectangle Type 1 — with zero guessing or computer chains.',
+      },
+      {
+        q: 'Can I practice X-Wing and XY-Wing interactively before printing?',
+        a: 'Yes! Visit our interactive 30-second Technique Drills for X-Wing, XY-Wing, and Unique Rectangles — each drill loads a real mid-solve position where you tap the exact candidates to eliminate.',
+      },
+      {
+        q: 'Why is 1-per-page recommended for Expert Sudoku?',
+        a: 'Because spotting an XY-Wing or X-Wing on paper usually requires writing 3–6 tiny candidates inside unsolved cells. One full grid per US Letter or A4 sheet gives crisp visual separation so patterns pop off the page.',
+      },
+    ],
+  },
+  {
+    slug: '4-per-page',
+    kicker: '4 Per Page Printable Sudoku · Classic Space-Saving Layout',
+    h1: 'Free Printable Sudoku — 4 Per Page PDF (All Difficulties)',
+    title: 'Free Printable Sudoku 4 Per Page PDFs',
+    description:
+      'Download crisp 4-per-page printable Sudoku PDFs (Easy to Expert or Mixed) on US Letter or A4. Saves 75% paper with vector clarity and answer keys.',
+    intro:
+      'Four puzzles per sheet is the classic paper-saving gold standard for flights, waiting rooms, puzzle clipboards, and weekend stacks. On a standard US Letter or A4 sheet, 4-up vector grids keep every starting digit razor-sharp while cutting paper and toner use by 75% compared to single-puzzle pages.',
+    defaultDifficulty: 'Mixed',
+    defaultPerPage: 4,
+    bankTier: 'Medium',
+    sampleIds: ['easy-4-per-page', 'medium-4-per-page', 'hard-4-per-page', 'expert-4-per-page'],
+    typicalTime: '30–60 minutes per printed sheet (4 grids)',
+    penAdvice: 'Ideal for pen-solving Easy/Medium boards or light Snyder corner marks on Hard boards.',
+    paperAdvice: 'Print double-sided (duplex) to fit 8 full verified puzzles onto a single sheet of paper! Remember to exclude the final Answer Key page when sending to the printer.',
+    whatMakesItSpecial:
+      'Unlike browser-printed 4-up grids that shrink margins inconsistently or bleed ink across box lines, MMGrid Sudoku computes exact 2×2 page geometry in 72 pt/in PostScript coordinates with three-tier line contrast (2 pt frame / 1.25 pt boxes / 0.45 pt light interior rules).',
+    workedHeading: 'Sample Board From Our 4-Per-Page Progressive Pack',
+    workedTakeaway:
+      'Choosing “Mixed Progressive Set (Easy → Expert)” puts one Easy, one Medium, one Hard, and one Expert puzzle on every 4-per-page sheet — giving you a natural warm-up-to-challenge arc on a single piece of paper.',
+    faqs: [
+      {
+        q: 'How many pages are in a 16-puzzle 4-per-page printable PDF?',
+        a: 'Exactly 4 puzzle pages + 3 compact Answer Key pages (7 pages total). Just print Pages 1–4 for paper solving and keep Pages 5–7 on your phone or laptop.',
+      },
+      {
+        q: 'Can I put 4 different difficulties on the same single printed sheet?',
+        a: 'Yes! Select “Mixed Progressive Set (Easy → Expert)” in the generator below with 4 per page — Page 1 gives you a ladder from Easy through Expert on one sheet.',
+      },
+      {
+        q: 'Is 4-per-page large enough for seniors or low-vision readers?',
+        a: 'For low-vision readers or anyone who prefers bold, fatigue-free numerals, we recommend our 42pt Large Print (1-per-page) studio instead — it also enlarges the answer keys to 2 per page.',
+      },
+    ],
+  },
+];
+
+  return VARIANTS.map((v) => ({
+    params: { variant: v.slug },
+    props: { cfg: v },
+  }));
+}
+
+interface Props {
+  cfg: VariantConfig;
+}
+
+const { cfg } = Astro.props;
+const tierBank = PUZZLE_BANK.classic9[cfg.bankTier];
+const showcasePuzzle = tierBank[1] ?? tierBank[0];
+const showcaseReport = solveWithHumanLogic(Array.from(showcasePuzzle.puzzle, Number));
+const highlightStep =
+  showcaseReport.steps.find((s) => s.rank >= (cfg.bankTier === 'Expert' ? 8 : cfg.bankTier === 'Hard' ? 6 : cfg.bankTier === 'Medium' ? 4 : 1)) ??
+  showcaseReport.steps[0];
+const matchingSamples = sampleCatalog.filter((s) => cfg.sampleIds.includes(s.id));
+const minClues = Math.min(...tierBank.map((p) => p.clues));
+const maxClues = Math.max(...tierBank.map((p) => p.clues));
+---
+
+<BaseLayout
+  title={cfg.title}
+  description={cfg.description}
+  canonicalPath={`/sudoku/printable/${cfg.slug}`}
+  pageType="tool"
+  faqs={cfg.faqs}
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Printable Sudoku', href: '/sudoku/printable' },
+    { name: cfg.slug === '4-per-page' ? '4 Per Page' : `${cfg.bankTier} Printable`, href: `/sudoku/printable/${cfg.slug}` },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">{cfg.kicker}</span>
+        <h1>{cfg.h1}</h1>
+        <p>{cfg.intro}</p>
+      </div>
+
+      <!-- 1-Click Static Pack Shelf -->
+      <div class="grid-2 mt-md">
+        {matchingSamples.map((pack) => (
+          <div class="card" style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+            <div style="flex: 0 0 92px;">
+              <StaticBoardSvg
+                puzzle={pack.previewPuzzle}
+                title={`Preview of ${pack.tier} ${pack.layout} printable PDF`}
+                width={92}
+              />
+            </div>
+            <div style="flex:1; min-inline-size:12rem;">
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+                <span class={`badge badge-${pack.tier.toLowerCase()}`}>{pack.tier}</span>
+                <span class="badge">{pack.puzzlesCount} puzzles · {pack.pages} pages</span>
+                <span class="badge mono">{pack.sizeKb} KB</span>
+              </div>
+              <strong style="display:block; font-size:0.98rem;">{pack.layout}</strong>
+              <p class="text-sm text-muted" style="margin:0.2rem 0 0.6rem;">
+                Hardest verified step: {pack.hardest} · Separate answers included
+              </p>
+              <a href={pack.href} download class="btn btn-primary btn-sm">Instant 1-Click PDF Download</a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Custom Generator Pre-Tuned to This Variant -->
+      <div class="mt-md">
+        <InteractivePaperBuilder
+          defaultDifficulty={cfg.defaultDifficulty}
+          defaultPerPage={cfg.defaultPerPage}
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Tier-Specific Worked Visual & Craft Guidance -->
+  <section class="section-editorial">
+    <div class="container">
+      <div class="grid-2" style="align-items: center;">
+        <div class="prose">
+          <span class="kicker">Verified Puzzle Specimen ({showcasePuzzle.id})</span>
+          <h2>{cfg.workedHeading}</h2>
+          <p>{cfg.whatMakesItSpecial}</p>
+          <p>{cfg.workedTakeaway}</p>
+          <ul>
+            <li><strong>Typical solve duration:</strong> {cfg.typicalTime}</li>
+            <li><strong>Writing tool advice:</strong> {cfg.penAdvice}</li>
+            <li><strong>Paper layout tip:</strong> {cfg.paperAdvice}</li>
+            <li><strong>Bank clue range ({cfg.bankTier}):</strong> <span class="mono">{minClues}–{maxClues}</span> symmetric givens across {tierBank.length} base templates</li>
+          </ul>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; align-items:center;">
+          <StaticBoardSvg
+            puzzle={showcasePuzzle.puzzle}
+            title={`Verified ${cfg.bankTier} puzzle ${showcasePuzzle.id} highlighting ${highlightStep.techniqueName}`}
+            highlights={[
+              { cells: highlightStep.regionCells, fill: '#eff4ff' },
+              { cells: highlightStep.focusCells, fill: '#fef08a' },
+            ]}
+            placedCells={
+              highlightStep.action === 'place' && highlightStep.cell !== undefined
+                ? { [highlightStep.cell]: { digit: String(highlightStep.digit), color: '#15803d' } }
+                : {}
+            }
+            width={276}
+          />
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; justify-content:center; margin-top:0.75rem;">
+            <span class={`badge badge-${cfg.bankTier.toLowerCase()}`}>{showcasePuzzle.id} · {showcasePuzzle.clues} givens</span>
+            <span class="badge">Key Step: {highlightStep.techniqueName}</span>
+            <span class="badge">Flow: {showcaseReport.flowLabel}</span>
+          </div>
+          <p class="text-sm text-muted mt-sm mb-0" style="text-align:center;">
+            {highlightStep.level2RegionHint}
+          </p>
+          <a href={`/sudoku/solver?id=${showcasePuzzle.id}`} class="btn btn-sm mt-sm">
+            Inspect {showcasePuzzle.id} in Spoiler-Free Solver →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sibling Navigation + Variant-Specific FAQ -->
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2>Explore Other Printable Difficulty &amp; Layout Packs</h2>
+      <div class="pill-group">
+        <a href="/sudoku/printable/easy" class={`btn btn-sm ${cfg.slug === 'easy' ? 'btn-primary' : ''}`}>Easy Printable</a>
+        <a href="/sudoku/printable/medium" class={`btn btn-sm ${cfg.slug === 'medium' ? 'btn-primary' : ''}`}>Medium Printable</a>
+        <a href="/sudoku/printable/hard" class={`btn btn-sm ${cfg.slug === 'hard' ? 'btn-primary' : ''}`}>Hard Printable</a>
+        <a href="/sudoku/printable/expert" class={`btn btn-sm ${cfg.slug === 'expert' ? 'btn-primary' : ''}`}>Expert Printable</a>
+        <a href="/sudoku/printable/4-per-page" class={`btn btn-sm ${cfg.slug === '4-per-page' ? 'btn-primary' : ''}`}>4 Per Page Sheets</a>
+        <a href="/sudoku/large-print" class="btn btn-sm">42pt Large Print Seniors</a>
+      </div>
+
+      <section class="accordion mt-md" aria-labelledby="variant-faq">
+        <h2 id="variant-faq">Frequently Asked Questions</h2>
+        {cfg.faqs.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <div class="faq-body">
+              <p class="mb-0">{item.a}</p>
+            </div>
+          </details>
+        ))}
+      </section>
+    </div>
+  </section>
+</BaseLayout>

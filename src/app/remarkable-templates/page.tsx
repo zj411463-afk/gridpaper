@@ -157,6 +157,9 @@ export default function RemarkableTemplatesPage() {
               <Link href="/cornell-grid-notes" className="text-blue-600 hover:underline">
                 Cornell graph paper notes →
               </Link>
+              <a href="/sudoku/remarkable" className="text-blue-600 hover:underline">
+                Free hyperlinked reMarkable Sudoku PDF →
+              </a>
             </div>
           </div>
         </section>

@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="NYT Sudoku Reset Countdown & Hard Hints"
+  description="Live DST-safe countdown to the daily New York Times Sudoku reset in your local time zone, plus a 4-step checklist for NYT Hard without spoilers."
+  canonicalPath="/sudoku/guides/nyt-hints"
+  pageType="article"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Learn', href: '/sudoku/techniques' },
+    { name: 'NYT Sudoku Reset & Hints', href: '/sudoku/guides/nyt-hints' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Daily Reset Tracker · DST-Safe America/New_York Schedule</span>
+        <h1>When Does NYT Sudoku Reset? (Live Local Countdown &amp; Better Hints)</h1>
+        <p>
+          New York Times Sudoku refreshes daily on <strong>New York local time (<code>America/New_York</code>)</strong> — at <strong>10:00 PM ET</strong> the evening before for the next day’s date (or midnight/3:00 AM ET depending on app vs. web edition caching; the standard web puzzle drops at <strong>10:00 PM Eastern Time</strong> every evening). Below is the live countdown converted cleanly into your local time zone, automatically accounting for US Daylight Saving Time.
+        </p>
+      </div>
+
+      <!-- Live DST-Safe Reset Countdown Card -->
+      <div class="grid-2 mt-md">
+        <div class="card" data-nyt-countdown>
+          <span class="kicker" style="margin-bottom: 0.35rem;">Next NYT Web Release (10:00 PM ET)</span>
+          <div class="mono" style="font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; color: var(--ink-primary);" data-countdown-clock>
+            --h --m --s
+          </div>
+          <p class="text-sm text-muted mt-sm mb-0" data-local-reset-label>
+            Calculating your local time zone equivalent…
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size: 1.2rem; margin-bottom: 0.45rem;">Stuck on Today’s NYT Hard?</h2>
+          <p class="text-sm">
+            Don’t settle for a cryptic yellow square or ruin the puzzle by reading a full answer sheet. Type your current NYT board into our <strong>3-level spoiler-free hint engine</strong> to see the exact technique name first — then only escalate if you still need a nudge.
+          </p>
+          <a href="/sudoku/solver" class="btn btn-accent btn-sm">Open Spoiler-Free Hint Solver →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial" style="content-visibility: visible;">
+    <div class="container prose">
+      <h2>Why NYT Sudoku’s Built-In Hint Often Feels Unhelpful</h2>
+      <p>
+        A recurring complaint on <code>r/sudoku</code> is that the New York Times hint button highlights a single empty square in yellow and says <em>“Look at this cell next”</em> — <strong>without explaining which prerequisite elimination unlocks it</strong>. On NYT Hard puzzles (which typically contain 22–26 givens and regularly require <strong>Pointing Pairs, Box-Line Reduction, Naked/Hidden Triples, or an occasional X-Wing</strong>), a square is often only solvable <em>after</em> two or three silent candidate cleanups elsewhere in the box or row.
+      </p>
+
+      <h2>The 4-Step Checklist When You Stall on NYT Hard</h2>
+      <ol>
+        <li><strong>Switch on full candidates (or finish box pencil marks):</strong> Hidden Singles get you halfway through NYT Hard, but Naked Pairs, Hidden Pairs, and Triples are nearly invisible without accurate pencil marks.</li>
+        <li><strong>Hunt Locked Candidates first (<a href="/sudoku/techniques/pointing-pairs">Pointing Pairs &amp; Box-Line Reduction</a>):</strong> Over 70% of mid-game stalls on NYT Hard break open from a single pointing pair clearing two digits in an adjacent box.</li>
+        <li><strong>Check for <a href="/sudoku/techniques/naked-pairs">Naked Pairs &amp; Triples</a> inside the fullest units:</strong> Look at rows, columns, and boxes with only 4–5 empty cells remaining — three cells holding subsets of <code>{'{2,5,8}'}</code> silently lock those three digits away from the remaining two squares.</li>
+        <li><strong>Scan for <a href="/sudoku/techniques/hidden-pairs">Hidden Pairs</a> and <a href="/sudoku/techniques/x-wing">X-Wings</a>:</strong> If standard cleanup stalls, filter one digit at a time from 1 to 9 and look for rectangles where a digit appears in just two columns across two rows.</li>
+      </ol>
+
+      <h2>Global Time Zone Reference for NYT’s 10:00 PM Eastern Drop</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="nyt-tz-cap">
+        <table class="data-table">
+          <caption id="nyt-tz-cap">Typical local equivalents of 10:00 PM America/New_York (shifts by 1 hr during non-aligned DST weeks)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Region</th>
+              <th scope="col">Standard Time (EST)</th>
+              <th scope="col">Daylight Time (EDT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">US Eastern (New York)</th><td>10:00 PM</td><td>10:00 PM</td></tr>
+            <tr><th scope="row">US Central (Chicago)</th><td>9:00 PM</td><td>9:00 PM</td></tr>
+            <tr><th scope="row">US Pacific (Los Angeles)</th><td>7:00 PM</td><td>7:00 PM</td></tr>
+            <tr><th scope="row">UK (London)</th><td>3:00 AM (next day)</td><td>3:00 AM (next day)</td></tr>
+            <tr><th scope="row">Central Europe (Berlin / Paris)</th><td>4:00 AM (next day)</td><td>4:00 AM (next day)</td></tr>
+            <tr><th scope="row">China / Singapore (CST / SGT)</th><td>11:00 AM (next day)</td><td>10:00 AM (next day)</td></tr>
+            <tr><th scope="row">Australia Eastern (Sydney)</th><td>2:00 PM (next day)</td><td>12:00 PM (next day)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-md">
+        Prefer solving NYT-caliber Hard puzzles on paper or an E-Ink tablet? Generate a fresh pack in our <a href="/sudoku/printable">Printable Sudoku Studio</a> or <a href="/sudoku/eink">Hyperlinked E-Ink Builder</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  /**
+   * DST-safe America/New_York countdown using Temporal.ZonedDateTime when available,
+   * with a clean Intl.DateTimeFormat IANA-zone fallback for browsers without Temporal.
+   */
+  const clockEl = document.querySelector<HTMLElement>('[data-countdown-clock]');
+  const labelEl = document.querySelector<HTMLElement>('[data-local-reset-label]');
+
+  function getNextNytResetEpochMs(): number {
+    const g = globalThis as unknown as {
+      Temporal?: {
+        Now: {
+          zonedDateTimeISO: (tz: string) => {
+            year: number; month: number; day: number; hour: number;
+            with: (fields: Record<string, number>) => {
+              epochMilliseconds: number;
+              add: (d: { days: number }) => { epochMilliseconds: number };
+            };
+          };
+        };
+      };
+    };
+
+    if (g.Temporal?.Now?.zonedDateTimeISO) {
+      const nowNy = g.Temporal.Now.zonedDateTimeISO('America/New_York');
+      const todayReset = nowNy.with({ hour: 22, minute: 0, second: 0, millisecond: 0 });
+      if (nowNy.hour < 22) return todayReset.epochMilliseconds;
+      return todayReset.add({ days: 1 }).epochMilliseconds;
+    }
+
+    // DST-safe Intl fallback for America/New_York
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value || 0);
+    const nyH = get('hour') % 24;
+    const nyM = get('minute');
+    const nyS = get('second');
+    const secsSinceMidnight = nyH * 3600 + nyM * 60 + nyS;
+    const targetSecs = 22 * 3600;
+    const diffSecs = secsSinceMidnight < targetSecs ? targetSecs - secsSinceMidnight : 86400 - secsSinceMidnight + targetSecs;
+    return now.getTime() + diffSecs * 1000;
+  }
+
+  function updateCountdown() {
+    if (!clockEl || !labelEl) return;
+    const targetMs = getNextNytResetEpochMs();
+    const diffSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const s = diffSec % 60;
+    clockEl.textContent = `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+
+    const localStr = new Date(targetMs).toLocaleTimeString(undefined, {
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    });
+    labelEl.textContent = `That is ${localStr} in your local time zone (derived from 10:00 PM America/New_York).`;
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>

@@ -1,0 +1,200 @@
+---
+---
+
+<div class="studio-split" data-killer-calc>
+  <form class="card" onsubmit="return false;">
+    <h2 style="font-size: 1.25rem; margin-block-end: 0.9rem;">Killer Cage Filter</h2>
+
+    <div class="field">
+      <span class="field-label">Number of Cells in Cage (2–8)</span>
+      <div class="pill-group" role="group" aria-label="Cage size" data-size-pills>
+        {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+          <button type="button" class="pill-btn" data-csize={n} aria-pressed={n === 3 ? 'true' : 'false'}>
+            {n} cells
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="killer-sum">Target Cage Sum (<span data-range-label>6 – 24</span>)</label>
+      <input id="killer-sum" type="number" min="3" max="45" value="15" />
+    </div>
+
+    <div class="field">
+      <span class="field-label">Must Include Digits (optional)</span>
+      <div class="digit-pill-grid" role="group" aria-label="Must include digits" data-inc-pills>
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
+          <button type="button" class="pill-btn" data-inc={d} aria-pressed="false">{d}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Exclude Digits Already Seen in Row / Col / Box</span>
+      <div class="digit-pill-grid" role="group" aria-label="Exclude digits" data-exc-pills>
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
+          <button type="button" class="pill-btn" data-exc={d} aria-pressed="false">{d}</button>
+        ))}
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-sm" data-reset-killer>Reset Filters</button>
+  </form>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem; margin-bottom:0.65rem;">
+      <h2 style="font-size:1.2rem; margin:0;" data-killer-heading>3-Cell Cage · Sum 15</h2>
+      <span class="badge" data-killer-count>8 combinations</span>
+    </div>
+    <p class="text-sm text-muted" data-killer-lock-note>
+      Digits cannot repeat inside a single Killer Sudoku cage.
+    </p>
+    <div class="combo-grid" data-combo-out aria-live="polite"></div>
+  </div>
+</div>
+
+<style>
+  .digit-pill-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .digit-pill-grid .pill-btn {
+    min-block-size: 2.35rem;
+    padding: 0.35rem;
+    text-align: center;
+  }
+  .combo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 0.55rem;
+    margin-block-start: 0.75rem;
+  }
+  :global(.combo-chip) {
+    background: var(--bg-paper);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 0.55rem 0.7rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.96rem;
+    text-align: center;
+    letter-spacing: 0.08em;
+  }
+  :global(.combo-chip.is-unique) {
+    background: var(--accent-green-soft);
+    border-color: #86efac;
+    color: var(--accent-green);
+  }
+</style>
+
+<script>
+  import { getCageCombinations, getMinMaxSum } from '../engine/killerCalc';
+
+  document.querySelectorAll<HTMLElement>('[data-killer-calc]').forEach((root) => {
+    const sizeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-csize]'));
+    const sumIn = root.querySelector<HTMLInputElement>('#killer-sum')!;
+    const rangeLbl = root.querySelector<HTMLElement>('[data-range-label]')!;
+    const incBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-inc]'));
+    const excBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-exc]'));
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-killer]')!;
+    const headingEl = root.querySelector<HTMLElement>('[data-killer-heading]')!;
+    const countEl = root.querySelector<HTMLElement>('[data-killer-count]')!;
+    const lockNote = root.querySelector<HTMLElement>('[data-killer-lock-note]')!;
+    const outEl = root.querySelector<HTMLElement>('[data-combo-out]')!;
+
+    let cageSize = 3;
+    const mustInclude = new Set<number>();
+    const mustExclude = new Set<number>();
+
+    function render() {
+      const { min, max } = getMinMaxSum(cageSize);
+      sumIn.min = String(min);
+      sumIn.max = String(max);
+      rangeLbl.textContent = `${min} – ${max}`;
+      const sum = Number(sumIn.value);
+      const combos = getCageCombinations({
+        cageSize,
+        targetSum: sum,
+        mustInclude: Array.from(mustInclude),
+        mustExclude: Array.from(mustExclude),
+      });
+
+      headingEl.textContent = `${cageSize}-Cell Cage · Sum ${sum}`;
+      countEl.textContent = `${combos.length} combination${combos.length === 1 ? '' : 's'}`;
+      countEl.className = combos.length === 1 ? 'badge badge-easy' : 'badge';
+
+      if (combos.length === 0) {
+        lockNote.textContent = `No valid unique-digit combination sums to ${sum} with the current filters.`;
+        outEl.innerHTML = '';
+        return;
+      }
+
+      // Compute digits forced across ALL surviving combinations & digits eliminated from all
+      const alwaysPresent = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => combos.every((c) => c.includes(d)));
+      const possibleSet = new Set<number>(combos.flat());
+      const impossible = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !possibleSet.has(d) && !mustExclude.has(d));
+
+      const notes: string[] = [];
+      if (combos.length === 1) notes.push(`Unique cage! These exact digits must fill the cage.`);
+      if (alwaysPresent.length) notes.push(`Always present in every combo: {${alwaysPresent.join(', ')}}.`);
+      if (impossible.length) notes.push(`Cannot appear in this cage: {${impossible.join(', ')}}.`);
+      lockNote.textContent = notes.join(' ');
+
+      outEl.innerHTML = combos
+        .map((c) => `<div class="combo-chip ${combos.length === 1 ? 'is-unique' : ''}">${c.join(' · ')}</div>`)
+        .join('');
+    }
+
+    sizeBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        cageSize = Number(b.dataset.csize);
+        sizeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        const { min, max } = getMinMaxSum(cageSize);
+        const cur = Number(sumIn.value);
+        if (cur < min || cur > max) sumIn.value = String(Math.round((min + max) / 2));
+        render();
+      })
+    );
+
+    incBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const d = Number(b.dataset.inc);
+        if (mustInclude.has(d)) mustInclude.delete(d);
+        else {
+          mustInclude.add(d);
+          mustExclude.delete(d);
+          excBtns.find((x) => Number(x.dataset.exc) === d)?.setAttribute('aria-pressed', 'false');
+        }
+        b.setAttribute('aria-pressed', String(mustInclude.has(d)));
+        render();
+      })
+    );
+
+    excBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const d = Number(b.dataset.exc);
+        if (mustExclude.has(d)) mustExclude.delete(d);
+        else {
+          mustExclude.add(d);
+          mustInclude.delete(d);
+          incBtns.find((x) => Number(x.dataset.inc) === d)?.setAttribute('aria-pressed', 'false');
+        }
+        b.setAttribute('aria-pressed', String(mustExclude.has(d)));
+        render();
+      })
+    );
+
+    sumIn.addEventListener('input', render);
+    resetBtn.addEventListener('click', () => {
+      mustInclude.clear();
+      mustExclude.clear();
+      incBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      excBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      render();
+    });
+
+    render();
+  });
+</script>

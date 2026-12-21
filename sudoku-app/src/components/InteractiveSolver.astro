@@ -1,0 +1,779 @@
+---
+import { PUZZLE_BANK } from '../engine/bank';
+
+interface Props {
+  mode?: 'solver' | 'checker';
+  defaultSize?: 4 | 6 | 9 | 16;
+}
+
+const { mode = 'solver', defaultSize = 9 } = Astro.props;
+const examples = {
+  easy: PUZZLE_BANK.classic9.Easy[0].puzzle,
+  medium: PUZZLE_BANK.classic9.Medium[0].puzzle,
+  hard: PUZZLE_BANK.classic9.Hard[0].puzzle,
+  expert: PUZZLE_BANK.classic9.Expert[0].puzzle,
+  mini6: PUZZLE_BANK.mini6[0].puzzle,
+  kids4: PUZZLE_BANK.kids4[0].puzzle,
+  // Intentional invalid 2-solution example for /sudoku-checker demonstration
+  multiSolution:
+    '000000012000000003002300400001800005060070800000009000008500000900040500470006000',
+};
+---
+
+<div class="solver-shell" data-solver-app data-mode={mode} data-default-size={defaultSize}>
+  <div class="card">
+    <div class="solver-top-bar">
+      <div class="pill-group" role="group" aria-label="Grid Size">
+        {([4, 6, 9, 16] as const).map((sz) => (
+          <button
+            type="button"
+            class="pill-btn"
+            data-grid-size={sz}
+            aria-pressed={sz === defaultSize ? 'true' : 'false'}
+          >
+            {sz}×{sz}
+          </button>
+        ))}
+      </div>
+
+      <div class="pill-group" role="group" aria-label="Load verified example">
+        <button type="button" class="btn btn-sm" data-load-ex="medium">Load Medium</button>
+        <button type="button" class="btn btn-sm" data-load-ex="expert">Load Expert (XY-Wing)</button>
+        {mode === 'checker' && (
+          <button type="button" class="btn btn-sm" data-load-ex="multiSolution">Load Broken (Multi-Solution)</button>
+        )}
+        <button type="button" class="btn btn-sm" data-copy-share>Copy Share Link</button>
+        <button type="button" class="btn btn-sm" data-clear-board>Clear</button>
+      </div>
+    </div>
+
+    <div class="solver-main-grid mt-sm">
+      <div>
+        <div class="board-scroll-wrap" data-board-wrap>
+          <div
+            class="sudoku-board solver-board"
+            data-board
+            role="grid"
+            aria-label="Interactive Sudoku input grid"
+          ></div>
+        </div>
+
+        <!-- On-screen tactile keypad -->
+        <div class="keypad mt-sm" data-keypad aria-label="Digit keypad"></div>
+
+        <!-- Paste 81-char or multi-line string -->
+        <div class="paste-row mt-sm">
+          <label class="sr-only" for="paste-puzzle-input">Paste 81-character puzzle string</label>
+          <input
+            id="paste-puzzle-input"
+            type="text"
+            placeholder="Paste 81 digits (0 or . for blanks), or line-separated board…"
+            data-paste-input
+          />
+          <button type="button" class="btn btn-sm" data-paste-btn>Load Text</button>
+        </div>
+      </div>
+
+      <div class="solver-side">
+        <div class="action-stack">
+          {mode === 'solver' ? (
+            <>
+              <button type="button" class="btn btn-accent" data-hint-escalate>
+                Get Level 1 Hint (Technique Only — No Spoiler)
+              </button>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
+                <button type="button" class="btn btn-sm" data-check-unique>Check Uniqueness & Grade</button>
+                <button type="button" class="btn btn-primary btn-sm" data-solve-all>Solve Full Board</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <button type="button" class="btn btn-accent" data-check-unique>
+                Check Uniqueness & Grade Difficulty
+              </button>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
+                <button type="button" class="btn btn-sm" data-hint-escalate>Next Logical Hint</button>
+                <button type="button" class="btn btn-primary btn-sm" data-solve-all>Show Solution</button>
+              </div>
+            </>
+          )}
+          <label class="check-row" style="margin-block: 0.2rem 0;">
+            <input type="checkbox" data-toggle-cands checked />
+            <span>Show automatic pencil-mark candidates (9×9)</span>
+          </label>
+          <label class="check-row" style="margin-block: 0;">
+            <input type="checkbox" data-toggle-diagonal />
+            <span>X-Sudoku mode (enforce both main diagonals)</span>
+          </label>
+        </div>
+
+        <!-- Dynamic Status / Hint / Grade Card -->
+        <div class="hint-panel mt-sm" data-hint-panel aria-live="polite">
+          <p class="text-sm text-muted mb-0">
+            Click any square and type digits (arrow keys move around), paste an 81-digit string, or click <strong>Load Medium</strong> / <strong>Load Expert</strong> to test the 3-level spoiler-free hint engine.
+          </p>
+        </div>
+
+        <!-- Step log -->
+        <div class="step-log mt-sm" data-step-log hidden>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <strong style="font-size:0.86rem;">Applied Logical Steps</strong>
+            <button type="button" class="btn btn-sm" data-undo-step>Undo Last</button>
+          </div>
+          <ol data-step-list></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="solver-examples-json" set:html={JSON.stringify(examples)} />
+
+<style>
+  .solver-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .solver-main-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  @media (min-width: 54rem) {
+    .solver-main-grid {
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    }
+  }
+  .board-scroll-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    padding-bottom: 2px;
+  }
+  .solver-board {
+    inline-size: 100%;
+    max-inline-size: 26rem;
+    margin-inline: auto;
+  }
+  .solver-board[data-size="16"] {
+    min-inline-size: 23rem;
+  }
+  :global(.keypad button.erase-wide) {
+    grid-column: span 2;
+  }
+  :global(.sudoku-cell.is-diag) {
+    background: #f1f5f9;
+  }
+  :global(.sudoku-cell.is-diag.is-selected) {
+    background: #dbeafe;
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.35rem;
+    max-inline-size: 26rem;
+    margin-inline: auto;
+  }
+  .keypad :global(button) {
+    min-block-size: 2.35rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .keypad :global(button:hover) {
+    background: var(--bg-subtle);
+  }
+  .paste-row {
+    display: flex;
+    gap: 0.45rem;
+    max-inline-size: 26rem;
+    margin-inline: auto;
+  }
+  .paste-row input {
+    flex: 1;
+    min-inline-size: 0;
+    padding: 0.42rem 0.65rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+  .action-stack {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .hint-panel {
+    background: var(--bg-paper);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+  }
+  .step-log {
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 0.8rem 1rem;
+    background: var(--bg-surface);
+    max-block-size: 14rem;
+    overflow: auto;
+  }
+  .step-log ol {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    font-size: 0.83rem;
+    color: var(--ink-secondary);
+    display: grid;
+    gap: 0.3rem;
+  }
+</style>
+
+<script>
+  import { findPuzzleById } from '../engine/bank';
+  import {
+    applyStep,
+    cellCoord,
+    findNextHumanStep,
+    initCandidates,
+    solveWithHumanLogic,
+    type SolveStep,
+  } from '../engine/humanSolver';
+  import {
+    digitToSymbol,
+    findConflicts,
+    GRID_GEOMETRIES,
+    parsePuzzleString,
+    solveExact,
+    symbolToDigit,
+  } from '../engine/solver';
+
+  const examples = JSON.parse(document.getElementById('solver-examples-json')?.textContent || '{}');
+
+  document.querySelectorAll<HTMLElement>('[data-solver-app]').forEach((root) => {
+    const boardEl = root.querySelector<HTMLElement>('[data-board]')!;
+    const keypadEl = root.querySelector<HTMLElement>('[data-keypad]')!;
+    const pasteIn = root.querySelector<HTMLInputElement>('[data-paste-input]')!;
+    const pasteBtn = root.querySelector<HTMLButtonElement>('[data-paste-btn]')!;
+    const hintBtn = root.querySelector<HTMLButtonElement>('[data-hint-escalate]')!;
+    const checkBtn = root.querySelector<HTMLButtonElement>('[data-check-unique]')!;
+    const solveBtn = root.querySelector<HTMLButtonElement>('[data-solve-all]')!;
+    const shareBtn = root.querySelector<HTMLButtonElement>('[data-copy-share]')!;
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-clear-board]')!;
+    const candChk = root.querySelector<HTMLInputElement>('[data-toggle-cands]')!;
+    const diagChk = root.querySelector<HTMLInputElement>('[data-toggle-diagonal]')!;
+    const hintPanel = root.querySelector<HTMLElement>('[data-hint-panel]')!;
+    const stepLogWrap = root.querySelector<HTMLElement>('[data-step-log]')!;
+    const stepListEl = root.querySelector<HTMLOListElement>('[data-step-list]')!;
+    const undoBtn = root.querySelector<HTMLButtonElement>('[data-undo-step]')!;
+    const sizeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-grid-size]'));
+    const exBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-load-ex]'));
+
+    const storageKey = `mmgrid_sudoku_solver_v1_${root.dataset.mode || 'solver'}`;
+    let size = Number(root.dataset.defaultSize || 9) as 4 | 6 | 9 | 16;
+    let board: number[] = new Array(size * size).fill(0);
+    let givens = new Set<number>();
+    let selected = 0;
+    let cands: Int32Array = new Int32Array(81);
+    let activeHint: SolveStep | null = null;
+    let hintLevel = 0; // 0=none, 1=technique, 2=region, 3=full explanation
+    let diffHighlights = new Set<number>();
+    let solverKeyActive = true;
+    const history: Array<{ board: number[]; cands: Int32Array; desc: string }> = [];
+
+    function isDiagonalMode() {
+      return diagChk.checked;
+    }
+
+    function encodeBoardString() {
+      return board.map((v) => (v === 0 ? '0' : digitToSymbol(v, size))).join('');
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({
+            size,
+            board,
+            givens: Array.from(givens),
+            diagonal: isDiagonalMode(),
+          })
+        );
+      } catch {}
+    }
+
+    function resetHints() {
+      activeHint = null;
+      hintLevel = 0;
+      diffHighlights.clear();
+      hintBtn.textContent = 'Get Level 1 Hint (Technique Only — No Spoiler)';
+    }
+
+    function recomputeCandidates() {
+      if (size === 9) {
+        cands = initCandidates(board);
+      }
+    }
+
+    function loadGrid(arr: number[], newSize: 4 | 6 | 9 | 16, sourceLabel?: string) {
+      size = newSize;
+      board = [...arr];
+      givens = new Set(arr.map((v, i) => (v > 0 ? i : -1)).filter((i) => i >= 0));
+      selected = 0;
+      history.length = 0;
+      resetHints();
+      recomputeCandidates();
+      sizeBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.gridSize) === size)));
+      renderKeypad();
+      renderBoard();
+      renderStepLog();
+      persistState();
+      if (sourceLabel) {
+        hintPanel.innerHTML = `<p class="text-sm mb-0"><strong>Loaded ${sourceLabel}.</strong> Click <em>Get Level 1 Hint</em> for a spoiler-free nudge, or <em>Check Uniqueness & Grade</em> for a full diagnostic card.</p>`;
+      }
+    }
+
+    function syncPastePlaceholder() {
+      const cells = size * size;
+      pasteIn.placeholder =
+        size === 16
+          ? `Paste 256 cells (1–9, A–G, and 0 or . for blanks)…`
+          : `Paste ${cells} digits (1–${size}, and 0 or . for blanks), or line-separated board…`;
+    }
+
+    function renderKeypad() {
+      const cols = size === 16 ? 6 : 5;
+      keypadEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      let html = '';
+      for (let d = 1; d <= size; d++) {
+        html += `<button type="button" data-digit="${d}">${digitToSymbol(d, size)}</button>`;
+      }
+      html += `<button type="button" class="${size === 16 ? 'erase-wide' : ''}" data-digit="0" title="Clear cell">Erase</button>`;
+      keypadEl.innerHTML = html;
+      syncPastePlaceholder();
+    }
+
+    function renderBoard(restoreFocus = false) {
+      const hadFocus = restoreFocus || (document.activeElement !== null && boardEl.contains(document.activeElement));
+      const geo = GRID_GEOMETRIES[size];
+      const diag = isDiagonalMode();
+      const conflicts = findConflicts(board, size, diag);
+      const conflictSet = new Set<number>();
+      for (const cf of conflicts) {
+        conflictSet.add(cf.cellA);
+        conflictSet.add(cf.cellB);
+      }
+
+      const regionSet = new Set<number>(hintLevel >= 2 && activeHint ? activeHint.regionCells : []);
+      const focusSet = new Set<number>(hintLevel >= 3 && activeHint ? activeHint.focusCells : []);
+      const elimMap = new Map<number, Set<number>>();
+      if (hintLevel >= 3 && activeHint?.eliminations) {
+        for (const el of activeHint.eliminations) {
+          if (!elimMap.has(el.cell)) elimMap.set(el.cell, new Set());
+          elimMap.get(el.cell)!.add(el.digit);
+        }
+      }
+
+      boardEl.dataset.size = String(size);
+      boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      const fontSz = size === 16 ? 'clamp(0.55rem, 1.4vw, 0.78rem)' : size === 9 ? 'clamp(0.95rem, 2.6vw, 1.3rem)' : '1.45rem';
+
+      let html = '';
+      for (let i = 0; i < geo.cells; i++) {
+        const r = Math.floor(i / size);
+        const c = i % size;
+        const val = board[i];
+        const cls = ['sudoku-cell'];
+        if (diag && (r === c || r + c === size - 1)) cls.push('is-diag');
+        if (i === selected) cls.push('is-selected');
+        if (conflictSet.has(i)) cls.push('is-conflict');
+        else if (diffHighlights.has(i)) cls.push('is-focus');
+        else if (hintLevel >= 3 && activeHint?.action === 'place' && activeHint.cell === i) cls.push('is-target');
+        else if (focusSet.has(i)) cls.push('is-focus');
+        else if (regionSet.has(i)) cls.push('is-region');
+        if (val > 0 && !givens.has(i)) cls.push('is-user');
+
+        const bR = c > 0 && (c + 1) % geo.boxCols === 0 && c + 1 < size ? 'border-inline-end:2px solid #171717;' : '';
+        const bB = r > 0 && (r + 1) % geo.boxRows === 0 && r + 1 < size ? 'border-block-end:2px solid #171717;' : '';
+
+        let inner = '';
+        if (val > 0) {
+          inner = digitToSymbol(val, size);
+        } else if (size === 9 && candChk.checked && cands[i]) {
+          let spans = '';
+          const elims = elimMap.get(i);
+          for (let d = 1; d <= 9; d++) {
+            const has = (cands[i] & (1 << d)) !== 0;
+            const isElim = elims?.has(d);
+            spans += `<span class="${isElim ? 'cand-elim' : ''}">${has ? d : ''}</span>`;
+          }
+          inner = `<div class="cand-grid">${spans}</div>`;
+        }
+
+        html += `<button type="button" class="${cls.join(' ')}" data-cell="${i}" style="font-size:${fontSz};${bR}${bB}" aria-label="Row ${r + 1} Column ${c + 1}, ${val ? digitToSymbol(val, size) : 'empty'}">${inner}</button>`;
+      }
+      boardEl.innerHTML = html;
+      if (hadFocus) {
+        boardEl.querySelector<HTMLElement>(`[data-cell="${selected}"]`)?.focus({ preventScroll: true });
+      }
+    }
+
+    function renderStepLog() {
+      if (history.length === 0) {
+        stepLogWrap.hidden = true;
+        return;
+      }
+      stepLogWrap.hidden = false;
+      stepListEl.innerHTML = history.map((h) => `<li>${h.desc}</li>`).join('');
+    }
+
+    function setCellValue(idx: number, digit: number) {
+      board[idx] = digit;
+      if (digit > 0) givens.add(idx);
+      else givens.delete(idx);
+      resetHints();
+      recomputeCandidates();
+      renderBoard();
+      persistState();
+    }
+
+    boardEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]');
+      if (!btn) return;
+      selected = Number(btn.dataset.cell);
+      solverKeyActive = true;
+      renderBoard(true);
+    });
+
+    keypadEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-digit]');
+      if (!btn) return;
+      solverKeyActive = true;
+      const d = Number(btn.dataset.digit);
+      setCellValue(selected, d);
+      if (d > 0 && selected < size * size - 1) {
+        selected++;
+        renderBoard(true);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!root.contains(e.target as Node)) solverKeyActive = false;
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!solverKeyActive && !(document.activeElement && boardEl.contains(document.activeElement))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+
+      if (e.key === 'ArrowRight') { selected = (selected + 1) % (size * size); e.preventDefault(); renderBoard(true); }
+      else if (e.key === 'ArrowLeft') { selected = (selected - 1 + size * size) % (size * size); e.preventDefault(); renderBoard(true); }
+      else if (e.key === 'ArrowDown') { selected = (selected + size) % (size * size); e.preventDefault(); renderBoard(true); }
+      else if (e.key === 'ArrowUp') { selected = (selected - size + size * size) % (size * size); e.preventDefault(); renderBoard(true); }
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { setCellValue(selected, 0); e.preventDefault(); }
+      else if (e.key.length === 1) {
+        const d = symbolToDigit(e.key, size);
+        if (d > 0) {
+          setCellValue(selected, d);
+          if (selected < size * size - 1) { selected++; renderBoard(true); }
+          e.preventDefault();
+        }
+      }
+    });
+
+    sizeBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const ns = Number(b.dataset.gridSize) as 4 | 6 | 9 | 16;
+        loadGrid(new Array(ns * ns).fill(0), ns, `empty ${ns}×${ns} grid`);
+      })
+    );
+
+    exBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const key = b.dataset.loadEx!;
+        const str = examples[key];
+        if (!str) return;
+        const arr = Array.from(str as string, Number);
+        const ns = arr.length === 16 ? 4 : arr.length === 36 ? 6 : 9;
+        loadGrid(arr, ns as 4 | 6 | 9, `${key} example`);
+      })
+    );
+
+    clearBtn.addEventListener('click', () => loadGrid(new Array(size * size).fill(0), size, 'blank grid'));
+    candChk.addEventListener('change', renderBoard);
+    diagChk.addEventListener('change', () => {
+      resetHints();
+      renderBoard();
+      persistState();
+      hintPanel.innerHTML = isDiagonalMode()
+        ? `<p class="text-sm mb-0"><strong>X-Sudoku (Diagonal) mode enabled.</strong> Both shaded main diagonals must contain 1–${size} without repeats. Uniqueness Checker &amp; Full Solver now enforce diagonal rules.</p>`
+        : `<p class="text-sm mb-0">Switched back to standard ${size}×${size} Sudoku rules (row, column, and box constraints).</p>`;
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('id');
+      url.searchParams.set('p', encodeBoardString());
+      if (size !== 9) url.searchParams.set('s', String(size));
+      else url.searchParams.delete('s');
+      if (isDiagonalMode()) url.searchParams.set('diag', '1');
+      else url.searchParams.delete('diag');
+      window.history.replaceState({}, '', url.toString());
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        hintPanel.innerHTML = `<div class="callout callout-green mb-0"><strong>Shareable puzzle link copied!</strong> Anyone opening this URL gets your exact ${size}×${size}${isDiagonalMode() ? ' X-Sudoku' : ''} board loaded directly.</div>`;
+      } catch {
+        hintPanel.innerHTML = `<div class="callout callout-green mb-0"><strong>URL updated in your address bar:</strong> copy the browser link to share this exact ${size}×${size} board.</div>`;
+      }
+    });
+
+    function handlePasteLoad() {
+      const parsed = parsePuzzleString(pasteIn.value, size);
+      if (!parsed) {
+        hintPanel.innerHTML = `<div class="callout callout-amber mb-0">Could not parse ${size * size} cells for a ${size}×${size} board. Use 1–${size === 16 ? '9/A–G' : size} for givens and 0 or . for empty cells.</div>`;
+        return;
+      }
+      loadGrid(parsed, size, `pasted ${size}×${size} puzzle`);
+    }
+
+    pasteBtn.addEventListener('click', handlePasteLoad);
+    pasteIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handlePasteLoad();
+      }
+    });
+
+    // 3-Level Spoiler-Free Progressive Hint Escalator
+    hintBtn.addEventListener('click', () => {
+      const diag = isDiagonalMode();
+      if (size !== 9 || diag) {
+        const res = solveExact(board, size, { maxSolutions: 2, diagonal: diag });
+        if (!res.valid || !res.solution) {
+          hintPanel.innerHTML = `<div class="callout callout-amber mb-0">This ${size}×${size}${diag ? ' X-Sudoku' : ''} board has no valid solution. Check red conflicting cells.</div>`;
+          return;
+        }
+        const emptyIdx = board.findIndex((v) => v === 0);
+        if (emptyIdx === -1) {
+          hintPanel.innerHTML = `<div class="callout callout-green mb-0">Board is already solved!</div>`;
+          return;
+        }
+        const digit = res.solution[emptyIdx];
+        history.push({ board: [...board], cands: Int32Array.from(cands), desc: `Revealed R${Math.floor(emptyIdx / size) + 1}C${(emptyIdx % size) + 1} = ${digitToSymbol(digit, size)}` });
+        board[emptyIdx] = digit;
+        renderBoard();
+        renderStepLog();
+        persistState();
+        hintPanel.innerHTML = `<div class="callout callout-green mb-0">Filled next cell <strong>R${Math.floor(emptyIdx / size) + 1}C${(emptyIdx % size) + 1} = ${digitToSymbol(digit, size)}</strong> (${res.solutionCount === 1 ? 'unique solution verified' : 'warning: multiple solutions exist'}${diag ? ' · X-Sudoku diagonals enforced' : ''}).</div>`;
+        return;
+      }
+
+      if (!board.includes(0)) {
+        hintPanel.innerHTML = `<div class="callout callout-green mb-0">Puzzle complete — every cell is filled!</div>`;
+        return;
+      }
+
+      if (!activeHint) {
+        const exact = solveExact(board, 9, { maxSolutions: 2 });
+        if (!exact.valid) {
+          hintPanel.innerHTML = `<div class="callout callout-amber mb-0"><strong>Rule conflict detected:</strong> fix the red highlighted duplicate digits before requesting a hint.</div>`;
+          return;
+        }
+        if (exact.solutionCount === 0) {
+          hintPanel.innerHTML = `<div class="callout callout-amber mb-0"><strong>No valid solution exists</strong> for the current clues — double-check if a digit was misread or typed into the wrong square.</div>`;
+          return;
+        }
+        if (exact.solutionCount > 1) {
+          diffHighlights = new Set(exact.diffCells);
+          renderBoard();
+          hintPanel.innerHTML = `<div class="callout callout-amber mb-0"><strong>Multiple solutions detected:</strong> this grid is under-constrained (${exact.diffCells.length} ambiguous cells highlighted in yellow). A proper logical Sudoku requires at least 17 clues and exactly one unique solution.</div>`;
+          return;
+        }
+        activeHint = findNextHumanStep(board, cands);
+        if (!activeHint) {
+          hintPanel.innerHTML = `<div class="callout callout-amber mb-0">This extreme position goes beyond our 12 human strategies (requires forcing chains / bifurcation). Use <strong>Solve Full Board</strong> to see the exact verified solution.</div>`;
+          return;
+        }
+      }
+
+      if (hintLevel < 3) {
+        hintLevel++;
+      } else {
+        // Apply current step & advance
+        history.push({
+          board: [...board],
+          cands: Int32Array.from(cands),
+          desc: activeHint.action === 'place'
+            ? `${activeHint.techniqueName}: ${cellCoord(activeHint.cell!)} = ${activeHint.digit}`
+            : `${activeHint.techniqueName}: removed ${activeHint.eliminations!.length} candidate(s)`,
+        });
+        applyStep(board, cands, activeHint);
+        resetHints();
+        renderBoard();
+        renderStepLog();
+        hintPanel.innerHTML = `<p class="text-sm mb-0"><strong>Step applied!</strong> Try finding the next move yourself, or click <em>Get Level 1 Hint</em> again if stuck.</p>`;
+        return;
+      }
+
+      renderBoard();
+      const tierCls = `badge-${activeHint.tier.toLowerCase()}`;
+      if (hintLevel === 1) {
+        hintBtn.textContent = 'Escalate to Level 2 (Highlight Region — Still No Answer)';
+        hintPanel.innerHTML = `
+          <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.45rem;">
+            <span class="badge ${tierCls}">Level 1 · Technique Nudge</span>
+            <span class="badge">${activeHint.tier}</span>
+          </div>
+          <p class="mb-0"><strong>${activeHint.level1Nudge}</strong></p>
+          <p class="text-sm text-muted mt-sm mb-0">Scan the board yourself first — no cells or digits have been spoiled yet.</p>`;
+      } else if (hintLevel === 2) {
+        hintBtn.textContent = 'Reveal Level 3 (Full Plain-English Explanation)';
+        hintPanel.innerHTML = `
+          <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.45rem;">
+            <span class="badge ${tierCls}">Level 2 · Region Highlight</span>
+            <span class="badge">${activeHint.regionLabel}</span>
+          </div>
+          <p class="mb-0">${activeHint.level2RegionHint}</p>
+          <p class="text-sm text-muted mt-sm mb-0">Look closely inside the shaded region on the grid. Need the exact move? Click once more for Level 3.</p>`;
+      } else {
+        hintBtn.textContent = 'Apply This Step to Board →';
+        hintPanel.innerHTML = `
+          <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.45rem;">
+            <span class="badge ${tierCls}">Level 3 · ${activeHint.techniqueName}</span>
+          </div>
+          <p class="mb-0">${activeHint.level3Explanation}</p>
+          <p class="text-sm mt-sm mb-0">
+            <a href="/sudoku/techniques/${activeHint.guideSlug}">Practice ${activeHint.techniqueName} with a 30-second interactive drill →</a>
+          </p>`;
+      }
+    });
+
+    // Check Uniqueness & Transparent Difficulty Grader
+    checkBtn.addEventListener('click', () => {
+      resetHints();
+      const diag = isDiagonalMode();
+      const clues = board.filter((v) => v > 0).length;
+      const exact = solveExact(board, size, { maxSolutions: 2, diagonal: diag });
+      if (!exact.valid) {
+        hintPanel.innerHTML = `<div class="callout callout-amber mb-0"><strong>Invalid Board:</strong> ${exact.conflicts.length} duplicate conflict(s) found${diag ? ' (including diagonal checks)' : ''} — highlighted in red.</div>`;
+        renderBoard();
+        return;
+      }
+      if (exact.solutionCount === 0) {
+        hintPanel.innerHTML = `<div class="callout callout-amber mb-0"><strong>0 Solutions Found</strong> (${clues} clues · checked in ${exact.elapsedMs.toFixed(1)} ms). One or more clues contradict each other.</div>`;
+        return;
+      }
+      if (exact.solutionCount > 1) {
+        diffHighlights = new Set(exact.diffCells);
+        renderBoard();
+        hintPanel.innerHTML = `
+          <div class="callout callout-amber mb-0">
+            <strong>Multiple Solutions Detected (Invalid Proper Sudoku)</strong><br/>
+            Found at least 2 distinct valid solutions in ${exact.elapsedMs.toFixed(1)} ms. The <strong>${exact.diffCells.length} shaded yellow cells</strong> differ between Solution A and Solution B — adding a clue inside them helps narrow the puzzle.
+          </div>`;
+        return;
+      }
+
+      if (size === 9 && !diag) {
+        const report = solveWithHumanLogic(board);
+        const techRows = Object.entries(report.techniqueCounts)
+          .map(([id, cnt]) => `<span class="badge">${id.replace(/-/g, ' ')}: ${cnt}</span>`)
+          .join(' ');
+        const tierCls = `badge-${report.difficulty.toLowerCase()}`;
+        hintPanel.innerHTML = `
+          <div class="callout callout-green" style="margin-top:0;">
+            <strong>Verified Unique Solution (1 of 1)</strong> · ${clues} givens · checked in ${exact.elapsedMs.toFixed(1)} ms
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.5rem;">
+            <span class="badge ${tierCls}">Grade: ${report.difficulty}</span>
+            <span class="badge">Score: ${report.score}</span>
+            <span class="badge">Hardest: ${report.hardestTechnique?.name ?? 'Advanced Chains'}</span>
+            <span class="badge">Flow: ${report.flowLabel} (${report.avgOpenings} avg openings)</span>
+          </div>
+          <p class="text-sm text-muted" style="margin-bottom:0.5rem;">
+            ${report.solvableByLogic ? `Solved completely in ${report.steps.length} pure logical steps (zero guessing required).` : 'Requires advanced chains beyond our 12 core human techniques.'}
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">${techRows}</div>`;
+      } else {
+        hintPanel.innerHTML = `<div class="callout callout-green mb-0"><strong>Verified Unique Solution!</strong> This ${size}×${size}${diag ? ' X-Sudoku (main diagonals enforced)' : ''} puzzle (${clues} clues) has exactly one legal solution (verified in ${exact.elapsedMs.toFixed(1)} ms).</div>`;
+      }
+    });
+
+    solveBtn.addEventListener('click', () => {
+      resetHints();
+      const diag = isDiagonalMode();
+      const exact = solveExact(board, size, { maxSolutions: 2, diagonal: diag });
+      if (!exact.valid || !exact.solution) {
+        hintPanel.innerHTML = `<div class="callout callout-amber mb-0">No valid solution exists for this grid. Check red conflicting cells.</div>`;
+        renderBoard();
+        return;
+      }
+      history.push({ board: [...board], cands: Int32Array.from(cands), desc: 'Solved complete board' });
+      board = [...exact.solution];
+      recomputeCandidates();
+      renderBoard();
+      renderStepLog();
+      persistState();
+      hintPanel.innerHTML = `<div class="callout callout-green mb-0"><strong>Solved in ${exact.elapsedMs.toFixed(1)} ms.</strong> Original givens remain dark black; solved digits appear in cobalt blue.${exact.solutionCount > 1 ? ' (Note: this grid had multiple valid solutions; showing the first.)' : ''}</div>`;
+    });
+
+    undoBtn.addEventListener('click', () => {
+      const prev = history.pop();
+      if (!prev) return;
+      board = prev.board;
+      cands = prev.cands;
+      resetHints();
+      renderBoard();
+      renderStepLog();
+      persistState();
+    });
+
+    // Deep-link support from MMGrid Sudoku printed QR codes (?id=E-001 or ?p=81digits&s=9&diag=1)
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get('id');
+    const pParam = params.get('p');
+    const sParam = Number(params.get('s'));
+    const diagParam = params.get('diag') === '1';
+    if (diagParam) diagChk.checked = true;
+    if (idParam) {
+      const found = findPuzzleById(idParam);
+      if (found) {
+        loadGrid(Array.from(found.puzzle, Number), found.size, `QR Puzzle ${found.id} (${found.tier})`);
+        return;
+      }
+    }
+    if (pParam) {
+      const targetSize = ([4, 6, 9, 16].includes(sParam) ? sParam : pParam.length === 16 ? 4 : pParam.length === 36 ? 6 : pParam.length === 256 ? 16 : 9) as 4 | 6 | 9 | 16;
+      const parsed = parsePuzzleString(pParam, targetSize);
+      if (parsed) {
+        loadGrid(parsed, targetSize, diagParam ? 'shared X-Sudoku link' : 'shared / QR Sudoku puzzle');
+        return;
+      }
+    }
+
+    // Restore local auto-save if user was editing a grid previously
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (saved && [4, 6, 9, 16].includes(saved.size) && Array.isArray(saved.board) && saved.board.length === saved.size * saved.size) {
+        diagChk.checked = Boolean(saved.diagonal);
+        size = saved.size;
+        board = saved.board;
+        givens = new Set(Array.isArray(saved.givens) ? saved.givens : board.map((v: number, i: number) => (v > 0 ? i : -1)).filter((i: number) => i >= 0));
+        recomputeCandidates();
+        sizeBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.gridSize) === size)));
+        renderKeypad();
+        renderBoard();
+        renderStepLog();
+        return;
+      }
+    } catch {}
+
+    // Default initial state: load a verified Medium puzzle so user immediately sees value
+    const initStr = root.dataset.mode === 'checker' ? examples.hard : examples.medium;
+    loadGrid(Array.from(initStr as string, Number), size);
+  });
+</script>

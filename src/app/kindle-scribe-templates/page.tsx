@@ -148,6 +148,9 @@ export default function KindleScribeTemplatesPage() {
               <Link href="/5mm-graph-paper" className="text-blue-600 hover:underline">
                 5 mm metric grid paper →
               </Link>
+              <a href="/sudoku/kindle-scribe" className="text-blue-600 hover:underline">
+                Free hyperlinked Kindle Scribe Sudoku PDF →
+              </a>
             </div>
           </div>
         </section>

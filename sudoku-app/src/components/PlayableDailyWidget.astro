@@ -1,0 +1,501 @@
+---
+import { getCuratedDailyPools } from '../engine/dailyCurated';
+
+const pools = getCuratedDailyPools();
+const totalPassed =
+  pools.stats.Easy.passed +
+  pools.stats.Medium.passed +
+  pools.stats.Hard.passed +
+  pools.stats.Expert.passed;
+const totalAudited =
+  pools.stats.Easy.total +
+  pools.stats.Medium.total +
+  pools.stats.Hard.total +
+  pools.stats.Expert.total;
+
+const fallbackMedium = pools.Medium[0];
+---
+
+<div class="card daily-widget" data-daily-widget>
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+    <div>
+      <span class="kicker" style="margin:0;" data-daily-date-kicker>Curated Daily Edition</span>
+      <h2 style="font-size:1.35rem; margin:0.2rem 0 0;" data-daily-title>
+        Daily Curated Sudoku · {fallbackMedium.tier}
+      </h2>
+      <p class="text-sm text-muted" style="margin:0.25rem 0 0;">
+        Only <strong>{totalPassed} of {totalAudited}</strong> bank templates pass our strict <a href="/sudoku/how-we-make-puzzles#daily-curation">Daily Quality Gate</a> (rejecting single-fluke &amp; tedious boards).
+      </p>
+    </div>
+
+    <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+      <span class="badge" data-daily-flow>{fallbackMedium.flowLabel}</span>
+      <span class="badge mono" data-daily-timer>00:00</span>
+    </div>
+  </div>
+
+  <!-- Daily Trio Selector (Easy · Medium · Hard / Weekend Expert) -->
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem;">
+    <div class="pill-group" role="group" aria-label="Choose today's curated difficulty" data-daily-tabs>
+      <button type="button" class="pill-btn" data-daily-slot="0" aria-pressed="false">Today’s Easy</button>
+      <button type="button" class="pill-btn" data-daily-slot="1" aria-pressed="true">Today’s Medium</button>
+      <button type="button" class="pill-btn" data-daily-slot="2" aria-pressed="false" data-third-label>Today’s Hard</button>
+    </div>
+    <button type="button" class="btn btn-sm" data-print-daily-trio>
+      Print Today’s 3-Puzzle Sheet (PDF)
+    </button>
+  </div>
+
+  <div class="daily-grid-layout">
+    <div class="sudoku-board daily-board" data-daily-board role="grid" aria-label="Playable curated daily Sudoku board"></div>
+
+    <div>
+      <div class="pill-group" style="margin-bottom:0.7rem;">
+        <button type="button" class="pill-btn" data-daily-mode="digit" aria-pressed="true">Pen Mode</button>
+        <button type="button" class="pill-btn" data-daily-mode="note" aria-pressed="false">Pencil Notes</button>
+      </div>
+      <div class="daily-pad" data-daily-pad>
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
+          <button type="button" data-dval={d}>{d}</button>
+        ))}
+        <button type="button" data-dval="0">Erase</button>
+      </div>
+      <div style="display:grid; gap:0.45rem; margin-top:0.85rem;">
+        <div style="display:grid; grid-template-columns: 1fr auto auto; gap:0.45rem;">
+          <button type="button" class="btn btn-sm" data-daily-check>Check Mistakes</button>
+          <button type="button" class="btn btn-sm" data-daily-undo>Undo</button>
+          <button type="button" class="btn btn-sm" data-daily-reset title="Clear progress">Reset</button>
+        </div>
+        <a href={`/sudoku/solver?p=${fallbackMedium.puzzle}`} class="btn btn-sm" data-daily-solver-link>
+          Open in 3-Level Spoiler-Free Hint Solver →
+        </a>
+      </div>
+
+      <p class="text-sm text-muted mt-sm mb-0" data-daily-msg aria-live="polite">
+        ID {fallbackMedium.id} · {fallbackMedium.clues} symmetric givens · Same curated edition worldwide today.
+      </p>
+
+      <!-- Spoiler-Free Curated Editorial Craft Note (collapsed by default) -->
+      <details class="daily-craft-note mt-sm" data-craft-details>
+        <summary>Peek Today’s Curated Craft Note (No Digit Spoilers)</summary>
+        <div class="text-sm" style="margin-top:0.5rem;">
+          <p style="margin-bottom:0.4rem;" data-craft-text>{fallbackMedium.craftSummary}</p>
+          <p class="mb-0">
+            <strong>Hardest verified step:</strong> <span data-craft-hardest>{fallbackMedium.hardest}</span> ·
+            <a href={`/sudoku/techniques/${fallbackMedium.guideSlug}`} data-craft-guide>Practice this technique →</a>
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script
+  type="application/json"
+  id="daily-curated-pools-json"
+  set:html={JSON.stringify({
+    Easy: pools.Easy,
+    Medium: pools.Medium,
+    Hard: pools.Hard,
+    Expert: pools.Expert,
+  })}
+/>
+
+<style>
+  .daily-grid-layout {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 44rem) {
+    .daily-grid-layout {
+      grid-template-columns: minmax(0, 22.5rem) minmax(0, 1fr);
+    }
+  }
+  .daily-board {
+    grid-template-columns: repeat(9, 1fr);
+    inline-size: 100%;
+    max-inline-size: 22.5rem;
+  }
+  .daily-pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.35rem;
+  }
+  .daily-pad button {
+    min-block-size: 2.45rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .daily-pad button:hover {
+    background: var(--bg-subtle);
+  }
+  .daily-craft-note {
+    background: var(--bg-paper);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 0.55rem 0.75rem;
+  }
+  .daily-craft-note summary {
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+</style>
+
+<script>
+  import type { CuratedDailySeed } from '../engine/dailyCurated';
+
+  interface PoolsPayload {
+    Easy: CuratedDailySeed[];
+    Medium: CuratedDailySeed[];
+    Hard: CuratedDailySeed[];
+    Expert: CuratedDailySeed[];
+  }
+
+  // Pure symmetry- & difficulty-preserving isomorphism (digit relabel + rotation/reflection)
+  // so curated boards never repeat verbatim while preserving exact 180° symmetry & human logic!
+  function mulberry32(seed: number): () => number {
+    let s = seed >>> 0;
+    return () => {
+      s += 0x6d2b79f5;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function transformDailySeed(base: CuratedDailySeed, cycle: number, seedNum: number, label: string) {
+    if (cycle === 0) return { ...base, label };
+    const rng = mulberry32(seedNum * 7919 + cycle * 1013 + base.id.charCodeAt(0) * 97);
+    const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    for (let i = 8; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [digits[i], digits[j]] = [digits[j], digits[i]];
+    }
+    const map = [0, ...digits];
+    const rot = Math.floor(rng() * 4);
+    const flipX = rng() < 0.5;
+
+    const remap = (str: string) => {
+      const out = new Array<string>(81);
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          let nr = r;
+          let nc = flipX ? 8 - c : c;
+          for (let k = 0; k < rot; k++) {
+            const tmp = nr;
+            nr = nc;
+            nc = 8 - tmp;
+          }
+          const d = str.charCodeAt(r * 9 + c) - 48;
+          out[nr * 9 + nc] = d > 0 ? String(map[d]) : '0';
+        }
+      }
+      return out.join('');
+    };
+
+    return {
+      ...base,
+      id: `${base.id}-D${cycle}`,
+      label,
+      puzzle: remap(base.puzzle),
+      solution: remap(base.solution),
+    };
+  }
+
+  const pools: PoolsPayload = JSON.parse(document.getElementById('daily-curated-pools-json')?.textContent || '{}');
+  const root = document.querySelector<HTMLElement>('[data-daily-widget]');
+
+  if (root && pools.Easy?.length && pools.Medium?.length && pools.Hard?.length && pools.Expert?.length) {
+    const now = new Date();
+    const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
+    const dow = now.getDay(); // 0=Sun, 6=Sat
+    const isWeekend = dow === 0 || dow === 6;
+    const prettyDate = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+    const pickFrom = (arr: CuratedDailySeed[], salt: number, label: string) => {
+      const idx = Math.abs(dayNumber + salt) % arr.length;
+      const cycle = Math.floor(Math.abs(dayNumber) / arr.length);
+      return transformDailySeed(arr[idx], cycle, dayNumber * 31 + salt, label);
+    };
+
+    const trio = [
+      pickFrom(pools.Easy, 3, 'Today’s Easy'),
+      pickFrom(pools.Medium, 11, 'Today’s Medium'),
+      isWeekend
+        ? pickFrom(pools.Expert, 29, 'Weekend Expert')
+        : pickFrom(pools.Hard, 19, 'Today’s Hard'),
+    ];
+
+    const kickerEl = root.querySelector<HTMLElement>('[data-daily-date-kicker]')!;
+    const titleEl = root.querySelector<HTMLElement>('[data-daily-title]')!;
+    const flowEl = root.querySelector<HTMLElement>('[data-daily-flow]')!;
+    const thirdBtn = root.querySelector<HTMLButtonElement>('[data-third-label]')!;
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-daily-slot]'));
+    const solverLink = root.querySelector<HTMLAnchorElement>('[data-daily-solver-link]')!;
+    const boardEl = root.querySelector<HTMLElement>('[data-daily-board]')!;
+    const padEl = root.querySelector<HTMLElement>('[data-daily-pad]')!;
+    const msgEl = root.querySelector<HTMLElement>('[data-daily-msg]')!;
+    const timerEl = root.querySelector<HTMLElement>('[data-daily-timer]')!;
+    const checkBtn = root.querySelector<HTMLButtonElement>('[data-daily-check]')!;
+    const undoBtn = root.querySelector<HTMLButtonElement>('[data-daily-undo]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-daily-reset]')!;
+    const printBtn = root.querySelector<HTMLButtonElement>('[data-print-daily-trio]')!;
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-daily-mode]'));
+    const craftDetails = root.querySelector<HTMLDetailsElement>('[data-craft-details]')!;
+    const craftText = root.querySelector<HTMLElement>('[data-craft-text]')!;
+    const craftHardest = root.querySelector<HTMLElement>('[data-craft-hardest]')!;
+    const craftGuide = root.querySelector<HTMLAnchorElement>('[data-craft-guide]')!;
+
+    kickerEl.textContent = `Curated Daily Edition · ${prettyDate}`;
+    thirdBtn.textContent = trio[2].label;
+
+    let activeSlot = 1; // default Medium
+    let givens: number[] = [];
+    let sol: number[] = [];
+    let board: number[] = [];
+    let notes: Set<number>[] = [];
+    let undoStack: number[][] = [];
+    let selected = 0;
+    let mode: 'digit' | 'note' = 'digit';
+    let wrongSet = new Set<number>();
+    let seconds = 0;
+    let started = false;
+    let keyboardActive = false;
+
+    function formatTime(s: number) {
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function currentKey() {
+      return `mmgrid_sudoku_daily_v2_${dayKey}_${activeSlot}_${trio[activeSlot].id}`;
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(
+          currentKey(),
+          JSON.stringify({
+            board,
+            notes: notes.map((st) => Array.from(st)),
+            seconds,
+          })
+        );
+      } catch {}
+    }
+
+    function loadSlot(slotIdx: number) {
+      activeSlot = slotIdx;
+      const item = trio[slotIdx];
+      tabBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.dailySlot) === slotIdx)));
+      craftDetails.open = false;
+
+      titleEl.textContent = `${item.label} · 180° Symmetric`;
+      flowEl.textContent = `Flow: ${item.flowLabel} (${item.avgOpenings} openings)`;
+      flowEl.className = `badge badge-${item.tier.toLowerCase()}`;
+      solverLink.href = `/sudoku/solver?p=${item.puzzle}`;
+      craftText.textContent = item.craftSummary;
+      craftHardest.textContent = item.hardest;
+      craftGuide.href = `/sudoku/techniques/${item.guideSlug}`;
+
+      givens = Array.from(item.puzzle, Number);
+      sol = Array.from(item.solution, Number);
+      board = [...givens];
+      notes = Array.from({ length: 81 }, () => new Set<number>());
+      undoStack = [];
+      selected = givens.findIndex((v) => v === 0);
+      wrongSet.clear();
+      seconds = 0;
+      started = false;
+      timerEl.textContent = '00:00';
+      msgEl.textContent = `ID ${item.id} · ${item.clues} symmetric givens · Same curated edition worldwide today.`;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(currentKey()) || 'null');
+        if (saved && Array.isArray(saved.board) && saved.board.length === 81) {
+          for (let i = 0; i < 81; i++) {
+            if (givens[i] === 0 && typeof saved.board[i] === 'number') board[i] = saved.board[i];
+            if (Array.isArray(saved.notes?.[i])) saved.notes[i].forEach((n: number) => notes[i].add(n));
+          }
+          if (typeof saved.seconds === 'number' && saved.seconds > 0) {
+            seconds = saved.seconds;
+            timerEl.textContent = formatTime(seconds);
+            if (board.some((v, idx) => givens[idx] === 0 && v > 0)) {
+              started = true;
+              msgEl.textContent = `Resumed saved progress on ${item.label} (${item.id}).`;
+            }
+          }
+        }
+      } catch {}
+
+      render();
+    }
+
+    setInterval(() => {
+      if (!started || !board.includes(0)) return;
+      seconds++;
+      timerEl.textContent = formatTime(seconds);
+      if (seconds % 5 === 0) saveProgress();
+    }, 1000);
+
+    function render(restoreFocus = false) {
+      const hadFocus = restoreFocus || (document.activeElement !== null && boardEl.contains(document.activeElement));
+      let html = '';
+      for (let i = 0; i < 81; i++) {
+        const r = Math.floor(i / 9);
+        const c = i % 9;
+        const isGiven = givens[i] > 0;
+        const v = board[i];
+        const cls = ['sudoku-cell'];
+        if (i === selected) cls.push('is-selected');
+        if (wrongSet.has(i)) cls.push('is-conflict');
+        if (!isGiven && v > 0) cls.push('is-user');
+
+        const bR = (c === 2 || c === 5) ? 'border-inline-end:2px solid #171717;' : '';
+        const bB = (r === 2 || r === 5) ? 'border-block-end:2px solid #171717;' : '';
+
+        let inner = '';
+        if (v > 0) {
+          inner = `<span style="font-size:clamp(0.9rem,2.3vw,1.15rem);">${v}</span>`;
+        } else if (notes[i].size > 0) {
+          let spans = '';
+          for (let d = 1; d <= 9; d++) spans += `<span>${notes[i].has(d) ? d : ''}</span>`;
+          inner = `<div class="cand-grid">${spans}</div>`;
+        }
+        html += `<button type="button" class="${cls.join(' ')}" data-dc="${i}" style="${bR}${bB}" aria-label="Row ${r + 1} Column ${c + 1}">${inner}</button>`;
+      }
+      boardEl.innerHTML = html;
+      if (hadFocus) {
+        boardEl.querySelector<HTMLElement>(`[data-dc="${selected}"]`)?.focus({ preventScroll: true });
+      }
+    }
+
+    function applyDigit(d: number) {
+      if (givens[selected] > 0) return;
+      started = true;
+      undoStack.push([...board]);
+      if (undoStack.length > 60) undoStack.shift();
+      wrongSet.delete(selected);
+      if (d === 0) {
+        board[selected] = 0;
+        notes[selected].clear();
+      } else if (mode === 'note') {
+        board[selected] = 0;
+        if (notes[selected].has(d)) notes[selected].delete(d);
+        else notes[selected].add(d);
+      } else {
+        board[selected] = d;
+        notes[selected].clear();
+        if (!board.includes(0) && board.every((v, idx) => v === sol[idx])) {
+          msgEl.innerHTML = `<strong style="color:var(--accent-green);">Solved ${trio[activeSlot].label} cleanly in ${timerEl.textContent}!</strong> Try the next difficulty tab above or print today’s sheet.`;
+        }
+      }
+      saveProgress();
+      render();
+    }
+
+    tabBtns.forEach((b) => b.addEventListener('click', () => loadSlot(Number(b.dataset.dailySlot))));
+    boardEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-dc]');
+      if (!btn) return;
+      selected = Number(btn.dataset.dc);
+      keyboardActive = true;
+      render(true);
+    });
+    padEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-dval]');
+      if (!btn) return;
+      keyboardActive = true;
+      applyDigit(Number(btn.dataset.dval));
+    });
+    document.addEventListener('click', (e) => {
+      if (!root.contains(e.target as Node)) keyboardActive = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!keyboardActive && !(document.activeElement && boardEl.contains(document.activeElement))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+
+      if (e.key >= '1' && e.key <= '9') { applyDigit(Number(e.key)); e.preventDefault(); }
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { applyDigit(0); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { selected = (selected + 1) % 81; e.preventDefault(); render(true); }
+      else if (e.key === 'ArrowLeft') { selected = (selected + 80) % 81; e.preventDefault(); render(true); }
+      else if (e.key === 'ArrowDown') { selected = (selected + 9) % 81; e.preventDefault(); render(true); }
+      else if (e.key === 'ArrowUp') { selected = (selected + 72) % 81; e.preventDefault(); render(true); }
+    });
+    modeBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        mode = b.dataset.dailyMode as 'digit' | 'note';
+        modeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      })
+    );
+    undoBtn.addEventListener('click', () => {
+      const prev = undoStack.pop();
+      if (!prev) return;
+      board = prev;
+      wrongSet.clear();
+      saveProgress();
+      render();
+    });
+    checkBtn.addEventListener('click', () => {
+      wrongSet.clear();
+      for (let i = 0; i < 81; i++) {
+        if (board[i] > 0 && board[i] !== sol[i]) wrongSet.add(i);
+      }
+      msgEl.textContent =
+        wrongSet.size === 0
+          ? 'Zero errors so far — every filled digit matches the unique logical solution.'
+          : `Found ${wrongSet.size} incorrect digit${wrongSet.size > 1 ? 's' : ''} (highlighted in red).`;
+      render();
+    });
+    resetBtn.addEventListener('click', () => {
+      for (let i = 0; i < 81; i++) {
+        board[i] = givens[i];
+        notes[i].clear();
+      }
+      undoStack = [];
+      wrongSet.clear();
+      seconds = 0;
+      started = false;
+      timerEl.textContent = '00:00';
+      try { localStorage.removeItem(currentKey()); } catch {}
+      msgEl.textContent = `Board reset · ${trio[activeSlot].label} (${trio[activeSlot].id}).`;
+      render();
+    });
+
+    printBtn.addEventListener('click', async () => {
+      printBtn.disabled = true;
+      const orig = printBtn.textContent;
+      printBtn.textContent = 'Building Daily Trio PDF…';
+      try {
+        const [{ generateDailyTrioPdf }, { triggerPdfDownload }] = await Promise.all([
+          import('../pdf/paperPrintable'),
+          import('../pdf/primitives'),
+        ]);
+        const res = await generateDailyTrioPdf({
+          dateLabel: prettyDate,
+          dateIso: dayKey,
+          paper: 'letter',
+          items: trio,
+        });
+        triggerPdfDownload(res.bytes, res.filename);
+        msgEl.textContent = `Downloaded ${res.filename} (${res.pageCount} pages — Page 1: Today's 3 Curated Puzzles, Page 2: Answers).`;
+      } catch (err) {
+        msgEl.textContent = `Could not generate Daily PDF: ${(err as Error).message}`;
+      } finally {
+        printBtn.disabled = false;
+        printBtn.textContent = orig;
+      }
+    });
+
+    loadSlot(1);
+  }
+</script>

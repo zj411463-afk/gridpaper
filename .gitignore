@@ -18,3 +18,7 @@ data/gsc/*.csv
 
 # wrangler
 .wrangler/
+
+# sudoku astro sub-app build output
+sudoku-app/dist/
+sudoku-app/.astro/

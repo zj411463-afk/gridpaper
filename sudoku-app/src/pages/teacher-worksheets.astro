@@ -1,0 +1,119 @@
+---
+import InteractiveTeacherBuilder from '../components/InteractiveTeacherBuilder.astro';
+import { MMGRID_SIBLINGS } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Free Teacher Sudoku Class Packs (Anti-Cheat)"
+  description="Create 1–30 unique equal-difficulty Sudoku worksheets (4×4, 6×6, 9×9) with half-sheet cut lines, class race mode, and 1 Master Answer Key PDF."
+  canonicalPath="/sudoku/teacher-worksheets"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Printable Sudoku', href: '/sudoku/printable' },
+    { name: 'Teacher Class Packs', href: '/sudoku/teacher-worksheets' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Anti-Cheat Classroom Studio · Equal Difficulty · 1 Master Answer Key</span>
+        <h1>Free Printable Sudoku Classroom Packs for Teachers</h1>
+        <p>
+          Handing out 28 photocopies of the exact same puzzle invites peeking across desks. MMGrid Sudoku generates <strong>up to 30 mathematically distinct, equal-difficulty student sheets</strong> (<code>Sheet #01</code> – <code>Sheet #30</code>, each with a clean <em>Name / Class / Date</em> header) and automatically appends a compact <strong>Master Teacher Answer Key</strong> at the end so grading stays effortless.
+        </p>
+        <p>
+          Want to inspect the layout before building your class set? Download a ready-to-print <a href="/sudoku/samples/mmgrid-teacher-6x6-10-unique-sheets.pdf" download><strong>10-Student Unique 6×6 Sample Pack (39 KB)</strong></a> or our paper-saving <a href="/sudoku/samples/mmgrid-teacher-6x6-half-sheet-cut.pdf" download><strong>Half-Sheet 2-Up Dashed Cut-Line Sample (27 KB · 50% less paper)</strong></a>.
+        </p>
+        <nav class="jump-bar" aria-label="Jump to section">
+          <span class="jump-bar-label">Jump to:</span>
+          <a href="#teacher-builder">Class Pack Maker</a>
+          <a href="#bell-ringer">10-Min Protocol</a>
+          <a href="#lesson-sequence">5-Session Curriculum</a>
+          <a href="#mmgrid-teacher-tools">More MMGrid Worksheets</a>
+        </nav>
+      </div>
+
+      <div class="mt-md" id="teacher-builder">
+        <InteractiveTeacherBuilder defaultGridSize={6} defaultStudents={24} kidsMode={false} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2 id="bell-ringer">The 10-Minute “Bell Ringer” Classroom Protocol</h2>
+      <p>
+        Teachers frequently use 4×4, 6×6, and Easy 9×9 Sudoku as a calm transition activity during the first ten minutes of math block, homeroom, or substitute-teacher coverage. Here is a proven workflow that maximizes deductive reasoning without burning prep time:
+      </p>
+      <ol>
+        <li><strong>Generate &amp; collate once:</strong> Choose your exact class roster size (e.g., 26 sheets, 2 puzzles per sheet). Print pages 1–26 for students and print the final Master Key pages separately for your desk clipboard.</li>
+        <li><strong>Emphasize “Prove one cell” over speed:</strong> Instead of rewarding only the first student done, ask two students to explain <em>why</em> a single square had to hold a digit (“Row 3 already had 1, 2, 4, and 5, and Column 2 had 6, so only 3 fit”). This directly builds mathematical justification (MP3: Construct viable arguments).</li>
+        <li><strong>Instant fast-finisher extension:</strong> Keep a stack of blank <a href="/sudoku/blank-grid">4×4 or 6×6 blank grids</a> on the back counter and challenge early finishers to invent a valid puzzle of their own, then test it together on the board using our <a href="/sudoku/checker">Uniqueness Checker</a>!</li>
+      </ol>
+
+      <h2 id="lesson-sequence">5-Session Classroom Logic Sequence (Zero Prep)</h2>
+      <p>
+        Use this progressive 5-session mini-unit across one week of bell-ringers or a monthly math-club track. Each lesson pairs an MMGrid Sudoku class pack with one focused deductive habit and an interactive on-screen drill you can project on a whiteboard:
+      </p>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="lesson-seq-cap">
+        <table class="data-table">
+          <caption id="lesson-seq-cap">Five-session classroom Sudoku curriculum mapped to MMGrid Sudoku packs and drills</caption>
+          <thead>
+            <tr>
+              <th scope="col">Session</th>
+              <th scope="col">Core Logical Habit</th>
+              <th scope="col">Recommended Pack Setting</th>
+              <th scope="col">Whiteboard Demo Drill</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Session 1</th>
+              <td>Rules, Constraints &amp; Cross-Hatching</td>
+              <td>4×4 Shapes or 6×6 · Half-Sheet Cut Line (2-up)</td>
+              <td><a href="/sudoku/kids">4×4 / 6×6 Rule Walkthrough →</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Session 2</th>
+              <td>Naked Singles vs. Hidden Singles</td>
+              <td>6×6 Unique Sheets (Anti-Cheat) or 9×9 Easy</td>
+              <td><a href="/sudoku/techniques/naked-and-hidden-singles">Singles Interactive Drill →</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Session 3</th>
+              <td>Locked Candidates (Pointing Pairs)</td>
+              <td>9×9 Medium · Unique Anti-Cheat Sheets</td>
+              <td><a href="/sudoku/techniques/pointing-pairs">Pointing Pairs Drill →</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Session 4</th>
+              <td>Subset Elimination (Naked Pairs)</td>
+              <td>9×9 Hard · 1 or 2 Puzzles / Sheet</td>
+              <td><a href="/sudoku/techniques/naked-pairs">Naked Pairs Drill →</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Session 5</th>
+              <td>Hidden Pairs &amp; “Prove It” Class Race</td>
+              <td>Class Race Mode (Identical Sheets) + Blank Grid Creation</td>
+              <td><a href="/sudoku/techniques/hidden-pairs">Hidden Pairs Drill →</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mmgrid-bridge" id="mmgrid-teacher-tools">
+        <div>
+          <strong style="display:block; font-size:0.95rem;">Need Free Math Classroom Worksheets Beyond Sudoku?</strong>
+          <span class="text-sm text-muted">Grab exact-scale coordinate planes, multiplication charts, hundreds charts, and fraction strips free on MMGrid.</span>
+        </div>
+        <div class="pill-group">
+          <a href={MMGRID_SIBLINGS.teacherWorksheets} class="btn btn-primary btn-sm">MMGrid Teacher Hub →</a>
+          <a href={MMGRID_SIBLINGS.coordinatePlane} class="btn btn-sm">Coordinate Planes</a>
+          <a href={MMGRID_SIBLINGS.multiplicationChart} class="btn btn-sm">Multiplication Charts</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

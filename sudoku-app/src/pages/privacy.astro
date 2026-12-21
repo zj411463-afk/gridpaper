@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy Policy — Zero Tracking, Local PDF Generation"
+  description="MMGrid Sudoku compiles every Sudoku PDF and solves every board privately inside your browser. Zero sign-ups, zero server uploads, and local-only progress storage."
+  canonicalPath="/sudoku/privacy"
+  pageType="article"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Privacy Policy', href: '/sudoku/privacy' },
+  ]}
+>
+  <section class="section">
+    <div class="container prose">
+      <span class="kicker">Privacy-First Architecture · Last Updated Dec 2026</span>
+      <h1>Privacy Policy</h1>
+      <p>
+        MMGrid Sudoku is built as a static, client-side puzzle studio. Because every vector PDF generator, E-Ink notebook compiler, and Sudoku hint solver runs locally in JavaScript inside your own web browser, we do not need to collect accounts, emails, or uploaded puzzle data.
+      </p>
+
+      <h2>1. Data We Do Not Collect</h2>
+      <ul>
+        <li><strong>No user accounts or sign-ups:</strong> You never have to enter an email address, name, or credit card to generate or download any PDF.</li>
+        <li><strong>No server-side PDF processing:</strong> Custom cover titles, owner names, teacher worksheet headings, and pasted solver grids never leave your browser tab.</li>
+        <li><strong>No invasive tracking pixels:</strong> We do not sell personal data or run cross-site ad retargeting trackers.</li>
+      </ul>
+
+      <h2>2. Browser Local Storage (`localStorage`)</h2>
+      <p>
+        To prevent accidental loss of progress if you refresh a page, the <strong>Daily Sudoku Widget</strong> and <strong>Interactive Solver</strong> save your current in-progress grid and timer locally inside your browser’s <code>localStorage</code>. This data stays strictly on your device and can be cleared anytime using the on-page <em>Reset</em> / <em>Clear</em> buttons or your browser settings.
+      </p>
+
+      <h2>3. Hosting &amp; Aggregate Traffic Metrics</h2>
+      <p>
+        MMGrid Sudoku is hosted on static edge infrastructure (Cloudflare Workers Static Assets). Standard server security logs and privacy-first, cookieless aggregate page-view counts may be used solely to measure site reliability and see which puzzle formats readers find most useful. If third-party display advertising is ever introduced in the future, this policy will be updated with clear consent disclosures beforehand.
+      </p>
+
+      <h2>4. Contact &amp; Corrections</h2>
+      <p>
+        Questions about privacy, school IT whitelisting, or puzzle accuracy? Reach us at <a href="mailto:hello@mmgrid.com">hello@mmgrid.com</a> or read our <a href="/sudoku/about">About &amp; License page</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

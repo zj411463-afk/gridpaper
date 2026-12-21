@@ -1,0 +1,128 @@
+---
+import InteractiveEinkBuilder from '../components/InteractiveEinkBuilder.astro';
+import { EINK_DEVICES } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const supernoteModels = EINK_DEVICES.filter((d) => d.brand === 'Supernote');
+const supernoteFaqs = [
+  {
+    q: 'Should I store this file in /Document or /MyStyle on Supernote?',
+    a: 'Store hyperlinked Sudoku books in /Document. Putting a multi-page PDF inside /MyStyle converts it into static note templates and strips interactive PDF hyperlinks. Inside /Document, you keep full handwriting, two-finger erasing, tap-to-jump Answer links, and the sidebar TOC outline.',
+  },
+  {
+    q: 'Why is Nomad sized differently from Manta and A5 X?',
+    a: 'Although all three screens share a 3:4 aspect ratio, the 7.8 inch Nomad is physically smaller than the 10.7 inch Manta. Scaling the PDF coordinate space directly to 119 × 159 mm keeps button heights, border strokes, and digit optical sizes comfortable to tap and read.',
+  },
+  {
+    q: 'Does the Offline Step-Order Hint feature work on flights without Wi-Fi?',
+    a: 'Yes. Keep Include Offline Step-Order Hint pages checked before downloading. Every puzzle page gets a tappable Hint Order button that jumps to a numbered grid showing the first 25 logical cells in exact solve order (1, 2, 3...) without revealing answer digits.',
+  },
+];
+---
+
+<BaseLayout
+  title="Free Hyperlinked Sudoku PDF for Supernote"
+  description="Generate free hyperlinked Sudoku PDFs sized for Supernote Nomad (A6X2), Manta (A5X2), and A5 X with native sidebar bookmarks and offline hints."
+  canonicalPath="/sudoku/supernote"
+  pageType="tool"
+  faqs={supernoteFaqs}
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'E-Ink Books', href: '/sudoku/eink' },
+    { name: 'Supernote Nomad & Manta', href: '/sudoku/supernote' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Supernote Nomad (7.8") · Supernote Manta (10.7") · Supernote A5 X</span>
+        <h1>Free Hyperlinked Sudoku PDF for Supernote Nomad &amp; Manta</h1>
+        <p>
+          Supernote’s ceramic-nib FeelWrite 2 film gives Sudoku the closest sensation to ink on cotton paper — provided the PDF is authored at native 3:4 proportions without bloated raster images. Pick <strong>Supernote Nomad (119×159 mm)</strong>, <strong>Supernote Manta (163×217 mm)</strong>, or <strong>A5 X (157×210 mm)</strong> below to build a custom, 100% free hyperlinked book complete with native PDF outline bookmarks, offline step-order hints, and left/right toolbar clearance.
+        </p>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveEinkBuilder defaultDevice="supernote-nomad" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2>3 Ways to Transfer Your Sudoku PDF to Supernote</h2>
+      <ol>
+        <li><strong>Supernote Partner App (Fastest on macOS, Windows, iOS &amp; Android):</strong> Open the Partner app, drag your downloaded <code>.pdf</code> into your <code>/Document</code> folder (create a <code>/Document/Puzzles</code> subfolder to keep notebooks tidy), and tap <em>Sync</em> on your Supernote top bar.</li>
+        <li><strong>Wi-Fi Browse &amp; Access (Zero Cloud Required):</strong> Swipe down from the top of your Nomad or Manta, turn on <strong>Browse &amp; Access</strong>, open the local IP URL shown on screen in your computer browser, and upload the PDF directly into <code>/Document</code> over local Wi-Fi.</li>
+        <li><strong>USB-C Direct Copy:</strong> Plug into your computer and drop the PDF into <code>/Document</code>. Unlike Kindle Scribe, Supernote supports full handwriting, internal links, and sidebar bookmarks natively on USB-copied PDFs.</li>
+      </ol>
+
+      <div class="callout callout-green">
+        <strong>Two Ways to Navigate Inside Supernote’s PDF Reader:</strong> Every MMGrid Sudoku book builds <em>both</em> in-page tappable buttons (<code>Index</code>, <code>List</code>, <code>&lt; Prev</code>, <code>Next &gt;</code>, <code>Hint Order</code>, <code>Answer &gt;</code>) <em>and</em> a real ISO PDF <strong>Table of Contents outline tree</strong>. Tap the <strong>TOC / Contents icon</strong> in Supernote’s toolbar at any moment to jump straight to Cover, Checklist, Offline Hints, or Answer Keys without losing your page.
+      </div>
+
+      <h2>Supernote Model Specifications &amp; Recommended Stylus Setup</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="sn-models-cap">
+        <table class="data-table">
+          <caption id="sn-models-cap">Exact millimeter presets and display specifications for Supernote tablets</caption>
+          <thead>
+            <tr>
+              <th scope="col">Supernote Model</th>
+              <th scope="col">Exact PDF Canvas</th>
+              <th scope="col">Screen Spec</th>
+              <th scope="col">Toolbar Safe Margin</th>
+              <th scope="col">Recommended Pen Settings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {supernoteModels.map((m) => (
+              <tr>
+                <th scope="row">{m.name}</th>
+                <td class="mono">{m.widthMm} × {m.heightMm} mm</td>
+                <td>{m.resolution}</td>
+                <td class="mono">{m.toolbarSafeMm} mm (L/R)</td>
+                <td>
+                  {m.id === 'supernote-nomad'
+                    ? '0.2 mm gray Fineliner for candidates · 0.4 mm black for confirmed digits'
+                    : '0.3 mm gray Fineliner for candidates · 0.5 mm black for confirmed digits'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-md">
+        <strong>Two-Finger Gesture Eraser Tip:</strong> Because Supernote writes ink onto a separate vector annotation layer above the PDF, resting two fingers on the screen (or holding the LAMY side button) lets you circle and wipe pencil-mark candidates cleanly without ever erasing or smudging the printed Sudoku grid lines.
+      </p>
+
+      <section class="accordion mt-md" aria-labelledby="sn-faq-heading">
+        <h2 id="sn-faq-heading">Supernote Sudoku FAQ</h2>
+        <details>
+          <summary>Should I store this file in /Document or /MyStyle on Supernote?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Store hyperlinked Sudoku books in <strong><code>/Document</code></strong>. Putting a multi-page PDF inside <code>/MyStyle</code> converts it into static note templates and strips interactive PDF hyperlinks. Inside <code>/Document</code>, you keep full handwriting, two-finger erasing, tap-to-jump Answer links, and the sidebar TOC outline.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Why is Nomad sized differently from Manta and A5 X?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Although all three screens share a 3:4 aspect ratio, the 7.8" Nomad is physically smaller than the 10.7" Manta. Scaling the PDF coordinate space directly to <code>119 × 159 mm</code> keeps button heights, border strokes, and digit optical sizes comfortable to tap and read without shrinking labels into microscopic text.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Does the Offline Step-Order Hint feature work on flights without Wi-Fi?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Yes. Keep <em>Include Offline Step-Order Hint pages</em> checked before downloading. Every puzzle page gets a tappable <strong>Hint Order</strong> button that jumps to a numbered grid showing the first 25 logical cells in exact solve order (<code>1, 2, 3…</code>) — telling you <em>where</em> to look next without ever revealing the answer digit.</p>
+          </div>
+        </details>
+      </section>
+
+      <div class="pill-group mt-md">
+        <a href="/sudoku/eink" class="btn btn-sm">Compare All 21 E-Ink Tablet Sizes</a>
+        <a href="/sudoku/remarkable" class="btn btn-sm">reMarkable 2 &amp; Paper Pro Guide</a>
+        <a href="/sudoku/boox" class="btn btn-sm">BOOX, Kobo &amp; Quaderno Guide</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

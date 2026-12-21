@@ -1,0 +1,139 @@
+---
+import { MMGRID_SIBLINGS, SITE, u } from '../config/site';
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="footer-brand">
+        <span class="footer-logo-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.7">
+            <path d="M1 5.5h14M1 10.5h14M5.5 1v14M10.5 1v14" />
+          </svg>
+        </span>
+        <span>{SITE.name}</span>
+      </p>
+      <p class="text-sm text-muted">
+        Part of <a href={MMGRID_SIBLINGS.home}><strong>MMGrid</strong></a>. Every 9×9 puzzle is 180° rotationally symmetric, mathematically verified for a single unique solution, and graded transparently by human logic.
+      </p>
+      <p class="text-sm text-muted mb-0">{SITE.licenseNote}</p>
+    </div>
+
+    <div>
+      <h3>E-Ink &amp; Print Studios</h3>
+      <ul>
+        <li><a href={u('/eink')}>Hyperlinked E-Ink Builder</a></li>
+        <li><a href={u('/remarkable')}>reMarkable 2 &amp; Paper Pro</a></li>
+        <li><a href={u('/kindle-scribe')}>Kindle Scribe Sudoku PDF</a></li>
+        <li><a href={u('/supernote')}>Supernote Nomad &amp; Manta</a></li>
+        <li><a href={u('/boox')}>BOOX, Kobo &amp; Quaderno</a></li>
+        <li><a href={u('/printable')}>Printable Sudoku Studio</a></li>
+        <li><a href={u('/printable/4-per-page')}>4 Per Page Printable Sheets</a></li>
+        <li><a href={u('/printable/hard')}>Hard Printable Sudoku PDFs</a></li>
+        <li><a href={u('/large-print')}>Large Print (42pt Seniors)</a></li>
+        <li><a href={u('/blank-grid')}>Blank Sudoku Grids (4×4–Samurai)</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3>Classroom, Tools &amp; Learn</h3>
+      <ul>
+        <li><a href={u('/kids')}>Kids 4×4 &amp; 6×6 Printables</a></li>
+        <li><a href={u('/teacher-worksheets')}>Anti-Cheat Teacher Class Packs</a></li>
+        <li><a href={u('/solver')}>Spoiler-Free Hint &amp; Solver</a></li>
+        <li><a href={u('/checker')}>Uniqueness &amp; Flow Grader</a></li>
+        <li><a href={u('/killer-calculator')}>Killer Cage Calculator</a></li>
+        <li><a href={u('/techniques')}>Interactive Technique Drills</a></li>
+        <li><a href={u('/guides/nyt-hints')}>NYT Sudoku Reset &amp; Hints</a></li>
+        <li><a href={u('/how-we-make-puzzles')}>How We Make &amp; Grade Puzzles</a></li>
+        <li><a href={u('/about')}>About, License &amp; Contact</a></li>
+        <li><a href={u('/privacy')}>Privacy Policy</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3>More Free Tools on MMGrid</h3>
+      <ul>
+        <li><a href={MMGRID_SIBLINGS.home}>MMGrid Graph Paper Studio (48 Templates)</a></li>
+        <li><a href={MMGRID_SIBLINGS.einkNotebook}>E-Ink Hyperlinked Notebooks</a></li>
+        <li><a href={MMGRID_SIBLINGS.remarkableTemplates}>reMarkable 2 &amp; Paper Pro Templates</a></li>
+        <li><a href={MMGRID_SIBLINGS.kindleScribeTemplates}>Kindle Scribe Templates</a></li>
+        <li><a href={MMGRID_SIBLINGS.teacherWorksheets}>Math Teacher Worksheets &amp; Axes</a></li>
+        <li><a href={MMGRID_SIBLINGS.lowVisionGraphPaper}>Low-Vision Graph Paper</a></li>
+        <li><a href={MMGRID_SIBLINGS.actualSizeGuide}>How to Print at 100% Actual Size</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 {SITE.brand} · 100% Free Exact-Scale Vector PDFs · No Tracking, No Sign-Up</span>
+    <span>Runs privately in your browser</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-block-start: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    padding-block: 2.75rem 1.75rem;
+    margin-block-start: 2rem;
+  }
+  .footer-grid {
+    display: grid;
+    gap: 1.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    margin-block-end: 0.5rem;
+  }
+  .footer-logo-mark {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 6px;
+    background: #2563eb;
+    flex-shrink: 0;
+  }
+  .site-footer h3 {
+    font-size: 0.92rem;
+    font-family: var(--font-sans);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-block-end: 0.65rem;
+  }
+  .site-footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+  }
+  .site-footer a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+  .site-footer a:hover {
+    color: var(--accent-cobalt);
+    text-decoration: underline;
+  }
+  .footer-bottom {
+    margin-block-start: 2rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+</style>

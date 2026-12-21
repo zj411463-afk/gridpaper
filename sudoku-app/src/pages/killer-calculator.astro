@@ -1,0 +1,80 @@
+---
+import InteractiveKillerCalc from '../components/InteractiveKillerCalc.astro';
+import { getAllUniqueCages } from '../engine/killerCalc';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const uniqueCages = getAllUniqueCages().filter((c) => c.cageSize <= 5);
+---
+
+<BaseLayout
+  title="Killer Sudoku Cage Combinations Calculator"
+  description="Filter valid Killer Sudoku cage combinations by cell count (2–8), sum, must-include, and excluded digits, plus a unique sums reference table."
+  canonicalPath="/sudoku/killer-calculator"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Tools', href: '/sudoku/solver' },
+    { name: 'Killer Cage Calculator', href: '/sudoku/killer-calculator' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Instant Cage Sum Filter · Must-Include / Exclude Digits</span>
+        <h1>Killer Sudoku Cage Combinations Calculator</h1>
+        <p>
+          Pick a cage size (2 to 8 cells) and its target sum to view every legal unique-digit combination immediately. Tap digits already placed in the same row, column, or box under <strong>Exclude</strong> to strip out dead combinations and automatically surface digits that are forced into every surviving set.
+        </p>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveKillerCalc />
+      </div>
+    </div>
+  </section>
+
+  <!-- Complete Unique Combinations Reference Table -->
+  <section class="section-editorial">
+    <div class="container">
+      <div class="prose">
+        <h2>Complete Unique Killer Sudoku Cage Combinations (2–5 Cells)</h2>
+        <p>
+          Because digits <strong>cannot repeat inside a single dashed cage</strong>, extreme low and extreme high sums permit only one possible set of digits. Memorizing these unique cages is the fastest way to break open any Killer Sudoku board:
+        </p>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="killer-unique-cap">
+        <table class="data-table">
+          <caption id="killer-unique-cap">All unique-combination Killer Sudoku cages for sizes 2 to 5</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cage Size</th>
+              <th scope="col">Target Sum</th>
+              <th scope="col">Only Valid Digit Set</th>
+            </tr>
+          </thead>
+          <tbody>
+            {uniqueCages.map((u) => (
+              <tr>
+                <th scope="row">{u.cageSize} cells</th>
+                <td class="mono"><strong>{u.sum}</strong></td>
+                <td class="mono">{u.digits.join(' + ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose mt-md">
+        <h2>How to Combine This Calculator With the Rule of 45</h2>
+        <p>
+          Every complete row, column, and 3×3 box in Sudoku contains the digits 1 through 9 exactly once, which always totals <strong>1 + 2 + … + 9 = 45</strong> (two adjacent rows/boxes total 90, three total 135).
+        </p>
+        <ul>
+          <li><strong>Outies:</strong> Sum all cages touching a single 3×3 box. If they lie completely inside except for <em>one protruding cell</em>, subtract 45 from the total cage sums to reveal that protruding cell’s exact value!</li>
+          <li><strong>Innies:</strong> Sum all cages sitting wholly inside a 3×3 box. If exactly <em>one cell</em> of the box belongs to an outside cage, subtract the inner cage sums from 45 to reveal that hidden cell directly — then plug it into the <strong>Must Include</strong> filter above to collapse the remaining cage!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

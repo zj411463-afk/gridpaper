@@ -1,0 +1,485 @@
+---
+import { PUZZLE_BANK } from '../engine/bank';
+
+interface Props {
+  defaultLargePrint?: boolean;
+  defaultDifficulty?: 'Easy' | 'Medium' | 'Hard' | 'Expert' | 'Mixed';
+  defaultPerPage?: 1 | 2 | 4 | 6;
+}
+
+const {
+  defaultLargePrint = false,
+  defaultDifficulty = 'Medium',
+  defaultPerPage = 4,
+} = Astro.props;
+
+const sampleSet = {
+  Easy: PUZZLE_BANK.classic9.Easy.slice(0, 6),
+  Medium: PUZZLE_BANK.classic9.Medium.slice(0, 6),
+  Hard: PUZZLE_BANK.classic9.Hard.slice(0, 6),
+  Expert: PUZZLE_BANK.classic9.Expert.slice(0, 6),
+};
+---
+
+<div class="studio-split paper-builder" data-paper-builder data-large-default={String(defaultLargePrint)}>
+  <form class="card" onsubmit="return false;">
+    <h2 style="font-size: 1.25rem; margin-block-end: 0.9rem;">
+      {defaultLargePrint ? 'Large Print (42pt) PDF Generator' : 'Custom Printable Sudoku Generator'}
+    </h2>
+
+    <div class="field">
+      <label class="field-label" for="paper-diff">Difficulty Level</label>
+      <select id="paper-diff">
+        <option value="Easy" selected={defaultDifficulty === 'Easy'}>Easy (Singles only · 25–36 symmetric clues)</option>
+        <option value="Medium" selected={defaultDifficulty === 'Medium'}>Medium (Pointing & Box-Line · 24–30 clues)</option>
+        <option value="Hard" selected={defaultDifficulty === 'Hard'}>Hard (Naked & Hidden Pairs · 23–31 clues)</option>
+        <option value="Expert" selected={defaultDifficulty === 'Expert'}>Expert (X-Wing / XY-Wing / UR · 24–30 clues)</option>
+        <option value="Mixed" selected={defaultDifficulty === 'Mixed'}>Mixed Progressive Set (Easy → Expert)</option>
+      </select>
+    </div>
+
+    {!defaultLargePrint && (
+      <div class="field">
+        <label class="field-label" for="paper-perpage">Puzzles Per Page</label>
+        <select id="paper-perpage">
+          <option value="1" selected={defaultPerPage === 1}>1 per page (Extra Large · best for pencil marks)</option>
+          <option value="2" selected={defaultPerPage === 2}>2 per page (Balanced room for Hard/Expert)</option>
+          <option value="4" selected={defaultPerPage === 4}>4 per page (Classic sheet · saves paper)</option>
+          <option value="6" selected={defaultPerPage === 6}>6 per page (Compact Easy/Medium warm-ups)</option>
+        </select>
+      </div>
+    )}
+
+    <div class="field">
+      <label class="field-label" for="paper-count">Number of Puzzles</label>
+      <select id="paper-count">
+        <option value="4">4 Puzzles</option>
+        <option value="6" selected={defaultLargePrint}>6 Puzzles</option>
+        <option value="8" selected={!defaultLargePrint}>8 Puzzles</option>
+        <option value="12">12 Puzzles</option>
+        <option value="24">24 Puzzles</option>
+        <option value="36">36 Puzzles</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="paper-size">Paper Size (100% True Scale)</label>
+      <select id="paper-size">
+        <option value="letter" selected>US Letter (8.5 × 11 in)</option>
+        <option value="a4">A4 International (210 × 297 mm)</option>
+      </select>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="paper-answers" checked />
+      <span>{defaultLargePrint ? 'Include Large-Print Answer Keys (2 per page, never tiny!)' : 'Include separate Answer Key pages at end'}</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="paper-offline-hints" />
+      <span>Include Offline Step-Order Hint page (KrazyDad-style, no digit spoilers)</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="paper-qr" checked />
+      <span>Add tiny QR code for 3-level spoiler-free online hint</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="paper-header" />
+      <span>Add Name / Date / Time header line</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="paper-punch" />
+      <span>3-hole binder punch left margin</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="paper-scale" checked />
+      <span>Include 50 mm physical scale check bar</span>
+    </label>
+
+    <div style="display: grid; gap: 0.55rem; margin-block-start: 1rem;">
+      <button type="button" class="btn btn-primary" data-download-paper>
+        Download Exact-Scale Vector PDF
+      </button>
+      <button type="button" class="btn btn-sm" data-shuffle-paper>
+        Generate Fresh Puzzle Set
+      </button>
+    </div>
+    <p class="text-sm text-muted mt-sm mb-0" data-paper-status aria-live="polite">
+      Authored with ISO /PrintScaling /None · Zero watermarks · 100% free.
+    </p>
+  </form>
+
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-block-end: 0.75rem;">
+      <div>
+        <strong data-preview-heading>Live Sheet Preview (Page 1)</strong>
+        <span class="text-sm text-muted" data-paper-meta style="display: block;">US Letter · 4 per page</span>
+      </div>
+      <div class="pill-group" role="group" aria-label="Preview mode">
+        <button type="button" class="pill-btn" data-paper-tab="sheet" aria-pressed="true">Print Sheet</button>
+        <button type="button" class="pill-btn" data-paper-tab="play" aria-pressed="false">Play Sample Board</button>
+      </div>
+    </div>
+    <div class="sheet-preview-stage" data-sheet-preview></div>
+    <div class="play-sample-stage" data-play-stage hidden>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.5rem;">
+        <strong style="font-size:0.9rem;" data-play-label>Try Puzzle #1 before printing</strong>
+        <div style="display:flex; gap:0.35rem;">
+          <button type="button" class="btn btn-sm" data-play-undo>Undo</button>
+          <button type="button" class="btn btn-sm" data-play-hint>Hint</button>
+          <button type="button" class="btn btn-sm" data-play-check>Check</button>
+          <button type="button" class="btn btn-sm" data-play-reset>Reset</button>
+        </div>
+      </div>
+      <div class="sudoku-board play-sample-board" data-play-board role="grid" aria-label="Playable sample puzzle"></div>
+      <div class="play-sample-pad mt-sm" data-play-pad>
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
+          <button type="button" data-pd={d}>{d}</button>
+        ))}
+        <button type="button" data-pd="0">Erase</button>
+      </div>
+      <p class="text-sm text-muted mt-sm mb-0" data-play-msg aria-live="polite">
+        Click any blank cell and type 1–9 to test-drive this difficulty before printing.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="paper-samples-json" set:html={JSON.stringify(sampleSet)} />
+
+<style>
+  .sheet-preview-stage {
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 8px 24px rgba(23, 23, 23, 0.08);
+    aspect-ratio: 8.5 / 11;
+    max-inline-size: 27rem;
+    margin-inline: auto;
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  :global(.paper-grid-wrap) {
+    display: grid;
+    gap: 0.7rem;
+    place-items: center;
+    flex: 1;
+    margin-block: 0.5rem;
+  }
+  :global(.paper-mini-board) {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    border: 1.8px solid #171717;
+    aspect-ratio: 1 / 1;
+    inline-size: 100%;
+    background: #fff;
+  }
+  :global(.paper-mini-board span) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.4px solid #c9c3b6;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.paper-mini-board span.br) { border-inline-end: 1.3px solid #171717; }
+  :global(.paper-mini-board span.bb) { border-block-end: 1.3px solid #171717; }
+  .play-sample-stage {
+    max-inline-size: 24rem;
+    margin-inline: auto;
+  }
+  .play-sample-board {
+    grid-template-columns: repeat(9, 1fr);
+    inline-size: 100%;
+  }
+  .play-sample-pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.35rem;
+  }
+  .play-sample-pad button {
+    min-block-size: 2.2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .play-sample-pad button:hover {
+    background: var(--bg-subtle);
+  }
+</style>
+
+<script>
+  import type { DifficultyTier } from '../engine/humanSolver';
+  import type { PaperFormat } from '../pdf/primitives';
+
+  const sampleSet = JSON.parse(document.getElementById('paper-samples-json')?.textContent || '{}');
+
+  document.querySelectorAll<HTMLElement>('[data-paper-builder]').forEach((root) => {
+    const isLarge = root.dataset.largeDefault === 'true';
+    const diffSel = root.querySelector<HTMLSelectElement>('#paper-diff')!;
+    const perSel = root.querySelector<HTMLSelectElement>('#paper-perpage');
+    const countSel = root.querySelector<HTMLSelectElement>('#paper-count')!;
+    const sizeSel = root.querySelector<HTMLSelectElement>('#paper-size')!;
+    const ansChk = root.querySelector<HTMLInputElement>('#paper-answers')!;
+    const offlineHintChk = root.querySelector<HTMLInputElement>('#paper-offline-hints')!;
+    const qrChk = root.querySelector<HTMLInputElement>('#paper-qr')!;
+    const hdrChk = root.querySelector<HTMLInputElement>('#paper-header')!;
+    const punchChk = root.querySelector<HTMLInputElement>('#paper-punch')!;
+    const scaleChk = root.querySelector<HTMLInputElement>('#paper-scale')!;
+    const dlBtn = root.querySelector<HTMLButtonElement>('[data-download-paper]')!;
+    const shufBtn = root.querySelector<HTMLButtonElement>('[data-shuffle-paper]')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-paper-status]')!;
+    const metaEl = root.querySelector<HTMLElement>('[data-paper-meta]')!;
+    const headingEl = root.querySelector<HTMLElement>('[data-preview-heading]')!;
+    const stage = root.querySelector<HTMLElement>('[data-sheet-preview]')!;
+    const playStage = root.querySelector<HTMLElement>('[data-play-stage]')!;
+    const playBoardEl = root.querySelector<HTMLElement>('[data-play-board]')!;
+    const playPadEl = root.querySelector<HTMLElement>('[data-play-pad]')!;
+    const playLabelEl = root.querySelector<HTMLElement>('[data-play-label]')!;
+    const playMsgEl = root.querySelector<HTMLElement>('[data-play-msg]')!;
+    const playUndoBtn = root.querySelector<HTMLButtonElement>('[data-play-undo]')!;
+    const playHintBtn = root.querySelector<HTMLButtonElement>('[data-play-hint]')!;
+    const playCheckBtn = root.querySelector<HTMLButtonElement>('[data-play-check]')!;
+    const playResetBtn = root.querySelector<HTMLButtonElement>('[data-play-reset]')!;
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-paper-tab]'));
+
+    let seed = 77;
+    let activeTab: 'sheet' | 'play' = 'sheet';
+    let playGivens: number[] = [];
+    let playSol: number[] = [];
+    let playBoard: number[] = [];
+    let playHistory: number[][] = [];
+    let playSelected = 0;
+    let playWrongs = new Set<number>();
+    let playKeyActive = false;
+
+    function getPreviewPuzzles() {
+      const d = diffSel.value;
+      if (d === 'Mixed') {
+        return [sampleSet.Easy[0], sampleSet.Medium[0], sampleSet.Hard[0], sampleSet.Expert[0], sampleSet.Easy[1], sampleSet.Medium[1]];
+      }
+      return sampleSet[d] || sampleSet.Medium;
+    }
+
+    function initPlaySample() {
+      const p = getPreviewPuzzles()[0];
+      playGivens = Array.from(p.puzzle as string, Number);
+      playSol = Array.from(p.solution as string, Number);
+      playBoard = [...playGivens];
+      playHistory = [];
+      playSelected = playGivens.findIndex((v) => v === 0);
+      playWrongs.clear();
+      playLabelEl.textContent = `Sample ${p.tier} Puzzle (${p.hardest})`;
+      playMsgEl.textContent = 'Click any empty square and enter 1–9 to sample this difficulty before printing.';
+      renderPlayBoard();
+    }
+
+    function renderPlayBoard(restoreFocus = false) {
+      const hadFocus = restoreFocus || (document.activeElement !== null && playBoardEl.contains(document.activeElement));
+      let html = '';
+      for (let i = 0; i < 81; i++) {
+        const r = Math.floor(i / 9);
+        const c = i % 9;
+        const isGiven = playGivens[i] > 0;
+        const v = playBoard[i];
+        const cls = ['sudoku-cell'];
+        if (i === playSelected) cls.push('is-selected');
+        if (playWrongs.has(i)) cls.push('is-conflict');
+        if (!isGiven && v > 0) cls.push('is-user');
+        const bR = c === 2 || c === 5 ? 'border-inline-end:2px solid #171717;' : '';
+        const bB = r === 2 || r === 5 ? 'border-block-end:2px solid #171717;' : '';
+        html += `<button type="button" class="${cls.join(' ')}" data-pc="${i}" style="font-size:clamp(0.85rem,2vw,1.1rem);${bR}${bB}" aria-label="Row ${r + 1} Column ${c + 1}">${v > 0 ? v : ''}</button>`;
+      }
+      playBoardEl.innerHTML = html;
+      if (hadFocus && activeTab === 'play') {
+        playBoardEl.querySelector<HTMLElement>(`[data-pc="${playSelected}"]`)?.focus({ preventScroll: true });
+      }
+    }
+
+    function applyPlayDigit(d: number) {
+      if (playGivens[playSelected] > 0) return;
+      playHistory.push([...playBoard]);
+      playWrongs.delete(playSelected);
+      playBoard[playSelected] = d;
+      renderPlayBoard();
+      if (!playBoard.includes(0) && playBoard.every((v, idx) => v === playSol[idx])) {
+        playMsgEl.innerHTML = '<strong style="color:var(--accent-green);">Sample solved!</strong> Download the full printable PDF pack on the left.';
+      }
+    }
+
+    function renderPreview() {
+      const per = isLarge ? 1 : (Number(perSel?.value || 4) as 1 | 2 | 4 | 6);
+      const count = Number(countSel.value);
+      const shown = Math.min(per, count);
+      const cols = per === 1 || per === 2 ? 1 : 2;
+      const list = getPreviewPuzzles();
+      const paperLabel = sizeSel.value === 'a4' ? 'A4 (210×297 mm)' : 'US Letter (8.5×11 in)';
+      const hintPages = offlineHintChk.checked ? Math.ceil(count / 4) : 0;
+      const ansPages = ansChk.checked ? Math.ceil(count / (isLarge ? 2 : 6)) : 0;
+      const totalPages = Math.ceil(count / per) + hintPages + ansPages;
+      metaEl.textContent = `${paperLabel} · ${isLarge ? '42pt Large Print' : `${per} per page`} · ${totalPages} pages total`;
+
+      const fontSz = per === 1 ? (isLarge ? '0.95rem' : '0.8rem') : per === 2 ? '0.62rem' : '0.46rem';
+      const maxBoard = per === 1 ? '18rem' : per === 2 ? '11.2rem' : per === 4 ? '10.2rem' : '7.6rem';
+
+      const boards = Array.from({ length: shown }, (_, i) => {
+        const p = list[i % list.length];
+        let cells = '';
+        for (let idx = 0; idx < 81; idx++) {
+          const r = Math.floor(idx / 9);
+          const c = idx % 9;
+          const v = p.puzzle[idx] === '0' ? '' : p.puzzle[idx];
+          cells += `<span class="${c === 2 || c === 5 ? 'br' : ''} ${r === 2 || r === 5 ? 'bb' : ''}" style="font-size:${fontSz};">${v}</span>`;
+        }
+        return `
+          <div style="inline-size: 100%; max-inline-size: ${maxBoard};">
+            <div style="font-size: 0.65rem; font-weight: 700; margin-bottom: 2px;">#${i + 1} · ${p.tier} (${p.hardest})</div>
+            <div class="paper-mini-board">${cells}</div>
+            ${qrChk.checked ? `<div style="font-size: 0.56rem; color: #6c675f; margin-top: 2px;">▦ Scan QR for spoiler-free hint</div>` : ''}
+          </div>`;
+      }).join('');
+
+      stage.style.paddingLeft = punchChk.checked ? '1.85rem' : '1.15rem';
+      stage.innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-family:var(--font-serif); font-weight:700;">
+            <span>${isLarge ? 'Large Print Sudoku' : 'Printable Sudoku'} — ${diffSel.value}</span>
+            <span style="font-family:var(--font-sans); font-weight:400; color:#6c675f;">Page 1 of ${Math.ceil(count / per)}</span>
+          </div>
+          ${hdrChk.checked ? `<div style="font-size:0.62rem; color:#6c675f; margin-top:4px;">Name: __________________ Date: ________ Time: _____</div>` : ''}
+        </div>
+        <div class="paper-grid-wrap" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">${boards}</div>
+        <div style="font-size:0.58rem; color:#6c675f; border-top:1px solid #e5e0d5; padding-top:4px;">
+          ${scaleChk.checked ? '├── 50 mm scale check (print at 100% Actual Size) ──┤' : 'MMGrid Sudoku · 100% Free Exact-Scale Vector PDF'}
+        </div>`;
+    }
+
+    [diffSel, perSel, countSel, sizeSel, ansChk, offlineHintChk, qrChk, hdrChk, punchChk, scaleChk].forEach((el) =>
+      el?.addEventListener('change', () => {
+        renderPreview();
+        if (el === diffSel) initPlaySample();
+      })
+    );
+
+    tabBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.paperTab as 'sheet' | 'play';
+        tabBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        const isPlay = activeTab === 'play';
+        stage.hidden = isPlay;
+        playStage.hidden = !isPlay;
+        headingEl.textContent = isPlay ? 'Interactive Difficulty Preview' : 'Live Sheet Preview (Page 1)';
+      })
+    );
+
+    playBoardEl.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pc]');
+      if (!b) return;
+      playSelected = Number(b.dataset.pc);
+      playKeyActive = true;
+      renderPlayBoard(true);
+    });
+    playPadEl.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pd]');
+      if (!b) return;
+      playKeyActive = true;
+      applyPlayDigit(Number(b.dataset.pd));
+    });
+    document.addEventListener('click', (e) => {
+      if (!playStage.contains(e.target as Node)) playKeyActive = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (activeTab !== 'play') return;
+      if (!playKeyActive && !(document.activeElement && playBoardEl.contains(document.activeElement))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+
+      if (e.key >= '1' && e.key <= '9') { applyPlayDigit(Number(e.key)); e.preventDefault(); }
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { applyPlayDigit(0); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { playSelected = (playSelected + 1) % 81; e.preventDefault(); renderPlayBoard(true); }
+      else if (e.key === 'ArrowLeft') { playSelected = (playSelected + 80) % 81; e.preventDefault(); renderPlayBoard(true); }
+      else if (e.key === 'ArrowDown') { playSelected = (playSelected + 9) % 81; e.preventDefault(); renderPlayBoard(true); }
+      else if (e.key === 'ArrowUp') { playSelected = (playSelected + 72) % 81; e.preventDefault(); renderPlayBoard(true); }
+    });
+    playCheckBtn.addEventListener('click', () => {
+      playWrongs.clear();
+      for (let i = 0; i < 81; i++) {
+        if (playBoard[i] > 0 && playBoard[i] !== playSol[i]) playWrongs.add(i);
+      }
+      playMsgEl.textContent =
+        playWrongs.size === 0
+          ? 'Looking sharp — zero mistakes so far.'
+          : `Found ${playWrongs.size} incorrect digit${playWrongs.size > 1 ? 's' : ''} (highlighted in red).`;
+      renderPlayBoard();
+    });
+    playUndoBtn.addEventListener('click', () => {
+      const prev = playHistory.pop();
+      if (!prev) return;
+      playBoard = prev;
+      playWrongs.clear();
+      renderPlayBoard();
+      playMsgEl.textContent = 'Reverted last move.';
+    });
+    playHintBtn.addEventListener('click', () => {
+      const target =
+        playGivens[playSelected] === 0 && playBoard[playSelected] !== playSol[playSelected]
+          ? playSelected
+          : playBoard.findIndex((v, idx) => v !== playSol[idx]);
+      if (target === -1) {
+        playMsgEl.textContent = 'Sample board is already complete!';
+        return;
+      }
+      playHistory.push([...playBoard]);
+      playSelected = target;
+      playBoard[target] = playSol[target];
+      playWrongs.delete(target);
+      renderPlayBoard();
+      playMsgEl.textContent = `Hint filled R${Math.floor(target / 9) + 1}C${(target % 9) + 1} = ${playSol[target]}.`;
+    });
+    playResetBtn.addEventListener('click', initPlaySample);
+
+    shufBtn.addEventListener('click', () => {
+      seed = Math.floor(Math.random() * 90000) + 100;
+      statusEl.textContent = `Fresh random set #${seed} ready — click Download for brand-new unique puzzles.`;
+    });
+
+    dlBtn.addEventListener('click', async () => {
+      dlBtn.disabled = true;
+      const prev = dlBtn.textContent;
+      dlBtn.textContent = 'Building vector PDF…';
+      try {
+        const [{ generatePaperSudokuPdf }, { triggerPdfDownload }] = await Promise.all([
+          import('../pdf/paperPrintable'),
+          import('../pdf/primitives'),
+        ]);
+        const res = await generatePaperSudokuPdf({
+          paper: sizeSel.value as PaperFormat,
+          difficulty: diffSel.value as DifficultyTier | 'Mixed',
+          count: Number(countSel.value),
+          perPage: isLarge ? 1 : (Number(perSel?.value || 4) as 1 | 2 | 4 | 6),
+          largePrint: isLarge,
+          includeAnswers: ansChk.checked,
+          includeOfflineHints: offlineHintChk.checked,
+          includeQrHints: qrChk.checked,
+          nameDateHeader: hdrChk.checked,
+          threeHolePunch: punchChk.checked,
+          scaleCheckBar: scaleChk.checked,
+          seed,
+        });
+        triggerPdfDownload(res.bytes, res.filename);
+        statusEl.innerHTML = `Downloaded <strong>${res.filename}</strong> (${res.pageCount} pages, ${(res.bytes.length / 1024).toFixed(0)} KB). Have an E-Ink tablet? <a href="/sudoku/eink">Build a free hyperlinked E-Ink book →</a>`;
+      } catch (err) {
+        statusEl.textContent = `Error: ${(err as Error).message}`;
+      } finally {
+        dlBtn.disabled = false;
+        dlBtn.textContent = prev;
+      }
+    });
+
+    renderPreview();
+    initPlaySample();
+  });
+</script>

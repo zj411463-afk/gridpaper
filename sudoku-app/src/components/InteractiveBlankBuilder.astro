@@ -1,0 +1,205 @@
+---
+---
+
+<div class="studio-split" data-blank-builder>
+  <form class="card" onsubmit="return false;">
+    <h2 style="font-size: 1.25rem; margin-block-end: 0.9rem;">Blank Sudoku Grid Builder</h2>
+
+    <div class="field">
+      <label class="field-label" for="blank-variant">Grid Size & Variant</label>
+      <select id="blank-variant">
+        <option value="9x9" selected>Classic 9×9 Grid (3×3 boxes)</option>
+        <option value="6x6">Mini 6×6 Grid (2×3 rectangular boxes)</option>
+        <option value="4x4">Kids 4×4 Grid (2×2 boxes)</option>
+        <option value="16x16">Giant 16×16 Hexadoku (4×4 boxes)</option>
+        <option value="samurai">Samurai Sudoku (5 overlapping 9×9 boards)</option>
+      </select>
+    </div>
+
+    <div class="field" data-perpage-wrap>
+      <label class="field-label" for="blank-perpage">Grids Per Sheet</label>
+      <select id="blank-perpage">
+        <option value="1" selected>1 Large Grid (maximum room for pencil marks)</option>
+        <option value="2">2 Grids per Page (copy & test two paths)</option>
+        <option value="4">4 Grids per Page (classroom & puzzle sets)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="blank-paper">Paper Format</label>
+      <select id="blank-paper">
+        <option value="letter" selected>US Letter (8.5 × 11 in)</option>
+        <option value="a4">A4 International (210 × 297 mm)</option>
+      </select>
+    </div>
+
+    <label class="check-row" data-pencil-wrap>
+      <input type="checkbox" id="blank-pencil" checked />
+      <span>Faint 1–9 corner pencil-mark helper micro-guides (9×9)</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="blank-header" checked />
+      <span>Include Title / Source & Date header</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="blank-punch" />
+      <span>3-hole binder punch left margin</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="blank-scale" checked />
+      <span>50 mm physical verification scale bar</span>
+    </label>
+
+    <button type="button" class="btn btn-primary mt-sm" style="inline-size: 100%;" data-download-blank>
+      Download Blank Grid PDF
+    </button>
+    <p class="text-sm text-muted mt-sm mb-0" data-blank-status aria-live="polite">
+      Crisp vector lines (2.0pt outer / 1.25pt box / 0.45pt cell) · Zero watermark.
+    </p>
+  </form>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; margin-block-end:0.75rem;">
+      <strong>Exact-Scale Blank Preview</strong>
+      <span class="text-sm text-muted" data-blank-meta>9×9 · 1 per page</span>
+    </div>
+    <div class="blank-stage" data-blank-stage></div>
+  </div>
+</div>
+
+<style>
+  .blank-stage {
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 8px 24px rgba(23, 23, 23, 0.08);
+    aspect-ratio: 8.5 / 11;
+    max-inline-size: 26rem;
+    margin-inline: auto;
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+</style>
+
+<script>
+  import type { PaperFormat } from '../pdf/primitives';
+
+  document.querySelectorAll<HTMLElement>('[data-blank-builder]').forEach((root) => {
+    const varSel = root.querySelector<HTMLSelectElement>('#blank-variant')!;
+    const perSel = root.querySelector<HTMLSelectElement>('#blank-perpage')!;
+    const perWrap = root.querySelector<HTMLElement>('[data-perpage-wrap]')!;
+    const paperSel = root.querySelector<HTMLSelectElement>('#blank-paper')!;
+    const pencilChk = root.querySelector<HTMLInputElement>('#blank-pencil')!;
+    const pencilWrap = root.querySelector<HTMLElement>('[data-pencil-wrap]')!;
+    const hdrChk = root.querySelector<HTMLInputElement>('#blank-header')!;
+    const punchChk = root.querySelector<HTMLInputElement>('#blank-punch')!;
+    const scaleChk = root.querySelector<HTMLInputElement>('#blank-scale')!;
+    const dlBtn = root.querySelector<HTMLButtonElement>('[data-download-blank]')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-blank-status]')!;
+    const metaEl = root.querySelector<HTMLElement>('[data-blank-meta]')!;
+    const stage = root.querySelector<HTMLElement>('[data-blank-stage]')!;
+
+    function drawSvgGrid(dim: number, guides: boolean) {
+      const bR = dim === 4 ? 2 : dim === 6 ? 2 : dim === 9 ? 3 : 4;
+      const bC = dim === 4 ? 2 : dim === 6 ? 3 : dim === 9 ? 3 : 4;
+      const s = 180;
+      const c = s / dim;
+      let lines = '';
+      for (let i = 1; i < dim; i++) {
+        lines += `<line x1="${i * c}" y1="0" x2="${i * c}" y2="${s}" stroke="${i % bC === 0 ? '#171717' : '#b8b1a3'}" stroke-width="${i % bC === 0 ? 1.8 : 0.6}"/>`;
+        lines += `<line x1="0" y1="${i * c}" x2="${s}" y2="${i * c}" stroke="${i % bR === 0 ? '#171717' : '#b8b1a3'}" stroke-width="${i % bR === 0 ? 1.8 : 0.6}"/>`;
+      }
+      let micro = '';
+      if (guides && dim === 9) {
+        for (let r = 0; r < 9; r++) {
+          for (let col = 0; col < 9; col++) {
+            micro += `<text x="${col * c + 2.5}" y="${r * c + 6}" font-size="3.6" fill="#a8a29e" font-family="sans-serif">123</text>`;
+            micro += `<text x="${col * c + 2.5}" y="${r * c + 12}" font-size="3.6" fill="#a8a29e" font-family="sans-serif">456</text>`;
+            micro += `<text x="${col * c + 2.5}" y="${r * c + 18}" font-size="3.6" fill="#a8a29e" font-family="sans-serif">789</text>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${s} ${s}" style="inline-size:100%;height:auto;"><rect width="${s}" height="${s}" fill="#fff" stroke="#171717" stroke-width="2.4"/>${lines}${micro}</svg>`;
+    }
+
+    function drawSamuraiSvg() {
+      const c = 8;
+      const sub = c * 9;
+      const offsets = [[0,0],[12,0],[0,12],[12,12],[6,6]];
+      const boxes = offsets.map(([ox, oy]) => {
+        const x = ox * c, y = oy * c;
+        let l = `<rect x="${x}" y="${y}" width="${sub}" height="${sub}" fill="#fff" stroke="#171717" stroke-width="1.6"/>`;
+        for (let i = 1; i < 9; i++) {
+          const bold = i % 3 === 0;
+          l += `<line x1="${x + i * c}" y1="${y}" x2="${x + i * c}" y2="${y + sub}" stroke="${bold ? '#171717' : '#c5bfb2'}" stroke-width="${bold ? 1.1 : 0.4}"/>`;
+          l += `<line x1="${x}" y1="${y + i * c}" x2="${x + sub}" y2="${y + i * c}" stroke="${bold ? '#171717' : '#c5bfb2'}" stroke-width="${bold ? 1.1 : 0.4}"/>`;
+        }
+        return l;
+      }).join('');
+      return `<svg viewBox="0 0 168 168" style="inline-size:100%;max-inline-size:18rem;margin:auto;">${boxes}</svg>`;
+    }
+
+    function render() {
+      const v = varSel.value;
+      const multiAllowed = v !== 'samurai' && v !== '16x16';
+      perWrap.style.display = multiAllowed ? '' : 'none';
+      pencilWrap.style.display = v === '9x9' || v === 'samurai' ? '' : 'none';
+      const per = multiAllowed ? Number(perSel.value) : 1;
+      metaEl.textContent = `${v.toUpperCase()} · ${per} per page · ${paperSel.value.toUpperCase()}`;
+
+      let body = '';
+      if (v === 'samurai') {
+        body = drawSamuraiSvg();
+      } else {
+        const dim = v === '4x4' ? 4 : v === '6x6' ? 6 : v === '16x16' ? 16 : 9;
+        const cols = per === 4 ? 2 : 1;
+        const maxW = per === 1 ? '18rem' : per === 2 ? '11rem' : '9.5rem';
+        const items = Array.from({ length: per }, () => `<div style="inline-size:100%;max-inline-size:${maxW};">${drawSvgGrid(dim, pencilChk.checked)}</div>`).join('');
+        body = `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:0.75rem;place-items:center;flex:1;margin-block:0.5rem;">${items}</div>`;
+      }
+
+      stage.style.paddingLeft = punchChk.checked ? '1.85rem' : '1.15rem';
+      stage.innerHTML = `
+        <div>
+          <div style="font-family:var(--font-serif);font-weight:700;font-size:0.78rem;">Blank ${v.toUpperCase()} Sudoku Grid Template</div>
+          ${hdrChk.checked ? `<div style="font-size:0.62rem;color:#6c675f;margin-top:3px;">Title / Source: _______________________ Date: _________</div>` : ''}
+        </div>
+        ${body}
+        <div style="font-size:0.58rem;color:#6c675f;border-top:1px solid #e5e0d5;padding-top:4px;">
+          ${scaleChk.checked ? '├── 50 mm scale check (print at 100% Actual Size) ──┤' : 'MMGrid Sudoku · Exact Vector Grid'}
+        </div>`;
+    }
+
+    [varSel, perSel, paperSel, pencilChk, hdrChk, punchChk, scaleChk].forEach((el) => el.addEventListener('change', render));
+
+    dlBtn.addEventListener('click', async () => {
+      dlBtn.disabled = true;
+      dlBtn.textContent = 'Generating vector PDF…';
+      try {
+        const [{ generateBlankSudokuGridPdf }, { triggerPdfDownload }] = await Promise.all([
+          import('../pdf/paperPrintable'),
+          import('../pdf/primitives'),
+        ]);
+        const res = await generateBlankSudokuGridPdf({
+          paper: paperSel.value as PaperFormat,
+          variant: varSel.value as '9x9' | '6x6' | '4x4' | '16x16' | 'samurai',
+          perPage: Number(perSel.value) as 1 | 2 | 4,
+          pencilMarkGuides: pencilChk.checked,
+          nameDateHeader: hdrChk.checked,
+          threeHolePunch: punchChk.checked,
+          scaleCheckBar: scaleChk.checked,
+        });
+        triggerPdfDownload(res.bytes, res.filename);
+        statusEl.textContent = `Downloaded ${res.filename} (${(res.bytes.length / 1024).toFixed(1)} KB).`;
+      } catch (err) {
+        statusEl.textContent = `Error: ${(err as Error).message}`;
+      } finally {
+        dlBtn.disabled = false;
+        dlBtn.textContent = 'Download Blank Grid PDF';
+      }
+    });
+
+    render();
+  });
+</script>

@@ -1,0 +1,94 @@
+---
+import InteractiveEinkBuilder from '../components/InteractiveEinkBuilder.astro';
+import { MMGRID_SIBLINGS } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Free Hyperlinked Sudoku PDF for Kindle Scribe"
+  description="Build free write-on hyperlinked Sudoku PDFs for Kindle Scribe 10.2″ & 11″ Colorsoft, with exact Send-to-Kindle setup for stylus and tap links."
+  canonicalPath="/sudoku/kindle-scribe"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'E-Ink Books', href: '/sudoku/eink' },
+    { name: 'Kindle Scribe', href: '/sudoku/kindle-scribe' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Kindle Scribe 10.2″ (157×210 mm) · 11″ &amp; Colorsoft (168×224 mm)</span>
+        <h1>Free Hyperlinked Sudoku PDF for Kindle Scribe</h1>
+        <p>
+          Designed specifically for the Kindle Scribe’s native write-on PDF engine. Pick your screen generation, select left- or right-handed pen toolbar clearance, test every link right in the simulator, and download up to 120 symmetric, unique-solution puzzles free.
+        </p>
+      </div>
+
+      <div class="callout callout-amber mt-sm" style="max-inline-size: 46rem;">
+        <strong>Critical Kindle Scribe Import Rule (Avoid the #1 Mistake):</strong> Always import this PDF through <strong>Amazon Send to Kindle</strong> (<code>amazon.com/sendtokindle</code> or the Kindle app) and choose <strong>Keep original PDF layout</strong>. Do <em>not</em> drag the file over a USB-C cable (Amazon blocks direct handwriting on USB-loaded PDFs), and do <em>not</em> convert it to Kindle/reflowable format (conversion destroys both the grid layout and clickable links).
+      </div>
+
+      <div class="mt-md">
+        <InteractiveEinkBuilder defaultDevice="kindle-scribe-10" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2>Step-by-Step: Getting Full Write-On + Hyperlinks on Kindle Scribe</h2>
+      <ol>
+        <li><strong>Choose your Scribe size above</strong>: pick <em>Kindle Scribe 10.2" (2022/2024)</em> for 157×210 mm or <em>Kindle Scribe 11" / Colorsoft</em> for 168×224 mm (with subtle color-coded answer keys).</li>
+        <li><strong>Open <code>amazon.com/sendtokindle</code></strong> on your computer or phone browser, sign in to your Amazon account, and drop your downloaded MMGrid Sudoku PDF into the uploader.</li>
+        <li><strong>Keep original layout</strong>: Leave formatting conversion turned off (default for web Send to Kindle). Within 1–2 minutes, the notebook appears in your Scribe Library.</li>
+        <li><strong>Use the finger tap for links, stylus for digits</strong>: On Kindle Scribe, tap navigation buttons (`Index`, `Checklist`, `Check Answer >`) with your finger or pen in link mode; write pencil marks in cell corners using the thin Pencil tool, and final answers with the Fountain Pen or Pen tool.</li>
+      </ol>
+
+      <h2>USB Transfer vs. Send to Kindle Comparison</h2>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="scribe-usb-cap">
+        <table class="data-table">
+          <caption id="scribe-usb-cap">Why Send to Kindle is required for interactive Sudoku PDFs</caption>
+          <thead>
+            <tr>
+              <th scope="col">Import Method</th>
+              <th scope="col">Direct Stylus Writing on Grid</th>
+              <th scope="col">Clickable Hyperlinks</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Send to Kindle (Keep PDF)</th>
+              <td>Yes — full native pen &amp; eraser</td>
+              <td>Yes — all tabs &amp; answer jumps work</td>
+              <td><strong>Recommended</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">USB-C Cable Copy</th>
+              <td>No — read-only PDF view</td>
+              <td>Yes</td>
+              <td>Avoid for puzzles</td>
+            </tr>
+            <tr>
+              <th scope="row">Email with subject “Convert”</th>
+              <td>No — breaks fixed grid geometry</td>
+              <td>Broken</td>
+              <td>Never use</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mmgrid-bridge">
+        <div>
+          <strong style="display:block; font-size:0.95rem;">Need Blank Kindle Scribe &amp; GoodNotes Templates Too?</strong>
+          <span class="text-sm text-muted">Download free ruled, dot-grid, and Cornell hyperlinked notebooks sized for Kindle Scribe on MMGrid.</span>
+        </div>
+        <div class="pill-group">
+          <a href={MMGRID_SIBLINGS.kindleScribeTemplates} class="btn btn-primary btn-sm">Kindle Scribe Templates →</a>
+          <a href={MMGRID_SIBLINGS.goodnotesTemplates} class="btn btn-sm">GoodNotes Templates</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

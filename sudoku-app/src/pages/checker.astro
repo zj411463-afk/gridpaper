@@ -1,0 +1,47 @@
+---
+import InteractiveSolver from '../components/InteractiveSolver.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Sudoku Uniqueness Checker & Difficulty Grader"
+  description="Verify whether any 4×4–16×16 or X-Sudoku grid has 0, 1, or multiple solutions, highlight diverging cells, and grade difficulty by human logic."
+  canonicalPath="/sudoku/checker"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Tools', href: '/sudoku/solver' },
+    { name: 'Uniqueness Checker & Grader', href: '/sudoku/checker' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Exact Solution Counter · Diff-Cell Highlighter · Human Technique Score</span>
+        <h1>Sudoku Uniqueness Checker &amp; Transparent Difficulty Grader</h1>
+        <p>
+          Ever suspected that a cheap paperback puzzle or a puzzle you designed yourself is broken or has two possible endings? Enter or paste your grid below to prove in milliseconds whether it has <strong>0 solutions</strong>, <strong>1 unique solution</strong>, or <strong>multiple solutions</strong> (highlighting the exact cells where competing solutions diverge), plus a complete breakdown of every human technique required.
+        </p>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveSolver mode="checker" defaultSize={9} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2>Why a Valid Sudoku Must Have Exactly One Solution (and ≥ 17 Clues)</h2>
+      <p>
+        In 2012, mathematician Gary McGuire and colleagues proved exhaustively that <strong>17 is the absolute minimum number of clues</strong> a classic 9×9 Sudoku can contain while still possessing a unique solution — any 16-clue board is mathematically guaranteed to admit at least two valid completions (or zero).
+      </p>
+      <p>
+        When a puzzle has multiple solutions, no chain of pure deductive logic can finish the remaining ambiguous squares — you are forced into an arbitrary 50/50 coin flip. Click <strong>Load Broken (Multi-Solution)</strong> above and press <em>Check Uniqueness</em> to see how MMGrid Sudoku pinpoints every ambiguous cell in yellow.
+      </p>
+      <p class="mb-0">
+        Curious how our difficulty grade avoids the common “clue-count trap”? Read our transparent <a href="/sudoku/how-we-make-puzzles">Puzzle Generation &amp; Grading Specification</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

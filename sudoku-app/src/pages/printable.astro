@@ -1,0 +1,309 @@
+---
+import InteractivePaperBuilder from '../components/InteractivePaperBuilder.astro';
+import StaticBoardSvg from '../components/StaticBoardSvg.astro';
+import { MMGRID_SIBLINGS } from '../config/site';
+import sampleCatalog from '../data/sampleCatalog.json';
+import { PUZZLE_BANK } from '../engine/bank';
+import { cellCoord, solveWithHumanLogic } from '../engine/humanSolver';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const printableFaqs = [
+  {
+    q: 'How do I print only the puzzles and leave the answers on my computer?',
+    a: 'Answer keys always start on a fresh page at the back of the PDF. In your printer dialog, select only the puzzle page range (for example, Pages 1–2) and keep the PDF open on your phone or laptop whenever you want to check solutions — or scan the optional corner QR code for a single-step hint without spoilers.',
+  },
+  {
+    q: 'Can I photocopy these sheets for a classroom, senior center, or library?',
+    a: 'Yes. All MMGrid Sudoku printable PDFs are 100% free for personal, classroom, library, and care-home reproduction with no attribution or watermarks. Teachers who want every student to receive a different board can use our Anti-Cheat Classroom Pack Generator.',
+  },
+  {
+    q: 'Do you have larger fonts for low-vision readers or smaller 4×4 / 6×6 grids for kids?',
+    a: 'Yes — visit our 42pt Large Print Seniors Studio (which also enlarges answer keys to 2 per page) or our Kids 4×4 & 6×6 Printable Studio.',
+  },
+];
+
+// Compute a real 3-step worked visual example at build time from a verified bank puzzle!
+const workedPuzzle = PUZZLE_BANK.classic9.Medium[0];
+const workedReport = solveWithHumanLogic(Array.from(workedPuzzle.puzzle, Number));
+const firstPlacement = workedReport.steps.find((s) => s.action === 'place')!;
+const firstIntermediate =
+  workedReport.steps.find((s) => s.rank >= 4) ?? workedReport.steps[Math.min(5, workedReport.steps.length - 1)];
+const formatStepText = (s: (typeof workedReport.steps)[number]) =>
+  s.action === 'place'
+    ? `${s.techniqueName}: place ${s.digit} at ${cellCoord(s.cell!)} (${s.regionLabel})`
+    : `${s.techniqueName}: eliminate ${s.eliminations?.map((e) => `${e.digit} from ${cellCoord(e.cell)}`).join(', ')}`;
+const openingSteps = workedReport.steps.slice(0, 8);
+const remainingSteps = workedReport.steps.slice(8);
+---
+
+<BaseLayout
+  title="Free Printable Sudoku PDFs (With Answers)"
+  description="Download free exact-scale printable Sudoku PDFs (Easy to Expert, 1–6 per page) on US Letter or A4, with separate answers and spoiler-free QR hints."
+  canonicalPath="/sudoku/printable"
+  pageType="tool"
+  faqs={printableFaqs}
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Printable Sudoku Studio', href: '/sudoku/printable' },
+  ]}
+>
+  <section class="section" id="generator">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Exact 72 pt/in Vector PDF · US Letter &amp; A4 · Zero Watermarks</span>
+        <h1>Free Printable Sudoku Puzzles (PDF With Answers)</h1>
+        <p>
+          Configure a crisp, ink-friendly printable Sudoku packet in seconds. Unlike web pages that rely on messy browser print dialogs, MMGrid Sudoku compiles a true vector PDF with ISO <code>/PrintScaling /None</code>, clear bold-vs-gray answer keys at the end, and optional corner QR codes so you can scan for a gentle nudge instead of spoiling the puzzle.
+        </p>
+        <nav class="jump-bar" aria-label="Jump to section">
+          <span class="jump-bar-label">Jump to:</span>
+          <a href="#generator">Custom Generator</a>
+          <a href="#ready-packs">8 Instant PDFs</a>
+          <a href="#layout-guide">Layout Matrix</a>
+          <a href="#walkthrough">Worked Example</a>
+          <a href="#history">History &amp; Math</a>
+          <a href="#print-faq">FAQ</a>
+        </nav>
+      </div>
+
+      <div class="mt-md">
+        <InteractivePaperBuilder defaultDifficulty="Medium" defaultPerPage={4} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Ready-Made 1-Click Static Packs Gallery -->
+  <section class="section-editorial" id="ready-packs" style="content-visibility: visible;">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Zero Configuration · Instant 1-Click PDF Packs</span>
+        <h2>Ready-to-Print Sudoku Packs (Download in One Click)</h2>
+        <p>
+          In a hurry before a flight or coffee break? Grab one of our 8 pre-compiled archival vector packets below — or browse dedicated guides by difficulty (<a href="/sudoku/printable/easy">Easy</a>, <a href="/sudoku/printable/medium">Medium</a>, <a href="/sudoku/printable/hard">Hard</a>, <a href="/sudoku/printable/expert">Expert</a>, and <a href="/sudoku/printable/4-per-page">4 Per Page</a>).
+        </p>
+      </div>
+
+      <div class="grid-2 mt-md">
+        {sampleCatalog.map((pack) => (
+          <div class="card" style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+            <div style="flex: 0 0 88px;">
+              <StaticBoardSvg
+                puzzle={pack.previewPuzzle}
+                title={`Preview of ${pack.tier} ${pack.layout} printable PDF`}
+                width={88}
+              />
+            </div>
+            <div style="flex:1; min-inline-size:12rem;">
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.3rem;">
+                <span class={`badge badge-${pack.tier.toLowerCase()}`}>{pack.tier}</span>
+                <span class="badge">{pack.puzzlesCount} puzzles · {pack.pages}p</span>
+                <span class="badge mono">{pack.sizeKb} KB</span>
+              </div>
+              <strong style="display:block; font-size:0.95rem;">{pack.layout}</strong>
+              <p class="text-sm text-muted" style="margin:0.15rem 0 0.55rem;">
+                Hardest step: {pack.hardest} · Separate answer key
+              </p>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <a href={pack.href} download class="btn btn-primary btn-sm">Download PDF</a>
+                <a href={`/sudoku/printable/${pack.tier.toLowerCase()}`} class="btn btn-sm">{pack.tier} Page →</a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Difficulty vs Layout Decision Table -->
+  <section class="section-editorial" id="layout-guide">
+    <div class="container">
+      <div class="prose">
+        <h2>Which Difficulty &amp; Puzzles-Per-Page Layout Should You Print?</h2>
+        <p>
+          Choosing the right grid size on paper depends on whether you need room inside each square for small pencil marks (candidates). Use this benchmark from our grading engine to pick your ideal layout:
+        </p>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="layout-matrix-cap">
+        <table class="data-table">
+          <caption id="layout-matrix-cap">MMGrid Sudoku difficulty tiers, required human logic, and recommended print layouts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Difficulty</th>
+              <th scope="col">Typical Givens</th>
+              <th scope="col">Hardest Logic Required</th>
+              <th scope="col">Pencil Marks Needed?</th>
+              <th scope="col">Best Print Layout</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="badge badge-easy">Easy</span></th>
+              <td class="mono">25–36</td>
+              <td>Full House, Naked &amp; Hidden Singles only</td>
+              <td>No — solvable with a pen by scanning</td>
+              <td>4 or 6 per page (or <a href="/sudoku/large-print">1 per page for seniors</a>)</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-medium">Medium</span></th>
+              <td class="mono">24–30</td>
+              <td>Pointing Pairs/Triples, Box-Line Reduction</td>
+              <td>Light corner marks (Snyder notation)</td>
+              <td>2 or 4 per page</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-hard">Hard</span></th>
+              <td class="mono">23–31</td>
+              <td>Naked/Hidden Pairs &amp; Subsets</td>
+              <td>Yes — pencil + eraser strongly recommended</td>
+              <td>1 or 2 per page for wide cells</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="badge badge-expert">Expert</span></th>
+              <td class="mono">24–30</td>
+              <td>Naked Triple, X-Wing, XY-Wing, Unique Rectangle</td>
+              <td>Full candidate notation required</td>
+              <td>1 per page (or <a href="/sudoku/eink">E-Ink tablet</a> for clean erasing)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Original Worked Visual Example from Actual Bank Puzzle -->
+  <section class="section-editorial" id="walkthrough">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Worked Example From Our Bank ({workedPuzzle.id})</span>
+        <h2>How a Real MMGrid Sudoku Medium Puzzle Unfolds Without Guessing</h2>
+        <p>
+          Every printable puzzle we generate is verified step by step before it ever reaches paper. Below is puzzle <code>{workedPuzzle.id}</code> ({workedPuzzle.clues} symmetric givens, graded <strong>{workedPuzzle.tier}</strong>, hardest step: <strong>{workedPuzzle.hardest}</strong>) showing its real opening deduction and key turning point:
+        </p>
+      </div>
+
+      <div class="grid-2 mt-md">
+        <div class="card">
+          <h3>Step 1: Opening Placement ({firstPlacement.techniqueName})</h3>
+          <div style="margin-block: 0.75rem;">
+            <StaticBoardSvg
+              puzzle={workedPuzzle.puzzle}
+              title={`Worked example ${workedPuzzle.id} step 1 highlighting ${cellCoord(firstPlacement.cell!)}`}
+              highlights={[
+                { cells: firstPlacement.regionCells, fill: '#f3efe6' },
+                { cells: [firstPlacement.cell!], fill: '#bbf7d0' },
+              ]}
+              placedCells={{ [firstPlacement.cell!]: { digit: String(firstPlacement.digit), color: '#15803d' } }}
+              width={270}
+            />
+          </div>
+          <p class="text-sm mb-0">{firstPlacement.level3Explanation}</p>
+        </div>
+
+        <div class="card">
+          <h3>Crux Move: {firstIntermediate.techniqueName}</h3>
+          <div style="margin-block: 0.75rem;">
+            <StaticBoardSvg
+              puzzle={workedPuzzle.puzzle}
+              title={`Worked example ${workedPuzzle.id} highlighting ${firstIntermediate.techniqueName}`}
+              highlights={[
+                { cells: firstIntermediate.regionCells, fill: '#eff4ff' },
+                { cells: firstIntermediate.focusCells, fill: '#fef08a' },
+              ]}
+              width={270}
+            />
+          </div>
+          <p class="text-sm">
+            Later in the solve, simple scanning stalls until you spot a <strong>{firstIntermediate.techniqueName}</strong> in <em>{firstIntermediate.regionLabel}</em>. Rather than guessing, you eliminate impossible candidates and unlock the rest of the grid cleanly.
+          </p>
+          <a href={`/sudoku/solver?id=${workedPuzzle.id}`} class="btn btn-sm">Walk Through {workedPuzzle.id} Step by Step →</a>
+        </div>
+      </div>
+
+      <!-- Expandable Full Zero-Guess Deduction Log (First 8 visible, rest expandable) -->
+      <div class="card mt-md">
+        <h3 style="margin-block-end: 0.45rem;">Complete Verified Deduction Log for {workedPuzzle.id} ({workedReport.steps.length} Pure Logical Steps)</h3>
+        <p class="text-sm text-muted">
+          Proof that zero guessing is required: here are the first 8 logical deductions in exact solving order, followed by the remaining {remainingSteps.length} steps if you want to audit the entire solve path.
+        </p>
+        <ol class="text-sm" style="display:grid; gap:0.35rem; margin-block-end:0.75rem;">
+          {openingSteps.map((s) => (
+            <li><strong>{s.techniqueName}</strong> — {formatStepText(s).replace(`${s.techniqueName}: `, '')}</li>
+          ))}
+        </ol>
+        <details style="border-top: 1px solid var(--border-hairline); padding-top: 0.65rem;">
+          <summary style="cursor:pointer; font-weight:600; font-size:0.9rem;">
+            Expand remaining steps (Step 9 – Step {workedReport.steps.length})
+          </summary>
+          <ol start={9} class="text-sm" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap:0.35rem 2rem; margin-block-start:0.65rem;">
+            {remainingSteps.map((s) => (
+              <li>{formatStepText(s)}</li>
+            ))}
+          </ol>
+        </details>
+      </div>
+
+      <div class="prose mt-md">
+        <h3>3 Paper-Solving Mistakes That Waste the Most Time</h3>
+        <ol>
+          <li><strong>Writing full candidates too early on Easy or Medium sheets:</strong> Filling every blank cell with 5–6 tiny numbers clogs the grid and hides obvious cross-hatching singles. Stick to light <em>Snyder corner marks</em> (jotting a digit only when it fits in exactly 2 squares inside a 3×3 box) until scanning genuinely stalls.</li>
+          <li><strong>Printing Hard/Expert boards at 6 per page:</strong> Cramped 10 mm cells make pencil erasures tear through thin printer paper and blur 3s into 8s. Use <strong>4 per page</strong> for Easy/Medium pen solving, and step up to <strong>1 or 2 per page</strong> whenever pairs or wings require candidate notes.</li>
+          <li><strong>Flipping straight to the Answer Key when stuck once:</strong> Peeking at a full solution grid accidentally spoils adjacent boxes in your peripheral vision. Check our <em>Offline Step-Order Hint</em> option (or scan the tiny corner QR code) to learn which cell or technique to inspect next while still earning the solve yourself.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Printing Tips + FAQ -->
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2>How to Print at Crisp 100% Actual Size</h2>
+      <p>
+        Many browsers default to <em>Fit to Printable Area</em>, shrinking grids by 5–7% and making thin lines look uneven. Every MMGrid Sudoku PDF embeds <code>/PrintScaling /None</code>; in Chrome, Edge, Adobe Reader, or macOS Preview, verify <strong>Scale: 100% / Actual Size</strong> and match US Letter vs. A4 to the paper loaded in your tray. Need step-by-step screenshots for Chrome, Preview, and Acrobat? Read our <a href={MMGRID_SIBLINGS.actualSizeGuide}>MMGrid Actual-Size Printing Guide →</a>
+      </p>
+
+      <div class="mmgrid-bridge">
+        <div>
+          <strong style="display:block; font-size:0.96rem;">Need Blank Graph Paper, Dot Grids, or Engineering Sheets Too?</strong>
+          <span class="text-sm text-muted">Explore 48 exact-scale vector paper templates built with the same 72 pt/in print engine on MMGrid.</span>
+        </div>
+        <div class="pill-group">
+          <a href={MMGRID_SIBLINGS.quarterInchGraphPaper} class="btn btn-sm">1/4″ Graph Paper →</a>
+          <a href={MMGRID_SIBLINGS.home} class="btn btn-primary btn-sm">All 48 MMGrid Templates</a>
+        </div>
+      </div>
+
+      <h2 id="history" class="mt-md">The History, Mathematics &amp; Cognitive Research Behind Sudoku</h2>
+      <p>
+        Modern Sudoku debuted in 1979 under the title <em>Number Place</em> in <em>Dell Pencil Puzzles &amp; Word Games</em>, created by retired American architect <strong>Howard Garns</strong>. In 1984, Japanese puzzle publisher <strong>Nikoli</strong> (led by Maki Kaji) introduced the puzzle to Japan under the name <em>Suji wa dokushin ni kagiru</em> — shortened to <strong>Sudoku</strong> (“single numbers”) — and established the two golden editorial standards MMGrid Sudoku still enforces today: <strong>180-degree rotational clue symmetry</strong> and <strong>pure deductive uniqueness</strong>.
+      </p>
+      <ul>
+        <li><strong>How many valid 9×9 Sudoku grids exist?</strong> In 2005, mathematicians <strong>Bertram Felgenhauer and Frazer Jarvis</strong> proved there are exactly <code>6,670,903,752,021,072,936,960</code> (6.67 × 10<sup>21</sup>) valid completed 9×9 Sudoku solutions — or 5,472,730,538 essentially distinct grids once symmetry-preserving relabelings and reflections are merged.</li>
+        <li><strong>The 17-clue mathematical minimum:</strong> In 2012, <strong>Gary McGuire, Bastian Tugemann, and Gilles Civario</strong> completed an exhaustive computer-assisted proof demonstrating that no 9×9 Sudoku with 16 or fewer starting clues can have a unique solution; 17 is the proven minimum.</li>
+        <li><strong>Cognitive engagement in older adults:</strong> A large-scale 2019 PROTECT cohort analysis led by <strong>Helen Brooker and Anne Corbett</strong> (University of Exeter &amp; King’s College London, published in the <em>International Journal of Geriatric Psychiatry</em> across 19,000+ adults aged 50–93) found that regular engagement with number puzzles such as Sudoku was positively associated with sharper grammatical reasoning, attention accuracy, and short-term working-memory scores.</li>
+      </ul>
+
+      <section class="accordion mt-md" aria-labelledby="print-faq">
+        <h2 id="print-faq">Printable Sudoku FAQ</h2>
+        <details>
+          <summary>How do I print only the puzzles and leave the answers on my computer?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Answer keys always start on a fresh page at the back of the PDF. In your printer dialog, simply select the puzzle page range (for example, Pages 1–2) and keep the downloaded PDF open on your phone or laptop whenever you want to check solutions — or use the optional corner QR code for a single-step hint without spoilers.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Can I photocopy these sheets for a classroom, senior center, or library?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Yes. All MMGrid Sudoku printable PDFs are 100% free for personal, classroom, library, and care-home reproduction with no attribution or watermarks. If you are a teacher who wants every pupil to receive a different puzzle so neighbors cannot copy, use our <a href="/sudoku/teacher-worksheets">Anti-Cheat Classroom Pack Generator</a>.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Do you have larger fonts for low-vision readers or smaller 4×4 / 6×6 grids for kids?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Yes — visit our dedicated <a href="/sudoku/large-print">42pt Large Print Seniors Studio</a> (which also enlarges the answer keys to 2 per page!) or our <a href="/sudoku/kids">Kids 4×4 &amp; 6×6 Printable Studio</a>.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

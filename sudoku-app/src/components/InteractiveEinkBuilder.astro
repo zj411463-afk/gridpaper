@@ -1,0 +1,503 @@
+---
+import { EINK_BRAND_ORDER, EINK_DEVICES } from '../config/site';
+import { PUZZLE_BANK } from '../engine/bank';
+import { computeStepOrderMap } from '../engine/humanSolver';
+
+interface Props {
+  defaultDevice?: string;
+  compact?: boolean;
+}
+
+const { defaultDevice = 'remarkable2', compact = false } = Astro.props;
+const withHints = <T extends { puzzle: string }>(arr: T[]) =>
+  arr.map((p) => ({ ...p, stepOrder: computeStepOrderMap(p.puzzle) }));
+
+const previewPuzzles = {
+  Easy: withHints(PUZZLE_BANK.classic9.Easy.slice(0, 4)),
+  Medium: withHints(PUZZLE_BANK.classic9.Medium.slice(0, 4)),
+  Hard: withHints(PUZZLE_BANK.classic9.Hard.slice(0, 4)),
+  Expert: withHints(PUZZLE_BANK.classic9.Expert.slice(0, 4)),
+};
+
+const groupedDevices = EINK_BRAND_ORDER.map((brand) => ({
+  brand,
+  models: EINK_DEVICES.filter((d) => d.brand === brand),
+}));
+---
+
+<div class="studio-split eink-builder" data-eink-builder data-default-device={defaultDevice}>
+  <form class="card builder-controls" onsubmit="return false;">
+    <h2 style="font-size: 1.25rem; margin-block-end: 0.9rem;">Configure Your Free E-Ink Book</h2>
+
+    <div class="field">
+      <label class="field-label" for="eink-device">Target E-Ink Tablet (7 Brands · 21 Exact Sizes)</label>
+      <select id="eink-device" name="deviceId">
+        {groupedDevices.map((group) => (
+          <optgroup label={group.brand}>
+            {group.models.map((d) => (
+              <option value={d.id} selected={d.id === defaultDevice}>
+                {d.name} ({d.widthMm}×{d.heightMm} mm)
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Handedness (Toolbar Safe Margin)</span>
+      <div class="pill-group" role="group" aria-label="Handedness">
+        <button type="button" class="pill-btn" data-hand="right" aria-pressed="true">Right-Handed</button>
+        <button type="button" class="pill-btn" data-hand="left" aria-pressed="false">Left-Handed</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="eink-difficulty">Difficulty</label>
+      <select id="eink-difficulty" name="difficulty">
+        <option value="Mixed" selected>Mixed Ladder (Easy → Expert)</option>
+        <option value="Easy">Easy (Singles only)</option>
+        <option value="Medium">Medium (Pointing & Pairs)</option>
+        <option value="Hard">Hard (Subsets & Pairs)</option>
+        <option value="Expert">Expert (X-Wing / XY-Wing / UR)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="eink-count">Puzzle Count (100% Free)</label>
+      <select id="eink-count" name="count">
+        <option value="12">12 Puzzles (~20 pages · Quick Try)</option>
+        <option value="24" selected>24 Puzzles (~35 pages · Weekly Folio)</option>
+        <option value="48">48 Puzzles (~66 pages · Monthly Book)</option>
+        <option value="80">80 Puzzles (~107 pages · ~710 KB)</option>
+        <option value="120">120 Puzzles (~159 pages · Full Season)</option>
+      </select>
+    </div>
+
+    {!compact && (
+      <>
+        <div class="field">
+          <label class="field-label" for="eink-title">Custom Cover Title (Optional)</label>
+          <input id="eink-title" type="text" maxlength="40" value="Sudoku Logic Folio" placeholder="e.g. Winter Logic Folio" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="eink-owner">Owner Name on Cover (Optional)</label>
+          <input id="eink-owner" type="text" maxlength="32" placeholder="e.g. Alex Chen" />
+        </div>
+      </>
+    )}
+
+    <label class="check-row">
+      <input type="checkbox" id="eink-offline-hints" checked />
+      <span>Include Offline Step-Order Hint pages (1–25 solve order, zero spoilers)</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="eink-qr" checked />
+      <span>Include corner QR code for 3-level spoiler-free hints</span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" id="eink-soft" />
+      <span>Soft graphite grid lines (gentler on bright screens)</span>
+    </label>
+
+    <div style="display: grid; gap: 0.55rem; margin-block-start: 1rem;">
+      <button type="button" class="btn btn-accent" data-download-eink>
+        Download Free Hyperlinked PDF
+      </button>
+      <button type="button" class="btn btn-sm" data-shuffle-eink>
+        Shuffle Fresh Puzzle Set
+      </button>
+    </div>
+    <p class="text-sm text-muted mt-sm mb-0" data-eink-status aria-live="polite">
+      Vector PDF built privately in your browser · Zero watermarks · No account required.
+    </p>
+  </form>
+
+  <!-- Live Interactive Clickable E-Ink Simulator -->
+  <div class="card eink-preview-shell">
+    <div class="eink-sim-bar">
+      <div>
+        <strong style="font-size: 0.92rem;">Interactive Live Preview</strong>
+        <span class="text-sm text-muted" data-device-meta style="display: block;">reMarkable 2 · 157×210 mm · Right-hand toolbar safe</span>
+      </div>
+      <div class="pill-group" role="group" aria-label="Jump simulator page">
+        <button type="button" class="pill-btn" data-sim-view="cover" aria-pressed="true">Cover</button>
+        <button type="button" class="pill-btn" data-sim-view="index" aria-pressed="false">Index</button>
+        <button type="button" class="pill-btn" data-sim-view="checklist" aria-pressed="false">Checklist</button>
+        <button type="button" class="pill-btn" data-sim-view="puzzle" aria-pressed="false">Puzzle</button>
+        <button type="button" class="pill-btn" data-sim-view="hint" aria-pressed="false">Hint</button>
+        <button type="button" class="pill-btn" data-sim-view="answer" aria-pressed="false">Answer</button>
+      </div>
+    </div>
+
+    <p class="text-sm text-muted" style="margin-block: 0.4rem 0.85rem;">
+      Test the exact hyperlink flow right here — click any button inside the tablet screen below before downloading.
+    </p>
+
+    <div class="tablet-bezel" data-bezel>
+      <div class="tablet-screen" data-screen data-hand-mode="right">
+        <div class="toolbar-zone" aria-hidden="true"><span>Toolbar<br/>safe</span></div>
+        <div class="screen-body" data-screen-body></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="eink-devices-json" set:html={JSON.stringify(EINK_DEVICES)} />
+<script type="application/json" id="eink-preview-json" set:html={JSON.stringify(previewPuzzles)} />
+
+<style>
+  .eink-sim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .tablet-bezel {
+    background: #2b2b2e;
+    border-radius: 16px;
+    padding: 14px 14px 20px;
+    max-inline-size: 27rem;
+    margin-inline: auto;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  }
+  .tablet-screen {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    background: var(--bg-eink);
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 2.1rem minmax(0, 1fr);
+    overflow: hidden;
+    color: #171717;
+    font-family: var(--font-sans);
+  }
+  .tablet-screen[data-hand-mode="left"] {
+    grid-template-columns: minmax(0, 1fr) 2.1rem;
+  }
+  .tablet-screen[data-hand-mode="left"] .toolbar-zone {
+    order: 2;
+    border-inline-end: 0;
+    border-inline-start: 1px dashed #b9b5aa;
+  }
+  .toolbar-zone {
+    background: #e2e0d7;
+    border-inline-end: 1px dashed #b9b5aa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #716d64;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .screen-body {
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-inline-size: 0;
+    font-size: 0.78rem;
+  }
+  :global(.eink-nav-row) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  :global(.eink-btn) {
+    border: 1px solid #8f8a7f;
+    background: #f5f4ee;
+    color: #171717;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.35rem 0.25rem;
+    border-radius: 3px;
+    cursor: pointer;
+    text-align: center;
+  }
+  :global(.eink-btn:hover) {
+    background: #dfddd3;
+  }
+  :global(.eink-btn.primary) {
+    background: #171717;
+    color: #fff;
+    border-color: #171717;
+  }
+  :global(.eink-mini-grid) {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    background: #fff;
+    border: 2px solid #171717;
+    aspect-ratio: 1 / 1;
+    inline-size: 100%;
+    max-inline-size: 17.5rem;
+    margin-inline: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.eink-mini-cell) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.5px solid #c5c1b6;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  :global(.eink-mini-cell.bx-r) { border-inline-end: 1.5px solid #171717; }
+  :global(.eink-mini-cell.bx-b) { border-block-end: 1.5px solid #171717; }
+  :global(.eink-mini-cell.solved-d) { color: #1d4ed8; font-weight: 500; }
+  :global(.eink-mini-cell.hint-step) { background: #fef3c7; color: #92400e; font-size: 0.58rem; font-weight: 700; }
+  :global(.eink-mini-cell.hint-first) { background: #dbeafe; color: #1d4ed8; font-size: 0.62rem; font-weight: 800; }
+</style>
+
+<script>
+  import type { EinkDeviceSpec } from '../config/site';
+  import type { DifficultyTier } from '../engine/humanSolver';
+
+  const devices: EinkDeviceSpec[] = JSON.parse(document.getElementById('eink-devices-json')?.textContent || '[]');
+  const previewBank = JSON.parse(document.getElementById('eink-preview-json')?.textContent || '{}');
+
+  document.querySelectorAll<HTMLElement>('[data-eink-builder]').forEach((root) => {
+    const deviceSel = root.querySelector<HTMLSelectElement>('#eink-device')!;
+    const diffSel = root.querySelector<HTMLSelectElement>('#eink-difficulty')!;
+    const countSel = root.querySelector<HTMLSelectElement>('#eink-count')!;
+    const titleInput = root.querySelector<HTMLInputElement>('#eink-title');
+    const ownerInput = root.querySelector<HTMLInputElement>('#eink-owner');
+    const offlineHintCheck = root.querySelector<HTMLInputElement>('#eink-offline-hints')!;
+    const qrCheck = root.querySelector<HTMLInputElement>('#eink-qr')!;
+    const softCheck = root.querySelector<HTMLInputElement>('#eink-soft')!;
+    const dlBtn = root.querySelector<HTMLButtonElement>('[data-download-eink]')!;
+    const shuffleBtn = root.querySelector<HTMLButtonElement>('[data-shuffle-eink]')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-eink-status]')!;
+    const metaEl = root.querySelector<HTMLElement>('[data-device-meta]')!;
+    const screenEl = root.querySelector<HTMLElement>('[data-screen]')!;
+    const bodyEl = root.querySelector<HTMLElement>('[data-screen-body]')!;
+    const handBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hand]'));
+    const viewBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sim-view]'));
+
+    let handedness: 'right' | 'left' = 'right';
+    let currentView: 'cover' | 'index' | 'checklist' | 'puzzle' | 'hint' | 'answer' = 'cover';
+    let puzzleIdx = 0;
+    let seed = 2026;
+
+    function currentSampleList() {
+      const diff = diffSel.value;
+      if (diff === 'Mixed') {
+        return [previewBank.Easy[0], previewBank.Medium[0], previewBank.Hard[0], previewBank.Expert[0]];
+      }
+      return previewBank[diff] || previewBank.Medium;
+    }
+
+    function renderGridHtml(puzzleStr: string, solutionStr?: string, stepOrder?: Record<string, number>) {
+      let html = '<div class="eink-mini-grid">';
+      for (let i = 0; i < 81; i++) {
+        const r = Math.floor(i / 9);
+        const c = i % 9;
+        const g = puzzleStr[i];
+        const s = solutionStr ? solutionStr[i] : '0';
+        const isGiven = g !== '0';
+        const stepNum = stepOrder ? stepOrder[String(i)] : undefined;
+        let val = isGiven ? g : solutionStr ? s : '';
+        let extra = '';
+        if (!isGiven && !solutionStr && stepNum && stepNum <= 25) {
+          val = String(stepNum);
+          extra = stepNum <= 3 ? 'hint-first' : 'hint-step';
+        }
+        const cls = [
+          'eink-mini-cell',
+          (c === 2 || c === 5) ? 'bx-r' : '',
+          (r === 2 || r === 5) ? 'bx-b' : '',
+          !isGiven && solutionStr ? 'solved-d' : '',
+          extra,
+        ].join(' ');
+        html += `<span class="${cls}">${val}</span>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function setView(v: typeof currentView) {
+      currentView = v;
+      viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.simView === v)));
+      renderSim();
+    }
+
+    function renderSim() {
+      const dev = devices.find((d) => d.id === deviceSel.value) || devices[0];
+      const count = Number(countSel.value);
+      const list = currentSampleList();
+      const activePuzzle = list[puzzleIdx % list.length];
+      const coverTitle = (titleInput?.value.trim() || 'Sudoku Logic Folio').replace(/</g, '&lt;');
+
+      screenEl.setAttribute('data-hand-mode', handedness);
+      metaEl.textContent = `${dev.name} · ${dev.widthMm}×${dev.heightMm} mm · ${handedness}-hand toolbar safe`;
+
+      if (currentView === 'cover') {
+        bodyEl.innerHTML = `
+          <div style="border: 1.5px solid #171717; padding: 0.75rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="font-size: 0.6rem; letter-spacing: 0.08em; font-weight: 700; color: #57534e;">MMGRID SUDOKU · HYPERLINKED E-INK</div>
+              <div style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; margin-top: 0.3rem;">${coverTitle}</div>
+              <div style="font-size: 0.7rem; color: #57534e; margin-top: 0.2rem;">${count} Pure-Logic Puzzles · ${diffSel.value} · 180° Symmetric</div>
+            </div>
+            <div style="max-width: 9.5rem; margin: 0.5rem auto;">${renderGridHtml(list[0].puzzle)}</div>
+            <div style="display: grid; gap: 6px;">
+              <button type="button" class="eink-btn primary" data-go="puzzle">Open Puzzle #1 &gt;</button>
+              <button type="button" class="eink-btn" data-go="index">Contents & Checklist Index</button>
+            </div>
+          </div>`;
+      } else if (currentView === 'index') {
+        bodyEl.innerHTML = `
+          <div>
+            <div style="font-family: var(--font-serif); font-size: 1.1rem; font-weight: 700;">Contents & Quick Jump</div>
+            <p style="font-size: 0.68rem; color: #57534e; margin: 0.2rem 0 0.65rem;">Tap any block to jump instantly in your E-Ink PDF reader.</p>
+            <div style="display: grid; gap: 6px;">
+              <button type="button" class="eink-btn" data-go="checklist">Checklist: Puzzles #001 – #${String(Math.min(20, count)).padStart(3, '0')}</button>
+              ${count > 20 ? `<button type="button" class="eink-btn" data-go="checklist">Checklist: Puzzles #021 – #${String(Math.min(40, count)).padStart(3, '0')}</button>` : ''}
+              ${offlineHintCheck.checked ? `<button type="button" class="eink-btn" data-go="hint">Offline Step-Order Hints (${Math.ceil(count / 4)} pages) &gt;</button>` : ''}
+              <button type="button" class="eink-btn primary" data-go="answer">Answer Keys (${Math.ceil(count / 4)} pages) &gt;</button>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <button type="button" class="eink-btn" data-go="cover">&lt; Cover</button>
+            <button type="button" class="eink-btn" data-go="puzzle">Jump to #1</button>
+          </div>`;
+      } else if (currentView === 'checklist') {
+        bodyEl.innerHTML = `
+          <div>
+            <div class="eink-nav-row" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 0.55rem;">
+              <button type="button" class="eink-btn" data-go="index">Index</button>
+              <button type="button" class="eink-btn" data-go="cover">Cover</button>
+              <button type="button" class="eink-btn" data-go="answer">Answers &gt;</button>
+            </div>
+            <div style="font-family: var(--font-serif); font-size: 0.98rem; font-weight: 700; margin-bottom: 0.45rem;">Puzzle Checklist (Tap any row)</div>
+            <div style="display: grid; gap: 5px;">
+              ${list.map((p: { tier: string; clues: number; hardest: string }, idx: number) => `
+                <button type="button" class="eink-btn" style="text-align: left; display: flex; justify-content: space-between; padding: 0.42rem 0.5rem;" data-pick-puzzle="${idx}">
+                  <span>☐ <strong>#${String(idx + 1).padStart(3, '0')}</strong> · ${p.tier}</span>
+                  <span style="font-weight: 400; color: #57534e;">${p.hardest}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div style="font-size: 0.66rem; color: #57534e;">Tick squares stay free for stylus ink; tap right side to jump.</div>`;
+      } else if (currentView === 'puzzle') {
+        bodyEl.innerHTML = `
+          <div class="eink-nav-row">
+            <button type="button" class="eink-btn" data-go="index">Index</button>
+            <button type="button" class="eink-btn" data-go="checklist">List</button>
+            <button type="button" class="eink-btn" data-step="-1">&lt; Prev</button>
+            <button type="button" class="eink-btn" data-step="1">Next &gt;</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin: 0.35rem 0;">
+            <strong style="font-family: var(--font-serif); font-size: 0.88rem;">Puzzle #${String(puzzleIdx + 1).padStart(3, '0')} · ${activePuzzle.tier}</strong>
+            <span style="font-size: 0.64rem; color: #57534e;">${activePuzzle.hardest}</span>
+          </div>
+          ${renderGridHtml(activePuzzle.puzzle)}
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 0.45rem;">
+            <span style="font-size: 0.6rem; color: #57534e;">${qrCheck.checked ? '▦ QR: 3-level' : `ID: ${activePuzzle.id}`}</span>
+            <div style="display: flex; gap: 4px;">
+              ${offlineHintCheck.checked ? `<button type="button" class="eink-btn" style="padding: 0.34rem 0.48rem;" data-go="hint">Hint Order</button>` : ''}
+              <button type="button" class="eink-btn primary" style="padding: 0.34rem 0.55rem;" data-go="answer">Answer &gt;</button>
+            </div>
+          </div>`;
+      } else if (currentView === 'hint') {
+        bodyEl.innerHTML = `
+          <div class="eink-nav-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button type="button" class="eink-btn" data-go="index">Index</button>
+            <button type="button" class="eink-btn" data-go="puzzle">&lt; Puzzle #${String(puzzleIdx + 1).padStart(3, '0')}</button>
+            <button type="button" class="eink-btn" data-go="answer">Answer &gt;</button>
+          </div>
+          <div style="margin: 0.3rem 0;">
+            <strong style="font-family: var(--font-serif); font-size: 0.86rem;">Offline Step-Order Hint (#${String(puzzleIdx + 1).padStart(3, '0')})</strong>
+            <span style="display: block; font-size: 0.62rem; color: #57534e;">Numbers 1–25 show which cell to solve next — zero digit spoilers!</span>
+          </div>
+          ${renderGridHtml(activePuzzle.puzzle, undefined, activePuzzle.stepOrder)}
+          <div style="font-size: 0.6rem; color: #57534e; margin-top: 0.35rem;">Works 100% offline on flights · Blue cells = first 3 logical openings.</div>`;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="eink-nav-row" style="grid-template-columns: repeat(3, 1fr);">
+            <button type="button" class="eink-btn" data-go="index">Index</button>
+            <button type="button" class="eink-btn" data-go="checklist">List</button>
+            <button type="button" class="eink-btn" data-go="puzzle">Puzzle</button>
+          </div>
+          <div style="margin: 0.35rem 0;">
+            <strong style="font-family: var(--font-serif); font-size: 0.88rem;">Answer Key (#${String(puzzleIdx + 1).padStart(3, '0')})</strong>
+            <span style="display: block; font-size: 0.64rem; color: #57534e;">Bold = givens · Blue/gray = solution</span>
+          </div>
+          <button type="button" class="eink-btn" style="margin-bottom: 0.35rem;" data-go="puzzle">&lt; Back to Puzzle #${String(puzzleIdx + 1).padStart(3, '0')}</button>
+          ${renderGridHtml(activePuzzle.puzzle, activePuzzle.solution)}`;
+      }
+    }
+
+    bodyEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-pick-puzzle],[data-step]');
+      if (!btn) return;
+      if (btn.dataset.go) {
+        setView(btn.dataset.go as typeof currentView);
+      } else if (btn.dataset.pickPuzzle !== undefined) {
+        puzzleIdx = Number(btn.dataset.pickPuzzle);
+        setView('puzzle');
+      } else if (btn.dataset.step) {
+        const list = currentSampleList();
+        puzzleIdx = (puzzleIdx + Number(btn.dataset.step) + list.length) % list.length;
+        renderSim();
+      }
+    });
+
+    handBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        handedness = b.dataset.hand as 'right' | 'left';
+        handBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        renderSim();
+      })
+    );
+    viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.simView as typeof currentView)));
+    [deviceSel, diffSel, countSel, titleInput, ownerInput, offlineHintCheck, qrCheck, softCheck].forEach((el) =>
+      el?.addEventListener('input', renderSim)
+    );
+
+    shuffleBtn.addEventListener('click', () => {
+      seed = Math.floor(Math.random() * 90000) + 1000;
+      puzzleIdx = (puzzleIdx + 1) % currentSampleList().length;
+      statusEl.textContent = `Fresh puzzle seed #${seed} loaded — click Download to build a brand-new set.`;
+      renderSim();
+    });
+
+    dlBtn.addEventListener('click', async () => {
+      dlBtn.disabled = true;
+      const origLabel = dlBtn.textContent;
+      dlBtn.textContent = 'Building vector hyperlinked PDF…';
+      statusEl.textContent = 'Generating exact-scale vector grids & native PDF link annotations…';
+      try {
+        const [{ generateEinkSudokuBook }, { triggerPdfDownload }] = await Promise.all([
+          import('../pdf/einkBook'),
+          import('../pdf/primitives'),
+        ]);
+        const res = await generateEinkSudokuBook({
+          deviceId: deviceSel.value,
+          handedness,
+          difficulty: diffSel.value as DifficultyTier | 'Mixed',
+          count: Number(countSel.value),
+          title: titleInput?.value,
+          ownerName: ownerInput?.value,
+          includeOfflineHints: offlineHintCheck.checked,
+          includeQrHints: qrCheck.checked,
+          softLines: softCheck.checked,
+          seed,
+        });
+        triggerPdfDownload(res.bytes, res.filename);
+        statusEl.textContent = `Downloaded ${res.filename} (${res.pageCount} pages, ${res.linkCount} clickable links, ${res.outlineCount} sidebar bookmarks, ${(res.bytes.length / 1024).toFixed(0)} KB).`;
+      } catch (err) {
+        statusEl.textContent = `Could not generate PDF: ${(err as Error).message}`;
+      } finally {
+        dlBtn.disabled = false;
+        dlBtn.textContent = origLabel;
+      }
+    });
+
+    renderSim();
+  });
+</script>

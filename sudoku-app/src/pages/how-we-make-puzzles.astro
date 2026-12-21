@@ -1,0 +1,240 @@
+---
+import StaticBoardSvg from '../components/StaticBoardSvg.astro';
+import { PUZZLE_BANK } from '../engine/bank';
+import { getCuratedDailyPools } from '../engine/dailyCurated';
+import { solveWithHumanLogic, TECHNIQUES } from '../engine/humanSolver';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const dailyPools = getCuratedDailyPools();
+
+const symPuzzle = PUZZLE_BANK.classic9.Hard[0];
+const givenIndices: number[] = [];
+const centerHighlight: number[] = [40];
+for (let i = 0; i < 81; i++) {
+  if (symPuzzle.puzzle[i] !== '0' && i !== 40) givenIndices.push(i);
+}
+const orderedTechs = Object.values(TECHNIQUES).sort((a, b) => a.rank - b.rank);
+
+const bankStats = [
+  { label: 'Classic 9×9 — Easy', badge: 'badge-easy', list: PUZZLE_BANK.classic9.Easy, sym: '100% 180° Symmetric', is9: true },
+  { label: 'Classic 9×9 — Medium', badge: 'badge-medium', list: PUZZLE_BANK.classic9.Medium, sym: '100% 180° Symmetric', is9: true },
+  { label: 'Classic 9×9 — Hard', badge: 'badge-hard', list: PUZZLE_BANK.classic9.Hard, sym: '100% 180° Symmetric', is9: true },
+  { label: 'Classic 9×9 — Expert', badge: 'badge-expert', list: PUZZLE_BANK.classic9.Expert, sym: '100% 180° Symmetric', is9: true },
+  { label: 'Junior 6×6 (2×3 boxes)', badge: '', list: PUZZLE_BANK.mini6, sym: 'Unique-Solution Verified', is9: false },
+  { label: 'Starter 4×4 (Ages 4–7)', badge: '', list: PUZZLE_BANK.kids4, sym: 'Unique-Solution Verified', is9: false },
+].map((row) => {
+  const clues = row.list.map((p) => p.clues);
+  const minC = Math.min(...clues);
+  const maxC = Math.max(...clues);
+  const avgC = (clues.reduce((a, b) => a + b, 0) / clues.length).toFixed(1);
+  let avgSteps = '—';
+  let avgFlow = '—';
+  if (row.is9) {
+    const reports = row.list.map((p) => solveWithHumanLogic(Array.from(p.puzzle, Number)));
+    avgSteps = (reports.reduce((a, r) => a + r.steps.length, 0) / reports.length).toFixed(1);
+    avgFlow = (reports.reduce((a, r) => a + r.avgOpenings, 0) / reports.length).toFixed(1);
+  }
+  const uniqueHardest = Array.from(new Set(row.list.map((p) => p.hardest))).slice(0, 3).join(', ');
+  return { ...row, count: row.list.length, minC, maxC, avgC, avgSteps, avgFlow, uniqueHardest };
+});
+---
+
+<BaseLayout
+  title="How We Make & Grade Sudoku Puzzles"
+  description="Transparent MMGrid Sudoku puzzle craft: 180° rotational symmetry, exact unique-solution proofs, live 212-board bank stats, and 12-technique grading."
+  canonicalPath="/sudoku/how-we-make-puzzles"
+  pageType="article"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'How We Make Puzzles', href: '/sudoku/how-we-make-puzzles' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Editorial &amp; Engineering Standard</span>
+        <h1>How We Make, Verify, and Grade Every Puzzle</h1>
+        <p style="font-size: 1.06rem;">
+          Most free Sudoku sites treat puzzle generation as an afterthought — randomly removing digits until an arbitrary clue count is reached and labeling the result “Hard.” This page documents the exact mathematical, logical, and typographic standards behind every MMGrid Sudoku board and PDF.
+        </p>
+        <nav class="jump-bar" aria-label="Jump to section">
+          <span class="jump-bar-label">Jump to:</span>
+          <a href="#symmetry">180° Symmetry</a>
+          <a href="#grading-ladder">12-Step Ladder</a>
+          <a href="#bank-stats">Live Bank Stats</a>
+          <a href="#daily-curation">Daily Quality Gate</a>
+          <a href="#vector-pdf">Vector Print Spec</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- 180° Rotational Symmetry Visual -->
+  <section class="section-editorial" id="symmetry" style="content-visibility: visible;">
+    <div class="container">
+      <div class="grid-2" style="align-items: center;">
+        <div class="prose">
+          <h2>1. Strict 180° Rotational Symmetry</h2>
+          <p>
+            Classic published puzzles — from Japanese <em>Nikoli</em> books to daily newspaper editions — follow a strict visual discipline: whenever cell <code>(r, c)</code> carries a starting clue, its opposite square across the center <code>(8 − r, 8 − c)</code> also carries a starting clue.
+          </p>
+          <p>
+            During generation, our digger never removes isolated single squares; it tests symmetric pairs simultaneously and keeps a removal only if the puzzle retains a unique solution. Turn the grid on the right upside down — the shaded footprint of starting clues stays identical.
+          </p>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; align-items:center;">
+          <StaticBoardSvg
+            puzzle={symPuzzle.puzzle}
+            title={`180-degree rotational symmetry footprint of verified puzzle ${symPuzzle.id}`}
+            highlights={[
+              { cells: givenIndices, fill: '#eff4ff' },
+              { cells: centerHighlight, fill: '#fef08a' },
+            ]}
+            width={276}
+          />
+          <p class="text-sm text-muted mt-sm mb-0" style="text-align:center;">
+            Verified bank puzzle <code>{symPuzzle.id}</code> ({symPuzzle.clues} clues, {symPuzzle.tier}): blue clues mirror 180° around center cell R5C5 (yellow).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Uniqueness & Human Grading Ladder -->
+  <section class="section-editorial" id="grading-ladder">
+    <div class="container">
+      <div class="prose">
+        <h2>2. Mathematical Uniqueness + Pure Human-Logic Grading</h2>
+        <p>
+          Before any board enters our bank (currently <strong>{PUZZLE_BANK.classic9.Easy.length + PUZZLE_BANK.classic9.Medium.length + PUZZLE_BANK.classic9.Hard.length + PUZZLE_BANK.classic9.Expert.length} base 9×9 symmetric boards</strong> plus <strong>{PUZZLE_BANK.mini6.length + PUZZLE_BANK.kids4.length} kids 6×6 &amp; 4×4 boards</strong>, expanded via symmetry- and difficulty-preserving mathematical isomorphisms), it passes two independent checks:
+        </p>
+        <ol>
+          <li><strong>Exhaustive Uniqueness Proof:</strong> A bitmask Minimum-Remaining-Values (MRV) exact search counts valid completions up to 2. Any board with 0 solutions or ≥ 2 solutions is rejected immediately.</li>
+          <li><strong>Human-Order Deduction Simulation:</strong> Our step-by-step solver attempts human strategies in strict ascending order (below) — always choosing the simplest legal deduction available, never guessing. A puzzle is graded by the <strong>hardest technique it actually requires</strong>, not by clue count.</li>
+        </ol>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tech-ladder-cap">
+        <table class="data-table">
+          <caption id="tech-ladder-cap">MMGrid Sudoku’s 12-technique human solving hierarchy</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Technique</th>
+              <th scope="col">Difficulty Tier</th>
+              <th scope="col">Plain-English Rule</th>
+              <th scope="col">Interactive Drill</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orderedTechs.map((t) => (
+              <tr>
+                <td class="mono">{t.rank}</td>
+                <th scope="row">{t.name}</th>
+                <td><span class={`badge badge-${t.tier.toLowerCase()}`}>{t.tier}</span></td>
+                <td>{t.shortDesc}</td>
+                <td><a href={`/sudoku/techniques/${t.guideSlug}`}>Practice →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose mt-md" id="bank-stats">
+        <h3>Live Audited Puzzle Bank Statistics</h3>
+        <p>
+          These figures are computed directly from our verified source bank at build time — zero marketing estimates. Because each 9×9 base template supports symmetry-preserving mathematical isomorphisms (digit relabeling, band/stack permutations, and reflection), every user receives virtually limitless fresh printable books that preserve exact grade and rotational symmetry.
+        </p>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="bank-stats-cap">
+        <table class="data-table">
+          <caption id="bank-stats-cap">Audited base-template counts, clue ranges, and hardest techniques in the live MMGrid Sudoku bank</caption>
+          <thead>
+            <tr>
+              <th scope="col">Bank Tier</th>
+              <th scope="col">Base Templates</th>
+              <th scope="col">Clues (Min / Avg / Max)</th>
+              <th scope="col">Avg Logical Steps</th>
+              <th scope="col">Avg Early Openings</th>
+              <th scope="col">Verification Standard</th>
+              <th scope="col">Hardest Techniques Present</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bankStats.map((s) => (
+              <tr>
+                <th scope="row">
+                  {s.badge ? <span class={`badge ${s.badge}`}>{s.label}</span> : s.label}
+                </th>
+                <td class="mono">{s.count}</td>
+                <td class="mono">{s.minC} / {s.avgC} / {s.maxC}</td>
+                <td class="mono">{s.avgSteps}</td>
+                <td class="mono">{s.avgFlow}</td>
+                <td>{s.sym} · 1 of 1 Unique</td>
+                <td>{s.uniqueHardest}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose mt-md" id="daily-curation">
+        <h3>Daily Edition Curation Gate (Zero Filler Guarantee)</h3>
+        <p>
+          We do not dump arbitrary bank boards into our homepage Daily Trio just to claim a “daily update.” Every Daily Edition puzzle must pass a stricter curation filter that explicitly rejects single-fluke puzzles (e.g., an otherwise Easy grid with one stray Pointing Pair) and overly monotonous slogs, before applying a deterministic calendar-date automorphism so every solver worldwide gets the same curated boards each day without 30-day verbatim repeats:
+        </p>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="daily-gate-cap">
+        <table class="data-table">
+          <caption id="daily-gate-cap">Live Daily Curation Gate pass rates and acceptance criteria across tiers</caption>
+          <thead>
+            <tr>
+              <th scope="col">Daily Slot</th>
+              <th scope="col">Passed Gate / Total Bank</th>
+              <th scope="col">Rejected (Fluke / Weak Flow)</th>
+              <th scope="col">Enforced Quality Gate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(['Easy', 'Medium', 'Hard', 'Expert'] as const).map((tier) => {
+              const st = dailyPools.stats[tier];
+              return (
+                <tr>
+                  <th scope="row">
+                    <span class={`badge badge-${tier.toLowerCase()}`}>
+                      {tier === 'Expert' ? 'Weekend Expert (Sat/Sun)' : `Daily ${tier}`}
+                    </span>
+                  </th>
+                  <td class="mono"><strong>{st.passed}</strong> / {st.total}</td>
+                  <td class="mono">{st.total - st.passed} excluded</td>
+                  <td>{st.gateDesc}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vector Print Engineering -->
+  <section class="section-editorial" id="vector-pdf">
+    <div class="container prose">
+      <h2>3. Archival Vector PDF Engineering (Zero Raster Bloat)</h2>
+      <ul>
+        <li><strong>True physical coordinates (72 pt = 1 in = 25.4 mm):</strong> Every paper template embeds ISO <code>/ViewerPreferences &lt;&lt; /PrintScaling /None &gt;&gt;</code> and an optional 50 mm scale check bar so printers do not silently shrink your grid.</li>
+        <li><strong>Three-tier line contrast:</strong> Outer borders at <code>2.0 pt</code> pure ink, box walls at <code>1.25 pt</code>, and interior rules at <code>0.45 pt</code> medium gray — preserving clean visual hierarchy under home inkjet, office laser, and E-Ink Carta panels alike.</li>
+        <li><strong>Native PDF 1.4 internal links &amp; sidebar bookmarks:</strong> E-Ink books inject true <code>/Annot /Subtype /Link</code> tap targets and an ISO <code>/Outlines</code> Table of Contents bookmark tree alongside optional offline step-order hint grids — keeping an 80-puzzle (127-page) book around <strong>~870 KB</strong> with 860+ instant tap targets.</li>
+      </ul>
+      <div class="callout callout-green mt-md">
+        <strong>Editorial Transparency &amp; Zero-Error Commitment:</strong> Every puzzle and PDF template is automatically verified by our build-time regression scripts (<code>verify:pdf</code> and <code>verify:seo</code>) before release. If you ever spot a misgraded difficulty, a broken link on a specific E-Ink firmware version, or a printing offset on any device preset, test the board in our <a href="/sudoku/checker">Uniqueness &amp; Flow Grader</a> so we can audit the exact 81-character string.
+      </div>
+      <div class="pill-group mt-md">
+        <a href="/sudoku/eink" class="btn btn-accent">Try the E-Ink Builder</a>
+        <a href="/sudoku/checker" class="btn">Test Any Puzzle in Our Grader</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

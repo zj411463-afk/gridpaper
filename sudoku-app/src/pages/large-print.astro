@@ -1,0 +1,74 @@
+---
+import InteractivePaperBuilder from '../components/InteractivePaperBuilder.astro';
+import { MMGRID_SIBLINGS } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Free Large Print Sudoku PDFs (42pt Seniors)"
+  description="Download free 42pt large print Sudoku PDFs for seniors: 1 giant grid per page, pure black ink, and true 2-per-page large print answer keys."
+  canonicalPath="/sudoku/large-print"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Printable Sudoku', href: '/sudoku/printable' },
+    { name: 'Large Print (42pt)', href: '/sudoku/large-print' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Seniors &amp; Low-Vision Edition · 1 Per Page · Large-Print Answers</span>
+        <h1>Free Large Print Printable Sudoku (42pt Bold PDF)</h1>
+        <p>
+          Most “large print” Sudoku sites enlarge the puzzle page — and then cram <strong>nine tiny answer grids onto a single sheet at the back</strong>, making it impossible for low-vision readers to check their own work. MMGrid Sudoku prints <strong>one full-page 42pt grid per sheet</strong> with wide cells for comfortable handwriting <em>and</em> formats the solution pages at <strong>two generous grids per page</strong> with bold clues vs. muted solved digits.
+        </p>
+        <p>
+          Want a quick ready-to-print pack right now? <a href="/sudoku/samples/mmgrid-large-print-easy-6-puzzles.pdf" download><strong>Download our 6-Puzzle Easy Large Print Sample PDF (11 pages, 63 KB)</strong></a> or customize your own set below.
+        </p>
+      </div>
+
+      <div class="mt-md">
+        <InteractivePaperBuilder defaultLargePrint={true} defaultDifficulty="Easy" defaultPerPage={1} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container prose">
+      <h2>Print Shop &amp; Care-Home Activity Director Guidelines</h2>
+      <p>
+        If you print puzzle packets weekly for a senior living community, memory-care activity table, or public library, these four physical printing practices dramatically improve legibility and reduce eye fatigue:
+      </p>
+      <ul>
+        <li><strong>Use 24 lb / 90 gsm matte paper when printing double-sided:</strong> Standard thin 20 lb copy paper lets bold 42pt black ink bleed faintly through the reverse side, creating ghost numbers that confuse low-vision solvers. If only 20 lb paper is available, print <em>single-sided</em>.</li>
+        <li><strong>Choose High-Contrast Black &amp; White (Not Draft/Eco Mode):</strong> Draft toner mode turns crisp <code>0.45 pt</code> interior lines into dotted gray dashes. Standard Normal quality keeps box borders unmistakable.</li>
+        <li><strong>Bind puzzles and answer keys as two separate staples:</strong> Because our answer keys always begin on a fresh page after the final puzzle, you can hand out the puzzle pages first and keep a single large-print answer binder at the activity table.</li>
+        <li><strong>Pair with soft 2B pencils or friction-erasable pens:</strong> Wider 0.75-inch cells leave generous room for both large digits and small corner notes without tearing the paper when erasing.</li>
+      </ul>
+
+      <section class="accordion mt-md" aria-labelledby="lp-faq">
+        <h2 id="lp-faq">Large Print Sudoku FAQ</h2>
+        <details>
+          <summary>How big are the numbers and squares on US Letter and A4?</summary>
+          <div class="faq-body">
+            <p class="mb-0">At 100% Actual Size on US Letter (8.5 × 11 in) or A4, the 9×9 grid spans roughly <strong>7.1 inches (180 mm)</strong> across — giving each individual square nearly <strong>20 mm (0.78 in)</strong> of writing space and digits rendered near 40–44 pt bold.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Are your Easy and Medium large print puzzles genuinely solvable without guessing?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Yes. Every puzzle is verified for a unique solution and solvable purely by human deduction. Easy sets require only basic scanning and singles; Medium sets introduce Pointing Pairs and Box-Line Reduction while remaining relaxing and fair.</p>
+          </div>
+        </details>
+      </section>
+      <div class="mmgrid-bridge">
+        <div>
+          <strong style="display:block; font-size:0.95rem;">Looking for High-Contrast Low-Vision Graph Paper Too?</strong>
+          <span class="text-sm text-muted">MMGrid also publishes free bold-line low-vision graph paper engineered for effortless contrast on home printers.</span>
+        </div>
+        <a href={MMGRID_SIBLINGS.lowVisionGraphPaper} class="btn btn-primary btn-sm">Low-Vision Graph Paper →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

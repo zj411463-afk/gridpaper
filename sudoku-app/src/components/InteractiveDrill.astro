@@ -1,0 +1,157 @@
+---
+/**
+ * Hands-on 30-second interactive technique mini-drill:
+ * Readers click directly on the target cell(s) on a real board state to prove they
+ * spotted the pattern (e.g. X-Wing elimination, Naked Pair peer cleanup, Unique Rectangle roof).
+ */
+interface Props {
+  id: string;
+  prompt: string;
+  puzzle: string;
+  candidates: Record<number, number[]>;
+  patternCells: number[]; // cells forming the pattern (shaded amber)
+  targetCells: number[]; // cells reader must click!
+  successText: string;
+  hintText: string;
+}
+
+const { id, prompt, puzzle, candidates, patternCells, targetCells, successText, hintText } = Astro.props;
+const payload = { puzzle, candidates, patternCells, targetCells, successText, hintText };
+---
+
+<div class="card drill-box" data-drill-id={id}>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+    <span class="kicker" style="margin:0;">Interactive 30-Second Drill</span>
+    <span class="badge" data-drill-progress>0 / {targetCells.length} spotted</span>
+  </div>
+  <p style="font-weight:600; color:var(--ink-primary); margin-bottom:0.85rem;">{prompt}</p>
+
+  <div class="drill-layout">
+    <div class="sudoku-board drill-board" data-drill-board role="grid" aria-label="Interactive technique drill board"></div>
+    <div class="drill-feedback">
+      <div class="callout" data-drill-msg aria-live="polite">
+        Click the cell(s) affected by the highlighted amber pattern on the board.
+      </div>
+      <div class="pill-group">
+        <button type="button" class="btn btn-sm" data-drill-hint>Need a Hint</button>
+        <button type="button" class="btn btn-sm" data-drill-reset>Reset Drill</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" data-drill-payload={id} set:html={JSON.stringify(payload)} />
+
+<style>
+  .drill-layout {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 46rem) {
+    .drill-layout {
+      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    }
+  }
+  .drill-board {
+    grid-template-columns: repeat(9, 1fr);
+    inline-size: 100%;
+    max-inline-size: 22rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-drill-id]').forEach((root) => {
+    const id = root.dataset.drillId!;
+    const raw = document.querySelector(`script[data-drill-payload="${id}"]`)?.textContent;
+    if (!raw) return;
+    const data = JSON.parse(raw) as {
+      puzzle: string;
+      candidates: Record<string, number[]>;
+      patternCells: number[];
+      targetCells: number[];
+      successText: string;
+      hintText: string;
+    };
+
+    const boardEl = root.querySelector<HTMLElement>('[data-drill-board]')!;
+    const msgEl = root.querySelector<HTMLElement>('[data-drill-msg]')!;
+    const progEl = root.querySelector<HTMLElement>('[data-drill-progress]')!;
+    const hintBtn = root.querySelector<HTMLButtonElement>('[data-drill-hint]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-drill-reset]')!;
+
+    const patternSet = new Set(data.patternCells);
+    const targetSet = new Set(data.targetCells);
+    const found = new Set<number>();
+    let wrongCell = -1;
+
+    function render() {
+      progEl.textContent = `${found.size} / ${targetSet.size} spotted`;
+      progEl.className = found.size === targetSet.size ? 'badge badge-easy' : 'badge';
+
+      let html = '';
+      for (let i = 0; i < 81; i++) {
+        const r = Math.floor(i / 9);
+        const c = i % 9;
+        const ch = data.puzzle[i];
+        const cls = ['sudoku-cell'];
+        if (found.has(i)) cls.push('is-target');
+        else if (i === wrongCell) cls.push('is-conflict');
+        else if (patternSet.has(i)) cls.push('is-focus');
+
+        const bR = (c === 2 || c === 5) ? 'border-inline-end:2px solid #171717;' : '';
+        const bB = (r === 2 || r === 5) ? 'border-block-end:2px solid #171717;' : '';
+
+        let inner = '';
+        if (ch && ch !== '0') {
+          inner = `<span style="font-size:clamp(0.82rem,2.2vw,1.08rem);">${ch}</span>`;
+        } else if (data.candidates[String(i)]) {
+          const arr = data.candidates[String(i)];
+          let spans = '';
+          for (let d = 1; d <= 9; d++) spans += `<span>${arr.includes(d) ? d : ''}</span>`;
+          inner = `<div class="cand-grid">${spans}</div>`;
+        }
+        html += `<button type="button" class="${cls.join(' ')}" data-dcell="${i}" style="${bR}${bB}" aria-label="Row ${r + 1} Column ${c + 1}">${inner}</button>`;
+      }
+      boardEl.innerHTML = html;
+    }
+
+    boardEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-dcell]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.dcell);
+      if (targetSet.has(idx)) {
+        found.add(idx);
+        wrongCell = -1;
+        if (found.size === targetSet.size) {
+          msgEl.className = 'callout callout-green';
+          msgEl.innerHTML = `<strong>Spot on!</strong> ${data.successText}`;
+        } else {
+          msgEl.className = 'callout callout-green';
+          msgEl.textContent = `Correct cell! Keep going — ${targetSet.size - found.size} more to spot.`;
+        }
+      } else {
+        wrongCell = idx;
+        msgEl.className = 'callout callout-amber';
+        msgEl.textContent = `Not R${Math.floor(idx / 9) + 1}C${(idx % 9) + 1} — check which cells share a line or box with the amber pattern cells.`;
+      }
+      render();
+    });
+
+    hintBtn.addEventListener('click', () => {
+      msgEl.className = 'callout';
+      msgEl.textContent = data.hintText;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      found.clear();
+      wrongCell = -1;
+      msgEl.className = 'callout';
+      msgEl.textContent = 'Click the cell(s) affected by the highlighted amber pattern on the board.';
+      render();
+    });
+
+    render();
+  });
+</script>

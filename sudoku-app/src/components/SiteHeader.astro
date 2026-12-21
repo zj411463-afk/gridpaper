@@ -1,0 +1,380 @@
+---
+import { MMGRID_SIBLINGS, NAV_ITEMS, SITE, u } from '../config/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const norm = (p: string) => (p === '/' ? '/' : p.replace(/\/+$/, ''));
+const active = norm(currentPath);
+---
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <div class="brand-cluster">
+      <a class="site-logo" href={MMGRID_SIBLINGS.home} aria-label={`${SITE.brand} Graph Paper & Templates Home`}>
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.6">
+            <path d="M1 5.5h14M1 10.5h14M5.5 1v14M10.5 1v14" />
+          </svg>
+        </span>
+        <span>{SITE.brand}</span>
+      </a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <a class="brand-sub" href={u('/')} aria-current={active === u('/') ? 'page' : undefined}>Sudoku</a>
+    </div>
+
+    <nav class="site-nav" aria-label="Primary">
+      <button
+        class="menu-button"
+        type="button"
+        popovertarget="site-menu"
+        popovertargetaction="toggle"
+        aria-controls="site-menu"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span>Menu</span>
+      </button>
+
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {NAV_ITEMS.map((item, idx) => {
+          const menuId = `submenu-${idx}`;
+          const isBranchActive =
+            active === norm(item.href) ||
+            Boolean(item.children?.some((c) => active === norm(c.href) || active.startsWith(`${norm(c.href)}/`)));
+          return (
+            <li class="nav-dropdown">
+              <button
+                class="dropdown-trigger"
+                type="button"
+                aria-expanded="false"
+                aria-controls={menuId}
+                popovertarget={menuId}
+                aria-current={isBranchActive ? 'true' : undefined}
+              >
+                <span>{item.label}</span>
+                <svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <ul id={menuId} class="dropdown-list">
+                {item.children?.map((child) => (
+                  <li>
+                    <a
+                      href={child.href}
+                      aria-current={active === norm(child.href) ? 'page' : undefined}
+                    >
+                      <strong>{child.label}</strong>
+                      <small>{child.desc}</small>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+        <li class="nav-cta">
+          <a href={u('/eink')} class="btn btn-primary btn-sm" aria-current={active === u('/eink') ? 'page' : undefined}>
+            Free E-Ink Builder
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    background: rgba(250, 248, 243, 0.94);
+    backdrop-filter: blur(8px);
+    border-block-end: 1px solid var(--border-hairline);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 3.85rem;
+  }
+  .header-inner > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .brand-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .brand-sep {
+    color: var(--border-strong);
+    font-weight: 400;
+    font-size: 1.1rem;
+  }
+  .brand-sub {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--accent-cobalt);
+    background: var(--accent-cobalt-soft);
+    padding: 0.16rem 0.52rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+  }
+  .brand-sub:hover {
+    background: #dbeafe;
+  }
+  .site-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 1.1875rem;
+    color: #0f172a;
+    text-decoration: none;
+    letter-spacing: -0.025em;
+  }
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 7px;
+    background: #2563eb;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    flex-shrink: 0;
+  }
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    anchor-name: --menu-button;
+  }
+  .site-menu {
+    position: fixed;
+    inset: auto;
+    inset-block-start: 4.25rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: 1rem;
+    inline-size: min(88dvw, 22rem);
+    max-block-size: calc(100dvh - 5.5rem);
+    overflow: auto;
+    margin: 0.4rem 0 0;
+    padding: 0.75rem;
+    list-style: none;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 32px rgba(23, 23, 23, 0.14);
+  }
+  @supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+      display: none;
+    }
+  }
+  .nav-dropdown {
+    margin-block-end: 0.25rem;
+  }
+  .dropdown-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    gap: 0.35rem;
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    font-weight: 600;
+    font-size: 0.93rem;
+    color: var(--ink-primary);
+    cursor: pointer;
+  }
+  .dropdown-trigger:hover {
+    background: var(--bg-subtle);
+  }
+  .dropdown-trigger[aria-current="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.3rem;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--accent-cobalt);
+  }
+  .dropdown-list {
+    list-style: none;
+    margin: 0.2rem 0 0.4rem;
+    padding: 0.35rem;
+    display: grid;
+    gap: 0.2rem;
+    background: var(--bg-paper);
+    border-radius: var(--radius-md);
+  }
+  .dropdown-list[hidden] {
+    display: none;
+  }
+  .dropdown-list a {
+    display: grid;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--ink-primary);
+  }
+  .dropdown-list a:hover {
+    background: var(--bg-subtle);
+  }
+  .dropdown-list a[aria-current="page"] {
+    background: var(--accent-cobalt-soft);
+    border-inline-start: 3px solid var(--accent-cobalt);
+  }
+  .dropdown-list strong {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .dropdown-list small {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    white-space: normal;
+  }
+  .nav-cta {
+    margin-block-start: 0.5rem;
+  }
+
+  /* Wide inline layout toggled by script when row fits */
+  .site-header.is-wide .menu-button {
+    display: none;
+  }
+  .site-header.is-wide .site-menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    inline-size: auto;
+    max-block-size: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .site-header.is-wide .nav-dropdown {
+    margin: 0;
+  }
+  .site-header.is-wide .nav-cta {
+    margin: 0 0 0 0.5rem;
+  }
+  .site-header.is-wide .dropdown-list[popover] {
+    position: fixed;
+    inset: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    height: auto;
+    inline-size: 18.5rem;
+    margin-block-start: 0.4rem;
+    padding: 0.45rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 30px rgba(23, 23, 23, 0.12);
+    overflow: visible;
+  }
+  .site-header.is-wide .dropdown-list:not(:is(:popover-open, .\:popover-open)) {
+    display: none;
+  }
+  .site-header.is-wide .dropdown-list:is(:popover-open, .\:popover-open) {
+    display: grid;
+  }
+  .site-header.is-measuring * {
+    transition: none !important;
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  const inner = header?.querySelector('.header-inner');
+  const menu = document.getElementById('site-menu');
+  const submenus = Array.from(header?.querySelectorAll('.nav-dropdown') ?? []).map((li) => ({
+    li,
+    trigger: li.querySelector('.dropdown-trigger') as HTMLButtonElement,
+    list: li.querySelector('.dropdown-list') as HTMLElement,
+  }));
+
+  let lastHeaderWidth = 0;
+
+  function syncLayout() {
+    if (!header || !inner || !menu) return;
+    const wasCollapsed = !header.classList.contains('is-wide');
+    const curW = header.clientWidth;
+    if (wasCollapsed && curW <= lastHeaderWidth && lastHeaderWidth > 0) return;
+    lastHeaderWidth = curW;
+
+    const menuWasOpen = wasCollapsed && menu.matches(':popover-open');
+    header.classList.add('is-measuring', 'is-wide');
+    menu.removeAttribute('popover');
+
+    const fits = inner.scrollWidth <= inner.clientWidth + 2 && curW >= 780;
+
+    if (fits) {
+      for (const { trigger, list } of submenus) {
+        list.setAttribute('popover', 'auto');
+        list.hidden = false;
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    } else {
+      header.classList.remove('is-wide');
+      menu.setAttribute('popover', 'auto');
+      for (const { trigger, list } of submenus) {
+        list.removeAttribute('popover');
+        list.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+      if (menuWasOpen) {
+        try { menu.showPopover(); } catch {}
+      }
+    }
+
+    requestAnimationFrame(() => header.classList.remove('is-measuring'));
+  }
+
+  // Click fallback for narrow disclosure + fallback positioning when CSS Anchor Positioning is absent
+  for (const { trigger, list } of submenus) {
+    trigger.addEventListener('click', () => {
+      if (!header?.classList.contains('is-wide')) {
+        const nextHidden = !list.hidden;
+        list.hidden = nextHidden;
+        trigger.setAttribute('aria-expanded', String(!nextHidden));
+      }
+    });
+
+    list.addEventListener('toggle', (ev: Event) => {
+      const te = ev as ToggleEvent;
+      const open = te.newState === 'open';
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open && header?.classList.contains('is-wide') && !CSS.supports('position-area', 'block-end')) {
+        const rect = trigger.getBoundingClientRect();
+        list.style.position = 'fixed';
+        list.style.top = `${rect.bottom + 6}px`;
+        list.style.left = `${Math.min(rect.left, window.innerWidth - list.offsetWidth - 16)}px`;
+      }
+    });
+  }
+
+  if (header && 'ResizeObserver' in window) {
+    new ResizeObserver(() => syncLayout()).observe(header);
+  }
+  syncLayout();
+</script>

@@ -1,0 +1,110 @@
+---
+import InteractiveBlankBuilder from '../components/InteractiveBlankBuilder.astro';
+import { MMGRID_SIBLINGS } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Free Printable Blank Sudoku Grid PDF Templates"
+  description="Download exact-scale blank Sudoku PDFs: 9×9 (with faint 1–9 pencil guides), 6×6, 4×4, 16×16 Hexadoku, and 5-grid Samurai on US Letter or A4."
+  canonicalPath="/sudoku/blank-grid"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Printable Sudoku', href: '/sudoku/printable' },
+    { name: 'Blank Sudoku Grids', href: '/sudoku/blank-grid' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Exact Vector Templates · Optional Faint 1–9 Pencil Guides</span>
+        <h1>Free Printable Blank Sudoku Grid Templates (PDF)</h1>
+        <p>
+          Need a clean empty grid to transcribe a tiny newspaper Sudoku, teach a logic class, design your own puzzle, or test a bifurcation branch on paper? Configure any grid size from <strong>4×4 up to 16×16 and 5-grid Samurai</strong>, optionally toggle <strong>faint 1–9 pencil-mark helper micro-guides</strong> inside every square, and download an exact-scale vector PDF with zero watermarks.
+        </p>
+        <div class="pill-group">
+          <a href="/sudoku/samples/mmgrid-blank-9x9-pencil-guides.pdf" download class="btn btn-sm">Quick Download: 9×9 w/ Pencil Guides (15 KB)</a>
+          <a href="/sudoku/samples/mmgrid-blank-samurai-grid.pdf" download class="btn btn-sm">Quick Download: Blank Samurai Grid (2.4 KB)</a>
+        </div>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveBlankBuilder />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-editorial">
+    <div class="container">
+      <div class="prose">
+        <h2>Blank Sudoku Grid Dimensions &amp; Best Use Cases</h2>
+      </div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="blank-specs-cap">
+        <table class="data-table">
+          <caption id="blank-specs-cap">Available empty vector grid formats and physical cell counts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Template</th>
+              <th scope="col">Box Geometry</th>
+              <th scope="col">Total Cells</th>
+              <th scope="col">Symbols</th>
+              <th scope="col">Ideal Use Case</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">4×4 Blank</th>
+              <td class="mono">2 × 2</td>
+              <td class="mono">16</td>
+              <td>1–4 or drawings</td>
+              <td>Pre-K &amp; early elementary shape/color/sticker puzzles</td>
+            </tr>
+            <tr>
+              <th scope="row">6×6 Blank</th>
+              <td class="mono">2 × 3 rectangles</td>
+              <td class="mono">36</td>
+              <td>1–6</td>
+              <td>Ages 6–10 classroom puzzle authoring &amp; math centers</td>
+            </tr>
+            <tr>
+              <th scope="row">9×9 Classic</th>
+              <td class="mono">3 × 3</td>
+              <td class="mono">81</td>
+              <td>1–9</td>
+              <td>Copying cramped newspaper/book puzzles onto wide paper; pencil-guide mode lets you cross off candidates instead of writing tiny digits</td>
+            </tr>
+            <tr>
+              <th scope="row">16×16 Hexadoku</th>
+              <td class="mono">4 × 4</td>
+              <td class="mono">256</td>
+              <td>1–9, A–G (or 1–16)</td>
+              <td>Giant weekend logic challenges &amp; computer science workshops</td>
+            </tr>
+            <tr>
+              <th scope="row">Samurai (5×9×9)</th>
+              <td class="mono">5 overlapping 9×9</td>
+              <td class="mono">369 unique cells</td>
+              <td>1–9 per grid</td>
+              <td>Five linked classic boards sharing corner boxes in an X formation</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout mt-md" style="max-inline-size: 46rem;">
+        <strong>Creating your own puzzle on a blank grid?</strong> Before sharing it with students or friends, run it through our free <a href="/sudoku/checker">Uniqueness &amp; Difficulty Grader</a> to verify in milliseconds that your clues produce <em>exactly one</em> valid logical solution.
+      </div>
+      <div class="mmgrid-bridge">
+        <div>
+          <strong style="display:block; font-size:0.95rem;">Need Standard Metric, Dot, or Isometric Blank Grids?</strong>
+          <span class="text-sm text-muted">Generate 48 blank graph, dot, hex, and lined paper styles at exact 72 pt/in scale on MMGrid.</span>
+        </div>
+        <div class="pill-group">
+          <a href={MMGRID_SIBLINGS.dotGridPaper} class="btn btn-sm">Dot Grid Paper</a>
+          <a href={MMGRID_SIBLINGS.home} class="btn btn-primary btn-sm">Explore MMGrid →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

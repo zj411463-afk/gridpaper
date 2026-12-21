@@ -1,0 +1,191 @@
+---
+import InteractiveEinkBuilder from '../components/InteractiveEinkBuilder.astro';
+import { EINK_DEVICES, MMGRID_SIBLINGS } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const einkFaqs = [
+  {
+    q: 'Why does handedness (Left-Handed vs Right-Handed) matter on an E-Ink PDF?',
+    a: 'On reMarkable and Kindle Scribe, the floating writing toolbar docks along the left edge for right-handed writers and the right edge for left-handed writers. Our toggle reserves 11–16 mm of dedicated blank clearance on the toolbar side so your pen palette never overlaps column 1, column 9, or top breadcrumb buttons.',
+  },
+  {
+    q: 'Do the clickable hyperlinks work inside Kindle Scribe and reMarkable without extra apps?',
+    a: 'Yes. Both reMarkable (software 2.6+) and Kindle Scribe support standard internal PDF link annotations natively. On Kindle Scribe, send the file through Amazon Send to Kindle (web or app) and keep it as a PDF — copying over USB disables direct handwriting on PDF pages.',
+  },
+  {
+    q: 'How do I tap links in GoodNotes or Notability on an iPad?',
+    a: 'In GoodNotes, toggle Read-Only mode (tap the Pen icon off) to click navigation tabs with one tap — or stay in Pen mode and long-press any button, then choose Open Link.',
+  },
+  {
+    q: 'Will I accidentally see the next answer while swiping between puzzles?',
+    a: 'Never. Puzzles sit consecutively in their own section, followed by the optional Offline Step-Order Hint section (showing only cell order 1–25, never answer digits), and all Answer Keys live strictly at the back of the notebook.',
+  },
+  {
+    q: 'Does erasing my stylus pencil marks erase the printed Sudoku grid lines?',
+    a: 'No. On reMarkable, Kindle Scribe, Supernote, BOOX, Kobo, Quaderno, and GoodNotes, your stylus writes onto a separate annotation layer above the vector PDF, leaving crisp grid lines and givens untouched.',
+  },
+  {
+    q: 'Are native PDF sidebar bookmarks (Table of Contents) included alongside in-page links?',
+    a: 'Yes. Every generated book embeds a real ISO PDF /Outlines bookmark tree (Cover, Contents Index, Checklist, Puzzles Start, Offline Step-Order Hints, and Answer Keys) so you can navigate using either on-page tap buttons or your tablet TOC sidebar.',
+  },
+  {
+    q: 'Are the 120-puzzle books really free with no watermarks?',
+    a: 'Yes, 100% free. Everything compiles locally inside your browser using JavaScript, so it costs zero server compute to generate as many fresh, shuffled notebooks as you want.',
+  },
+];
+---
+
+<BaseLayout
+  title="Free Hyperlinked E-Ink Sudoku PDF Builder"
+  description="Build free hyperlinked Sudoku PDFs sized for 21 E-Ink tablets (reMarkable, Kindle Scribe, Supernote, BOOX, Kobo) with bookmarks & offline hints."
+  canonicalPath="/sudoku/eink"
+  pageType="tool"
+  faqs={einkFaqs}
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Hyperlinked E-Ink Sudoku Builder', href: '/sudoku/eink' },
+  ]}
+>
+  <section class="section" id="builder">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">7 Brands · 21 Exact Screen Presets · Native PDF Bookmarks + Offline Hints</span>
+        <h1>Free Hyperlinked E-Ink Sudoku Notebook Builder</h1>
+        <p>
+          Build a full stylus-ready Sudoku book tailored to your exact E-Ink display in under a second. Every notebook includes a tappable Master Index, handwritten completion tick-boxes, native PDF sidebar Table-of-Contents bookmarks, left- or right-handed toolbar clearance, offline step-order hint grids (zero spoilers on flights), bidirectional <strong>Puzzle ↔ Hint ↔ Answer</strong> jumps, and optional corner QR codes — completely free and compiled privately in your browser.
+        </p>
+        <nav class="jump-bar" aria-label="Jump to section">
+          <span class="jump-bar-label">Jump to:</span>
+          <a href="#builder">Live Builder &amp; Simulator</a>
+          <a href="#device-specs">21 Tablet Specs</a>
+          <a href="#setup-guides">Brand Guides</a>
+          <a href="#eink-faq-heading">FAQ</a>
+        </nav>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveEinkBuilder defaultDevice="remarkable2" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Exact Device Specs Table -->
+  <section class="section-editorial" id="device-specs">
+    <div class="container">
+      <div class="prose">
+        <h2>Supported E-Ink Tablets &amp; Exact Canvas Specifications</h2>
+        <p>
+          Generic US Letter PDFs leave distracting black letterboxing bars on 3:4 E-Ink panels and force constant pinch-zooming. Each preset below authors the PDF media box to your tablet’s native millimeter proportion so grids fill the screen cleanly at 100% view.
+        </p>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="eink-table-cap">
+        <table class="data-table">
+          <caption id="eink-table-cap">Exact page dimensions, toolbar safe margins, and transfer methods by tablet</caption>
+          <thead>
+            <tr>
+              <th scope="col">Device</th>
+              <th scope="col">PDF Size (mm)</th>
+              <th scope="col">Display</th>
+              <th scope="col">Toolbar Safe Margin</th>
+              <th scope="col">Recommended Transfer</th>
+            </tr>
+          </thead>
+          <tbody>
+            {EINK_DEVICES.map((d) => (
+              <tr>
+                <th scope="row">{d.name}</th>
+                <td class="mono">{d.widthMm} × {d.heightMm}</td>
+                <td>{d.resolution}</td>
+                <td class="mono">{d.toolbarSafeMm} mm (L/R)</td>
+                <td>{d.importSummary}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2 mt-md" id="setup-guides">
+        <div class="card">
+          <h3>Dedicated Device Setup Guides</h3>
+          <p class="text-sm">Need step-by-step transfer instructions, crop settings, and stylus ink tips for your specific tablet?</p>
+          <div class="pill-group">
+            <a href="/sudoku/remarkable" class="btn btn-sm">reMarkable 2 &amp; Paper Pro →</a>
+            <a href="/sudoku/kindle-scribe" class="btn btn-sm">Kindle Scribe →</a>
+            <a href="/sudoku/supernote" class="btn btn-sm">Supernote Nomad &amp; Manta →</a>
+            <a href="/sudoku/boox" class="btn btn-sm">BOOX, Kobo &amp; Quaderno →</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Why Vector Hyperlinks Never Lag on E-Ink</h3>
+          <p class="text-sm mb-0">
+            Many paid Etsy puzzle books export each grid as a 300 DPI raster PNG, creating bloated 20–40 MB PDFs that stall E-Ink refreshes. MMGrid Sudoku draws pure PostScript/PDF vector paths, native PDF 1.4 <code>/Link</code> annotations, and ISO <code>/Outlines</code> sidebar bookmarks — an 80-puzzle (127-page) book with offline step-order hints and 860+ clickable links weighs just <strong>~870 KB</strong> and turns pages instantaneously.
+          </p>
+        </div>
+      </div>
+
+      <div class="mmgrid-bridge">
+        <div>
+          <strong style="display:block; font-size:0.96rem;">Also Looking for Blank Hyperlinked E-Ink Note Templates?</strong>
+          <span class="text-sm text-muted">Build free ruled, dot-grid, Cornell, and engineering notebooks for reMarkable, Kindle Scribe &amp; GoodNotes on MMGrid.</span>
+        </div>
+        <div class="pill-group">
+          <a href={MMGRID_SIBLINGS.einkNotebook} class="btn btn-primary btn-sm">MMGrid E-Ink Notebooks →</a>
+          <a href={MMGRID_SIBLINGS.remarkableTemplates} class="btn btn-sm">reMarkable Templates</a>
+          <a href={MMGRID_SIBLINGS.kindleScribeTemplates} class="btn btn-sm">Kindle Scribe Templates</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accordion FAQ -->
+  <section class="section-editorial">
+    <div class="container prose">
+      <section class="accordion" aria-labelledby="eink-faq-heading">
+        <h2 id="eink-faq-heading">Frequently Asked Questions</h2>
+        <details>
+          <summary>Why does handedness (Left-Handed vs Right-Handed) matter on an E-Ink PDF?</summary>
+          <div class="faq-body">
+            <p class="mb-0">On reMarkable and Kindle Scribe, the floating writing toolbar docks along the left edge for right-handed writers and the right edge for left-handed writers. Our toggle reserves 11–16 mm of dedicated blank clearance on the toolbar side so your pen palette never overlaps column 1, column 9, or the top breadcrumb buttons.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Do the clickable hyperlinks work inside Kindle Scribe and reMarkable without extra apps?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Yes. Both reMarkable (software 2.6+) and Kindle Scribe support standard internal PDF link annotations natively. On <strong>Kindle Scribe</strong>, you must send the file through Amazon’s <em>Send to Kindle</em> (web or app) and keep it as a PDF — copying over USB disables direct handwriting on PDF pages.</p>
+          </div>
+        </details>
+        <details>
+          <summary>How do I tap links in GoodNotes or Notability on an iPad?</summary>
+          <div class="faq-body">
+            <p class="mb-0">In GoodNotes, toggle <strong>Read-Only mode</strong> (tap the Pen icon off) to click navigation tabs with one tap — or stay in Pen mode and long-press any button, then choose <em>Open Link</em>.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Will I accidentally see the next answer while swiping between puzzles?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Never. Puzzles sit consecutively in their own section, followed by the optional Offline Step-Order Hint section (which displays only cell solving sequence <code>1–25</code>, never answer digits), and all Answer Keys live strictly at the back of the notebook. Turning to the next page always opens the next clean puzzle.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Does erasing my stylus pencil marks erase the printed Sudoku grid lines?</summary>
+          <div class="faq-body">
+            <p class="mb-0">No. On reMarkable, Kindle Scribe, Supernote, BOOX, Kobo, Quaderno, and GoodNotes, your stylus writes onto a separate annotation layer above the vector PDF. Erasing a candidate or wiping a whole mistake leaves the crisp grid borders and given digits completely untouched.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Are native PDF sidebar bookmarks (Table of Contents) included alongside in-page links?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Yes. Every generated book embeds a real ISO PDF <code>/Outlines</code> bookmark tree (Cover, Contents Index, Checklist, Puzzles Start, Offline Step-Order Hints, and Answer Keys) so you can navigate using either on-page tap buttons or your tablet’s built-in TOC sidebar.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Are the 120-puzzle books really free with no watermarks?</summary>
+          <div class="faq-body">
+            <p class="mb-0">Yes, 100% free. Everything compiles locally inside your browser using JavaScript, so it costs us zero server compute to let you generate as many fresh, shuffled notebooks as you want.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

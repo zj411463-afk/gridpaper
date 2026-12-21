@@ -1,0 +1,114 @@
+---
+import InteractiveTeacherBuilder from '../components/InteractiveTeacherBuilder.astro';
+import StaticBoardSvg from '../components/StaticBoardSvg.astro';
+import { PUZZLE_BANK } from '../engine/bank';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const sample6 = PUZZLE_BANK.mini6[0];
+---
+
+<BaseLayout
+  title="Free Printable Kids Sudoku PDFs (4×4 & 6×6)"
+  description="Generate free printable 4×4 and 6×6 Sudoku sheets for ages 4–10, including 4×4 vector shape grids for pre-readers and separate answer keys."
+  canonicalPath="/sudoku/kids"
+  pageType="tool"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Printable Sudoku', href: '/sudoku/printable' },
+    { name: 'Kids 4×4 & 6×6', href: '/sudoku/kids' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Ages 4–10 · Pre-Reader Shapes, 4×4 &amp; 6×6 · Zero Math Needed</span>
+        <h1>Free Printable Sudoku for Kids (4×4 &amp; 6×6 PDFs)</h1>
+        <p>
+          Jumping straight into an 81-square adult grid frustrates young learners. Our kids studio steps children gently from <strong>4×4 vector shapes</strong> (no reading or numeral writing required) to <strong>4×4 numbers</strong>, then up to <strong>6×6 rectangular-box grids</strong> — with every puzzle verified for a single unique solution so no child ever gets stuck guessing.
+        </p>
+      </div>
+
+      <div class="mt-md">
+        <InteractiveTeacherBuilder defaultGridSize={4} defaultStudents={6} kidsMode={true} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual explanation of the #1 Kids 6x6 Mistake -->
+  <section class="section-editorial">
+    <div class="container">
+      <div class="grid-2" style="align-items: center;">
+        <div class="prose">
+          <span class="kicker">Parent &amp; Homeschool Teaching Tip</span>
+          <h2>The #1 Thing Kids Trip On When Moving From 4×4 to 6×6</h2>
+          <p>
+            On a 4×4 grid (and on classic 9×9), every outlined box is a <strong>square</strong>. On a 6×6 grid, however, there are six numbers (1–6), so the outlined boxes become <strong>horizontal 2-row × 3-column rectangles</strong> (shaded blue and cream on the right).
+          </p>
+          <p>
+            Before handing a child their first 6×6 sheet, trace one thick 2×3 rectangle together with a finger and point out: <em>“Every tall column, every flat row, and every wide rectangle holds 1, 2, 3, 4, 5, and 6 once — you never add or subtract anything; the numbers work just like six different stickers.”</em>
+          </p>
+          <p class="mb-0">
+            Need a quick classroom set where every student gets a unique sheet? Switch to our <a href="/sudoku/teacher-worksheets">Anti-Cheat Classroom Pack Studio</a>.
+          </p>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; align-items:center;">
+          <StaticBoardSvg
+            puzzle={sample6.puzzle}
+            size={6}
+            title="6x6 Sudoku showing 2-row by 3-column rectangular boxes"
+            highlights={[
+              { cells: [0, 1, 2, 6, 7, 8], fill: '#eff4ff' },
+              { cells: [15, 16, 17, 21, 22, 23], fill: '#fef3c7' },
+              { cells: [24, 25, 26, 30, 31, 32], fill: '#dcfce7' },
+            ]}
+            width={264}
+          />
+          <p class="text-sm text-muted mt-sm mb-0" style="text-align:center;">
+            Notice the <strong>2 × 3 rectangular boxes</strong> (6 cells wide × tall) in real bank puzzle <code>{sample6.id}</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrapper mt-lg" tabindex="0" role="region" aria-labelledby="kids-age-cap">
+        <table class="data-table">
+          <caption id="kids-age-cap">Recommended Sudoku progression ladder by age &amp; grade</caption>
+          <thead>
+            <tr>
+              <th scope="col">Stage</th>
+              <th scope="col">Grid Format</th>
+              <th scope="col">Typical Age / Grade</th>
+              <th scope="col">Core Cognitive Skill Practiced</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Pre-Reader</th>
+              <td>4×4 Vector Shapes</td>
+              <td>Ages 4–6 (Pre-K – K)</td>
+              <td>Visual matching, elimination of 1 missing shape from 4</td>
+            </tr>
+            <tr>
+              <th scope="row">Starter</th>
+              <td>4×4 Numbers (1–4)</td>
+              <td>Ages 5–7 (K – Grade 2)</td>
+              <td>Scanning intersecting rows &amp; columns together</td>
+            </tr>
+            <tr>
+              <th scope="row">Junior Bridge</th>
+              <td>6×6 Numbers (1–6)</td>
+              <td>Ages 6–10 (Grades 2–4)</td>
+              <td>Tracking 6 symbols across 2×3 rectangular regions</td>
+            </tr>
+            <tr>
+              <th scope="row">Classic Ready</th>
+              <td><a href="/sudoku/printable">Easy 9×9</a></td>
+              <td>Ages 8+ (Grade 4+)</td>
+              <td>Systematic scanning &amp; Hidden Singles across 81 squares</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,160 @@
+---
+import InteractiveEinkBuilder from '../components/InteractiveEinkBuilder.astro';
+import PlayableDailyWidget from '../components/PlayableDailyWidget.astro';
+import { MMGRID_SIBLINGS } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="MMGrid Sudoku — Free Printable & E-Ink Sudoku PDFs & Hints"
+  description="Generate free exact-scale Sudoku PDFs for paper and 21 E-Ink tablets (reMarkable, Kindle Scribe, Supernote, BOOX) with 3-level spoiler-free hints."
+  canonicalPath="/"
+  pageType="website"
+>
+  <section class="section" style="padding-block-end: 2rem;">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">100% Free · Zero Watermarks · Zero Sign-Up</span>
+        <h1>Precision Printable &amp; E-Ink Sudoku — Crafted Like Print, Free Forever</h1>
+        <p style="font-size: 1.08rem;">
+          Most free Sudoku printables rely on blurry screenshots, guess-based generation, or tiny answer keys. Every puzzle in MMGrid Sudoku is <strong>180° rotationally symmetric</strong>, mathematically proven to have a <strong>single unique solution</strong>, graded transparently by the hardest human technique required, and rendered as crisp <strong>72 pt/in vector PDFs</strong> right in your browser.
+        </p>
+      </div>
+
+      <div class="pill-group mt-sm" style="gap: 0.65rem;">
+        <a href="/sudoku/eink" class="btn btn-accent">Build Free E-Ink Hyperlinked Book</a>
+        <a href="/sudoku/printable" class="btn btn-primary">Custom Printable PDF Studio</a>
+        <a href="/sudoku/solver" class="btn">Spoiler-Free Hint Solver</a>
+        <a href="/sudoku/how-we-make-puzzles" class="btn">Read Our Craft Standard →</a>
+      </div>
+
+      <!-- Instant 1-Click Static Sample Downloads -->
+      <div class="grid-4 mt-md">
+        <div class="card">
+          <span class="badge badge-medium">reMarkable / E-Ink</span>
+          <h2 style="font-size: 1.08rem; margin-block: 0.5rem 0.35rem;">24-Puzzle Hyperlinked Sampler</h2>
+          <p class="text-sm">157×210 mm vector PDF with 267 clickable links, 7 sidebar bookmarks, offline step-order hints, and QR codes (265 KB).</p>
+          <a href="/sudoku/samples/mmgrid-remarkable2-24-puzzles-sample.pdf" download class="btn btn-sm">Download PDF</a>
+        </div>
+        <div class="card">
+          <span class="badge badge-easy">42pt Large Print</span>
+          <h2 style="font-size: 1.08rem; margin-block: 0.5rem 0.35rem;">6 Easy Senior Sheets + Big Keys</h2>
+          <p class="text-sm">One bold 42pt grid per page, plus true 2-per-page large-print answers (never tiny 9-up grids).</p>
+          <a href="/sudoku/samples/mmgrid-large-print-easy-6-puzzles.pdf" download class="btn btn-sm">Download PDF</a>
+        </div>
+        <div class="card">
+          <span class="badge badge-hard">Anti-Cheat Classroom</span>
+          <h2 style="font-size: 1.08rem; margin-block: 0.5rem 0.35rem;">10 Unique 6×6 Student Sheets</h2>
+          <p class="text-sm">Every student receives a different equal-difficulty sheet, paired to one compact Master Answer Key.</p>
+          <a href="/sudoku/samples/mmgrid-teacher-6x6-10-unique-sheets.pdf" download class="btn btn-sm">Download PDF</a>
+        </div>
+        <div class="card">
+          <span class="badge">Blank Template</span>
+          <h2 style="font-size: 1.08rem; margin-block: 0.5rem 0.35rem;">9×9 Blank + Pencil Guides</h2>
+          <p class="text-sm">Exact-scale 9×9 blank sheet with faint 1–9 corner micro-guides and a 50 mm scale check ruler.</p>
+          <a href="/sudoku/samples/mmgrid-blank-9x9-pencil-guides.pdf" download class="btn btn-sm">Download PDF</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flagship Interactive E-Ink Builder Preview -->
+  <section class="section-editorial" style="content-visibility: visible;">
+    <div class="container">
+      <div class="prose" style="margin-block-end: 1.35rem;">
+        <span class="kicker">Flagship Studio · Interactive Live Simulator</span>
+        <h2>Build a Custom Hyperlinked E-Ink Sudoku Notebook — Free</h2>
+        <p>
+          Stop paying $5–$9 for rigid, sluggish 25 MB raster PDFs on Etsy. Choose from <strong>21 exact tablet screens across 7 brands</strong>, toggle left- or right-handed toolbar margins, test every hyperlink &amp; offline hint live in the preview below, and download up to <strong>120 puzzles</strong> in a crisp sub-megabyte vector PDF.
+        </p>
+      </div>
+      <InteractiveEinkBuilder compact={true} />
+    </div>
+  </section>
+
+  <!-- Playable Daily Symmetric Sudoku -->
+  <section class="section-editorial">
+    <div class="container">
+      <PlayableDailyWidget />
+    </div>
+  </section>
+
+  <!-- Studio Directory -->
+  <section class="section-editorial">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Complete Free Studio Suite</span>
+        <h2>Dedicated Studios for Every Way People Solve</h2>
+        <p>
+          Rather than stuffing every option into one cluttered page, each studio below is engineered around the real physical constraints of its audience — from senior care-home photocopiers to 6×6 elementary math centers and reMarkable Paper Pro screens.
+        </p>
+      </div>
+
+      <div class="grid-3 mt-md">
+        <article class="card">
+          <h3><a href="/sudoku/eink">E-Ink Hyperlinked Books</a></h3>
+          <p class="text-sm">Exact millimeter canvases for <a href="/sudoku/remarkable">reMarkable 2 / Paper Pro</a>, <a href="/sudoku/kindle-scribe">Kindle Scribe</a>, <a href="/sudoku/supernote">Supernote Nomad / Manta</a>, <a href="/sudoku/boox">BOOX / Kobo / Quaderno</a>, and GoodNotes with bidirectional links &amp; sidebar TOC bookmarks.</p>
+        </article>
+        <article class="card">
+          <h3><a href="/sudoku/printable">Exact-Scale Paper Studio</a></h3>
+          <p class="text-sm">US Letter and A4 sheets with ISO <code>/PrintScaling /None</code>, 1/2/4/6-up layouts, 3-hole punch margin, and corner QR codes that open spoiler-free hints without ruining the board.</p>
+        </article>
+        <article class="card">
+          <h3><a href="/sudoku/large-print">42pt Large Print (Seniors)</a></h3>
+          <p class="text-sm">High-contrast pure black digits with wide margins for pencil notes, paired with 2-per-page large-print solution sheets so low-vision readers can check their own answers comfortably.</p>
+        </article>
+        <article class="card">
+          <h3><a href="/sudoku/teacher-worksheets">Anti-Cheat Teacher Packs</a></h3>
+          <p class="text-sm">Generate 1–30 distinct student sheets of identical difficulty using symmetry-preserving isomorphisms, plus a single Teacher Master Answer Key for 5-minute grading. Also see <a href="/sudoku/kids">Kids 4×4 &amp; 6×6</a>.</p>
+        </article>
+        <article class="card">
+          <h3><a href="/sudoku/blank-grid">Blank Sudoku Templates</a></h3>
+          <p class="text-sm">Empty 4×4, 6×6, 9×9, 16×16, and 5-grid Samurai PDFs — with optional faint 1–9 pencil-mark micro-grids for transcribing tough newspaper puzzles or designing your own boards.</p>
+        </article>
+        <article class="card">
+          <h3><a href="/sudoku/solver">Spoiler-Free Hint &amp; Tools</a></h3>
+          <p class="text-sm">3-level progressive hints (Technique → Region → Plain English), a <a href="/sudoku/checker">Uniqueness &amp; Difficulty Grader</a>, <a href="/sudoku/killer-calculator">Killer Cage Calculator</a>, and <a href="/sudoku/techniques">interactive technique drills</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editorial Craft Guarantee -->
+  <section class="section-editorial">
+    <div class="container">
+      <div class="prose">
+        <span class="kicker">Why Quality Matters</span>
+        <h2>Four Print-Craft Standards Most Free Sudoku Sites Skip</h2>
+      </div>
+      <div class="grid-2 mt-md">
+        <div class="card-muted">
+          <h3>1. True 180° Rotational Symmetry</h3>
+          <p class="text-sm mb-0">Traditional published puzzles (from Japanese <em>Nikoli</em> magazines to <em>The New York Times</em>) arrange given clues symmetrically around the center square. Random hole-punching looks jagged; every board in our bank is generated in symmetric pairs.</p>
+        </div>
+        <div class="card-muted">
+          <h3>2. Graded by Hardest Human Technique</h3>
+          <p class="text-sm mb-0">Clue count is misleading — a 25-clue board can fall to singles while a 31-clue board hides an XY-Wing. Our engine solves every puzzle step by step using 12 human strategies and labels the exact hardest move needed.</p>
+        </div>
+        <div class="card-muted">
+          <h3>3. Three-Tier Archival Stroke Hierarchy</h3>
+          <p class="text-sm mb-0">Uniform thick black grids bleed on home inkjets and crowd pencil marks. We draw <code>2.0 pt</code> outer frames, <code>1.25 pt</code> box dividers, and crisp <code>0.45 pt</code> graphite cell rules so small corner candidates stay legible.</p>
+        </div>
+        <div class="card-muted">
+          <h3>4. Paper-to-Hint Loop Without Spoiling</h3>
+          <p class="text-sm mb-0">When you get stuck on a printed page, flipping to the answer key spoils the puzzle. Scanning our optional corner QR code opens a 3-stage nudge that names the technique first so you still earn the solve yourself.</p>
+        </div>
+      </div>
+
+      <div class="mmgrid-bridge">
+        <div>
+          <strong style="display:block; font-size:0.96rem;">Part of the MMGrid Exact-Scale Print Ecosystem</strong>
+          <span class="text-sm text-muted">Also explore 48 free vector graph paper styles, coordinate planes, and E-Ink note templates on MMGrid.</span>
+        </div>
+        <div class="pill-group">
+          <a href={MMGRID_SIBLINGS.einkNotebook} class="btn btn-sm">MMGrid E-Ink Notebooks</a>
+          <a href={MMGRID_SIBLINGS.home} class="btn btn-primary btn-sm">Visit MMGrid Home →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
