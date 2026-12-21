@@ -22,3 +22,5 @@ data/gsc/*.csv
 # sudoku astro sub-app build output
 sudoku-app/dist/
 sudoku-app/.astro/
+/public/sudoku/
+/public/sudoku.html
