@@ -5,7 +5,9 @@
   "description": "Free printable graph paper & table generator with 43 styles and true-to-scale vector PDF export.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build:next": "next build",
+    "build:sudoku": "npm --prefix sudoku-app ci --no-audit --no-fund && npm --prefix sudoku-app run build && npm --prefix sudoku-app run verify:seo && node scripts/merge-sudoku.mjs",
+    "build": "npm run build:next && npm run build:sudoku",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "assets": "tsc --outDir .tmp-test --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck src/lib/grid/index.ts src/lib/grid/pdf.ts && node scripts/generate-static-assets.mjs && rm -rf .tmp-test",
