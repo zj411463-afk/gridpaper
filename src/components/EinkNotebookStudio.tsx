@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { triggerBlobDownload } from '@/lib/grid/download';
+import { trackEvent } from '@/lib/analytics';
 import {
   DEFAULT_SECTION_TITLES,
   EINK_CONTRAST_PRESETS,
@@ -67,6 +68,7 @@ export function EinkNotebookStudio({
       const bytes = await generateHyperlinkedNotebookPdfBytes(config);
       const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
       triggerBlobDownload(blob, `mmgrid-hyperlinked-${device}-${template}-${totalPages}p.pdf`);
+      trackEvent('download_pdf', { style_id: `eink_${template}`, paper: device, size_mm: 5, source: 'eink_studio' });
     } finally {
       setBusy(false);
     }

@@ -43,8 +43,21 @@ const ORGANIZATION_SCHEMA = {
   name: 'MMGrid',
   url: SITE_URL,
   logo: `${SITE_URL}/icon.svg`,
+  founder: {
+    '@type': 'Person',
+    name: 'Xin',
+  },
   description:
-    'Free browser-based printable graph paper, coordinate plane, and minimalist table generator producing exact 1:1 physical-scale vector PDFs with zero watermarks.',
+    'Free CC0 browser-based generator for exact 1:1 true-scale printable graph paper (48 templates), K–6 math manipulatives (rulers, multiplication charts, hundreds charts, number lines, 240 mm fraction strips), and lightweight (~100 KB) hyperlinked E-Ink & iPad notebooks for reMarkable, Kindle Scribe, and GoodNotes — zero ads, zero login, zero watermarks.',
+  knowsAbout: [
+    'Printable Graph Paper PDF',
+    '1:1 True-Scale PDF PrintScaling',
+    'Hyperlinked reMarkable 2 and Paper Pro Templates',
+    'Kindle Scribe Hyperlinked PDF Notebooks',
+    'GoodNotes Vector Study Templates',
+    'Printable Classroom Math Manipulatives',
+    'CC0 Public Domain Educational Printables',
+  ],
   sameAs: [
     'https://github.com/zj411463-afk/mmgrid-printable-templates',
     'https://www.pinterest.com/zj411463/',

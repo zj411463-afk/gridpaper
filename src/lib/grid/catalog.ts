@@ -92,6 +92,14 @@ export const STYLES: StyleDefinition[] = [
         q: 'Does this page include Trig π axes, a blank Unit Circle quiz, and photocopy-friendly mode?',
         a: 'Yes. Switch presets right in the customizer for -2π to 2π radian axes or the 16-angle Blank Unit Circle worksheet, pre-fill Name & Date headers, and pick High-Contrast Black/Gray for crisp classroom photocopying.',
       },
+      {
+        q: 'Can I print coordinate planes on both US Letter and A4 without clipping?',
+        a: 'Yes. Switch Paper Size between 8.5 × 11 US Letter and ISO A4 (210 × 297 mm) before exporting; MMGrid recalculates grid margins and axis labels in exact vector millimeters so -10 to 10 and -20 to 20 axes never clip near the edge.',
+      },
+      {
+        q: 'How do I prevent a 4% shrink error when printing or photocopying coordinate grids?',
+        a: 'Every exported PDF embeds ISO /PrintScaling /None and includes an optional 50 mm / 1 in physical check bar. Choose Actual Size (100%) in your print dialog so 1/4-inch or 1 cm squares measure accurately for geometry and slope labs.',
+      },
     ],
   },
   {

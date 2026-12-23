@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
 import { NameDateControls } from './NameDateControls';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
@@ -143,6 +144,7 @@ export function TeacherWorksheetStudio() {
         <a
           href="/pdfs/coordinate-plane-teacher-pack-letter.pdf"
           download
+          onClick={() => trackEvent('download_pdf', { style_id: 'coord_teacher_pack', paper: 'letter', size_mm: 6.35, source: 'teacher_studio_static' })}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-[13.5px] font-bold text-blue-700 shadow-xs transition hover:bg-blue-100"
         >
           <span>↓</span>
@@ -161,6 +163,7 @@ export function TeacherWorksheetStudio() {
               onClick={() => {
                 setStyleId(preset.id);
                 setSizeMm(preset.sizeMm);
+                trackEvent('select_template', { style_id: preset.id, page_path: '/teacher-worksheets' });
               }}
               className={`flex cursor-pointer flex-col items-start rounded-xl border px-3 py-2.5 text-left transition ${
                 active

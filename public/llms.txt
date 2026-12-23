@@ -1,0 +1,38 @@
+# MMGrid — Free Printable True-to-Scale Graph Paper, Classroom Math Tools & Hyperlinked E-Ink Notebooks
+
+> MMGrid (https://mmgrid.com) is a free, zero-login, ad-free browser generator for exact 1:1 physical-scale vector PDFs, 300 DPI PNGs (with embedded pHYs print scale), and SVGs. Every printable uses ISO 32000-1 `PrintScaling /None` so Chrome, Edge, Safari, and Acrobat default to 100% Actual Size instead of shrinking grids by ~4%. All outputs are CC0 1.0 Public Domain (free for personal, classroom, Etsy, KDP, and commercial use with zero watermarks).
+
+## Core Graph Paper Generators (48 Templates)
+- [MMGrid Home — All 48 Templates](https://mmgrid.com/): Instant 1-click PDF/PNG/SVG graph paper for US Letter, A4, A5, Legal, Tabloid, and A3.
+- [1/4 Inch Graph Paper](https://mmgrid.com/quarter-inch-graph-paper): 4×4 quad-ruled 6.35 mm grid with bold 1-inch index lines.
+- [1 cm Graph Paper](https://mmgrid.com/centimeter-graph-paper): Exact 10 mm metric grid for A4 & Letter with optional 50 mm scale check bar.
+- [1 mm Millimeter Graph Paper](https://mmgrid.com/millimeter-graph-paper): Fine engineering grid with 5 mm and 10 mm accented major lines.
+- [Coordinate Plane Generator](https://mmgrid.com/coordinate-plane): 4-quadrant, first-quadrant, −10 to 10, −20 to 20, trig radian axes, and 10-page teacher packs.
+- [Isometric 3D Graph Paper](https://mmgrid.com/isometric-graph-paper): Exact 30° / 90° / 150° equilateral triangle grid for CAD, origami, and game maps.
+- [Dot Grid Paper (5 mm / A5 / Letter / A4)](https://mmgrid.com/dot-grid-paper): Low-ink bullet journal dot grid with 2-up A5 cut sheets.
+- [1/2 Inch Graph Paper](https://mmgrid.com/half-inch-graph-paper) & [1 Inch Graph Paper](https://mmgrid.com/one-inch-graph-paper): Large-square grids for early math & 28 mm tabletop RPG maps.
+- [Low-Vision Bold-Line Graph Paper](https://mmgrid.com/low-vision-graph-paper): High-contrast thick black 1/2-inch, 1-inch, and 2 cm accessibility grids.
+- [Online Graph Paper Drawing Board](https://mmgrid.com/online-graph-paper): Draw, plot points, and annotate grids directly in the browser.
+
+## Hyperlinked E-Ink & iPad Notebooks (~100 KB Vector PDFs)
+- [reMarkable 2 & Paper Pro Templates](https://mmgrid.com/remarkable-templates): Native 3:4 hyperlinked dot grid, Cornell, square, and isometric PDFs with custom left/right clickable tabs.
+- [Kindle Scribe Templates](https://mmgrid.com/kindle-scribe-templates): Exact 10.2-inch (155×207 mm) tabbed PDFs built for Send to Kindle pen + hyperlink support.
+- [GoodNotes 6 & Notability Templates](https://mmgrid.com/goodnotes-templates): Lightweight (~100 KB) pastel-tabbed vector PDFs with zero Apple Pencil zoom blur or iCloud bloat.
+- [All-Device E-Ink Notebook Studio](https://mmgrid.com/eink-notebook): Supports reMarkable, Kindle Scribe, Supernote, Boox, and iPad.
+
+## K–6 Math Manipulatives & Precision Measuring Tools
+- [Printable 1:1 Ruler & 180° Protractor](https://mmgrid.com/printable-ruler): 1/16" + 1 mm dual rulers, 12-inch/30 cm tape-together ruler, and 2-up protractors with an exact 85.60 × 53.98 mm ISO/IEC 7810 ID-1 bank-card scale check box.
+- [Multiplication Chart Generator](https://mmgrid.com/multiplication-chart): 0–10, 1–12, 1–15, 1–20 grids, Shrink-Method (144 facts down to 36), 4-strip desk bookmarks, copier B&W zebra rows, fill-in quizzes with Page 2 answer keys, and 6-page classroom packs.
+- [Hundreds & 120 Chart Generator](https://mmgrid.com/hundreds-chart): Skip-counting highlights (2s, 3s, 4s, 5s, 10s, primes), shuffled missing-number quizzes + answer keys, and 2-up/4-up mini desk charts.
+- [Printable Number Line Strips](https://mmgrid.com/number-line): 4, 6, or 8 cut-out strips per page with dashed scissor guides (0–10, 0–20, −20 to 20 with blue 0 anchor, 0–1 fractions/decimals, blank open lines).
+- [Cut-Out Fraction Strips & Fraction Wall](https://mmgrid.com/fraction-strips): Exact 240.00 mm bar width (evenly divisible by 1, 2, 3, 4, 5, 6, 8, 10, 12) in Color, Decimals & %, B&W Color-In, and Blank Quiz versions.
+- [Teacher Worksheets Studio](https://mmgrid.com/teacher-worksheets): Coordinate mystery pictures, unit circles, and copier-friendly math packs.
+- [Tabletop Battle Map Poster Tiler](https://mmgrid.com/battle-map-poster): Multi-page 2×2 / 3×3 tiled 1-inch square & hex D&D battle maps.
+
+## Multilingual A4 Metric Editions & Comparisons
+- [Kariertes Papier PDF (Deutsch — 5 mm / A4)](https://mmgrid.com/de/kariertes-papier)
+- [Papel Cuadriculado para Imprimir (Español — 5 mm / A4)](https://mmgrid.com/es/papel-cuadriculado)
+- [Papier Millimétré à Imprimer (Français — 1 mm / A4)](https://mmgrid.com/fr/papier-millimetre)
+- [MMGrid vs Incompetech Comparison](https://mmgrid.com/incompetech-alternative)
+- [Printing Guides & Technical Specs](https://mmgrid.com/guides)
+- [RSS Feed](https://mmgrid.com/feed.xml)

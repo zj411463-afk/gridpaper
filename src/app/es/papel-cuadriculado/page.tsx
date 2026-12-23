@@ -34,6 +34,14 @@ const ES_FAQ = [
     a: 'Todos los PDF de MMGrid incluyen /PrintScaling /None en formato vectorial real. Selecciona «Tamaño real» o «Escala 100 %» en tu impresora para que cada cuadro de 5 mm mida exactamente 5,0 mm.',
   },
   {
+    q: '¿Qué diferencia hay entre una hoja cuadriculada A4 de 5 mm, 1 cm y papel milimetrado?',
+    a: 'La hoja cuadriculada A4 de 5 mm es el estándar escolar para matemáticas, álgebra y física; la cuadrícula grande de 1 cm facilita el trazo en primaria y geometría básica; y el papel milimetrado (1 mm o 2 mm con líneas principales cada 1 cm) se usa para gráficas científicas e ingeniería.',
+  },
+  {
+    q: '¿Qué tamaño elegir: hoja cuadriculada A4, A5 o Carta (US Letter)?',
+    a: 'A4 (210 × 297 mm) es el formato habitual en España y Europa, Carta (8.5 × 11 in) se utiliza en México y América, y A5 (148 × 210 mm) resulta práctico para libretas compactas. Puedes alternar margen estándar de 10 mm para archivar o página completa.',
+  },
+  {
     q: '¿Puedo usar estas plantillas gratis en clases o cuadernos comerciales?',
     a: 'Sí. Todas las hojas en blanco tienen licencia CC0 1.0 Dominio Público: 100 % gratis para uso personal, escolar, universitario y comercial sin registro ni marca de agua.',
   },

@@ -161,6 +161,12 @@ export default function PrintableRulerPage() {
               <Link href="/unit-circle-worksheet" className="text-blue-600 hover:underline">
                 Unit Circle &amp; Angles Worksheet →
               </Link>
+              <Link href="/fraction-strips" className="text-blue-600 hover:underline">
+                Printable Fraction Strips &amp; Wall →
+              </Link>
+              <Link href="/number-line" className="text-blue-600 hover:underline">
+                Printable Number Lines (0–20 &amp; Fractions) →
+              </Link>
               <Link href="/guides/how-to-print-graph-paper-at-actual-size" className="text-blue-600 hover:underline">
                 How to Print at 100% Actual Size →
               </Link>

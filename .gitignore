@@ -11,10 +11,15 @@ mockup/
 marketing/
 .tmp-test/
 seo-logs/
-data/gsc/*.csv
+data/gsc/
+data/ga4/
+data/autopublish*
+data/telegraph*
+data/*.log
 .DS_Store
 *.tsbuildinfo
 .env*.local
+.env.marketing
 
 # wrangler
 .wrangler/

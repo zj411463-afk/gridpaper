@@ -34,6 +34,14 @@ const DE_FAQ = [
     a: 'Jedes MMGrid-PDF enthält die PDF-Anweisung /PrintScaling /None. Wählen Sie im Druckdialog zusätzlich „Tatsächliche Größe“ bzw. „100 %“ (nicht „An Seite anpassen“), damit 10 Kästchen genau 5,0 cm messen.',
   },
   {
+    q: 'Welcher Unterschied besteht zwischen 5-mm-Kästchenpapier (Lineatur 26/28) und Millimeterpapier?',
+    a: 'Klassisches 5-mm-Karopapier (Rechenkästchen) ist der Standard für Mathe- und Übungshefte in Schule und Studium. Millimeterpapier bietet ein feines 1-mm- oder 2-mm-Raster mit betonten 1-cm-Hauptlinien für exakte Diagramme, Physik und Technik.',
+  },
+  {
+    q: 'Kann ich kariertes Papier als PDF mit Standardrand oder randlos drucken?',
+    a: 'Ja. Sie können im Generator zwischen einem sauberen 10-mm-Standardrand zum Abheften im Ordner und einem schmalen 3-mm-Rand für vollflächige Skizzen auf DIN A4, A5 oder A3 wechseln.',
+  },
+  {
     q: 'Ist das karierte Papier für Schule, Studium und kommerzielle Arbeitsblätter kostenlos?',
     a: 'Ja. Alle Vorlagen stehen unter CC0 1.0 Public Domain – 100 % kostenlos, ohne Anmeldung, ohne Wasserzeichen und frei für Unterricht, Büro und eigene Materialien.',
   },

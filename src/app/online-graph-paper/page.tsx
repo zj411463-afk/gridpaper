@@ -36,6 +36,14 @@ const ONLINE_FAQ = [
     q: 'Are exported PDFs from the online graph paper board printable at 100% scale?',
     a: 'Yes. Exported PDFs are true vector files authored with ISO /PrintScaling /None so your grid drawing prints cleanly at full scale.',
   },
+  {
+    q: 'What can I create with this online graph paper sketch board?',
+    a: 'Use the interactive graph with grid lines to sketch pixel art, quilt or cross-stitch blocks, deck and room dimensions, isometric layouts, or labeled math diagrams directly in your browser—with undo/redo and instant PNG or vector PDF export.',
+  },
+  {
+    q: 'Can I clear the canvas or switch to blank printable graph paper PDFs?',
+    a: 'Yes. Reset the board or toggle grid presets anytime, or jump to our printable generator for 48 blank square, numbered coordinate plane, dot grid, isometric, and hex templates in 1–50 page PDFs.',
+  },
 ];
 
 export default function OnlineGraphPaperPage() {

@@ -36,6 +36,14 @@ const RM_FAQ = [
     q: 'Why is this faster than large 500-page Etsy planner PDFs?',
     a: 'Bloated planners often embed raster backgrounds or thousands of redundant link objects that slow down E-Ink page turns. MMGrid outputs pure lightweight vector linework—typically under 150 KB for an entire 66-page hyperlinked notebook.',
   },
+  {
+    q: 'Does the download include a free customizable notebook cover and index page?',
+    a: 'Yes. Page 1 serves as a clean, customizable cover and clickable Master Index page where you can enter your own notebook title and custom tab names before downloading—no separate paid cover pack required.',
+  },
+  {
+    q: 'Can I also grab single-page printable dot or 5 mm grid PDFs?',
+    a: 'Yes. If you want individual printable sheets instead of a tabbed multi-section notebook, use our free 5 mm dot grid paper or 5 mm metric grid generator for US Letter and DIN A4.',
+  },
 ];
 
 export default function RemarkableTemplatesPage() {
@@ -150,6 +158,9 @@ export default function RemarkableTemplatesPage() {
               </Link>
               <Link href="/eink-notebook" className="text-blue-600 hover:underline">
                 Supernote &amp; iPad GoodNotes builder →
+              </Link>
+              <Link href="/goodnotes-templates" className="text-blue-600 hover:underline">
+                GoodNotes iPad templates →
               </Link>
               <Link href="/dot-grid-paper" className="text-blue-600 hover:underline">
                 Printable 5 mm dot grid PDF →

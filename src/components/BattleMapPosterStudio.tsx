@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { ExportButtons, MobileStickyExportBar } from './ExportButtons';
 import { PrintableSheet, SheetPreview } from './SheetPreview';
 import { triggerBlobDownload } from '@/lib/grid/download';
+import { trackEvent } from '@/lib/analytics';
 import {
   LINE_COLORS,
   PAPERS,
@@ -209,6 +210,7 @@ export function BattleMapPosterStudio() {
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (blob) {
         triggerBlobDownload(blob, `mmgrid-vtt-${preset.id}-${cols}x${rows}-${pxPerSq}px.png`);
+        trackEvent('download_png', { style_id: preset.styleId, paper, size_mm: preset.sizeMm, source: `vtt_${pxPerSq}px` });
       }
     } finally {
       setVttBusy(null);
