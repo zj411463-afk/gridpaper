@@ -142,6 +142,58 @@ export default function RemarkableTemplatesPage() {
               </div>
             </div>
 
+            <div className="mt-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[20px] font-extrabold tracking-tight text-slate-900">
+                  reMarkable 2 vs Paper Pro PDF Specs &amp; Free Vector vs Etsy Comparison
+                </h2>
+                <span className="text-[12px] font-medium text-slate-500">Specs verified December 2026</span>
+              </div>
+              <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
+                A free hyperlinked PDF notebook for reMarkable 2 or Paper Pro requires no paid Etsy bundle or SSH
+                modification: importing a native 3:4 pure-vector PDF keeps file size near 100 KB, preserves instant page
+                turns, and survives every reMarkable OS firmware update.
+              </p>
+              <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full border-collapse text-left text-[13.5px]">
+                  <thead className="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Attribute</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">MMGrid Vector PDF (Free)</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Typical Paid Etsy Planner</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Built-in reMarkable Templates</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-600">
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Typical 66-page file size</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">~90–150 KB (pure vector)</td>
+                      <td className="px-3.5 py-2.5">30–80 MB (flattened PNGs)</td>
+                      <td className="px-3.5 py-2.5">System PNG per page</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Clickable side tabs &amp; Master Index</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">Yes (6–12 custom tabs, left or right)</td>
+                      <td className="px-3.5 py-2.5">Fixed tab names (usually right-only)</td>
+                      <td className="px-3.5 py-2.5">No hyperlinks between sections</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Native 3:4 canvas dimensions</td>
+                      <td className="px-3.5 py-2.5">157 × 209 mm (rM2, 226 PPI) / 179 × 238 mm (Pro, 229 PPI)</td>
+                      <td className="px-3.5 py-2.5">Often generic Letter/A4 (side bars)</td>
+                      <td className="px-3.5 py-2.5">Native 3:4</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Cost &amp; license</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">$0 · CC0 Public Domain · No login</td>
+                      <td className="px-3.5 py-2.5">$8–$20 personal-use only</td>
+                      <td className="px-3.5 py-2.5">Included (custom PNGs wiped on OS update)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <h2 className="mt-9 text-[20px] font-extrabold tracking-tight text-slate-900">reMarkable Template FAQ</h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               {RM_FAQ.map((f) => (

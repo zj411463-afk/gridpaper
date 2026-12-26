@@ -139,6 +139,59 @@ export default function PrintableRulerPage() {
               </div>
             </div>
 
+            <div className="mt-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[20px] font-extrabold tracking-tight text-slate-900">
+                  How to Verify 1:1 Print Scale Without Owning a Physical Ruler
+                </h2>
+                <span className="text-[12px] font-medium text-slate-500">Standards verified December 2026</span>
+              </div>
+              <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
+                To verify a printable paper ruler at exact 1:1 physical scale without another ruler nearby, print at
+                100% Actual Size (never Fit to Page) and place any standard bank card or driver&apos;s license over the
+                printed ISO/IEC 7810 ID-1 box (85.60 × 53.98 mm): flush edges confirm zero browser print shrinkage across
+                all 1/16&quot; and 1 mm markings.
+              </p>
+              <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full border-collapse text-left text-[13.5px]">
+                  <thead className="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Measurement Reference</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Exact Physical Spec</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">PDF Vector Unit (72 pt/in)</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">If Browser Auto-Fits (~96%)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-600">
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">ISO/IEC 7810 ID-1 Bank Card</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">85.60 × 53.98 mm (3.370&quot;)</td>
+                      <td className="px-3.5 py-2.5">242.646 × 153.014 pt</td>
+                      <td className="px-3.5 py-2.5 text-rose-700">Shrinks to ~82.2 mm (visible 3.4 mm gap)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">10-Inch Single-Strip Ruler</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">254.00 mm (1/16&quot; &amp; 1 mm)</td>
+                      <td className="px-3.5 py-2.5">720.000 pt</td>
+                      <td className="px-3.5 py-2.5 text-rose-700">Shrinks to ~9.6&quot; (loses ~10 mm)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">12&quot; / 30 cm Tape-Together Ruler</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">304.80 mm (join at 6.0000&quot;)</td>
+                      <td className="px-3.5 py-2.5">864.000 pt total</td>
+                      <td className="px-3.5 py-2.5 text-rose-700">Misaligned join &amp; ~12 mm short</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">PDF Viewer Scaling Flag</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">ISO 32000-1 <code>/PrintScaling /None</code></td>
+                      <td className="px-3.5 py-2.5">Embedded in PDF Catalog</td>
+                      <td className="px-3.5 py-2.5">Defaults Acrobat/Chrome/Edge to 100%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <h2 className="mt-9 text-[20px] font-extrabold tracking-tight text-slate-900">
               Printable Ruler &amp; Protractor FAQ
             </h2>

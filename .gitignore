@@ -13,6 +13,7 @@ marketing/
 seo-logs/
 data/gsc/
 data/ga4/
+data/geo/
 data/autopublish*
 data/telegraph*
 data/*.log
