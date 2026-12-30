@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 
 const RM_FAQ = [
   {
-    q: 'What is the exact PDF page size for reMarkable 2 vs reMarkable Paper Pro?',
-    a: 'reMarkable 2 uses a 10.3-inch 3:4 display (1404 × 1872 px, modeled at 157 × 209 mm), while reMarkable Paper Pro uses a larger 11.8-inch 3:4 color Canvas display (1620 × 2160 px, modeled at 179 × 238 mm). Pick either model at the top of the builder so your PDF fills 100% of the screen with zero letterbox margins.',
+    q: 'What is the exact PDF page size for reMarkable 2 vs Paper Pro & Paper Pro Move?',
+    a: 'reMarkable 2 uses a 10.3-inch 3:4 display (1404 × 1872 px, modeled at 157 × 209 mm), reMarkable Paper Pro uses an 11.8-inch 3:4 color Canvas display (1620 × 2160 px, modeled at 179 × 238 mm), and the compact 7.3-inch Paper Pro Move uses a 954 × 1696 px (92 × 163 mm) screen. Pick reMarkable 2 or Paper Pro at the top of the builder for zero letterbox borders on full-size tablets, or export slim A5 margins for pocket Move notebooks.',
   },
   {
     q: 'Do clickable section tabs work natively on reMarkable OS?',
@@ -178,8 +178,8 @@ export default function RemarkableTemplatesPage() {
                       <td className="px-3.5 py-2.5">No hyperlinks between sections</td>
                     </tr>
                     <tr>
-                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Native 3:4 canvas dimensions</td>
-                      <td className="px-3.5 py-2.5">157 × 209 mm (rM2, 226 PPI) / 179 × 238 mm (Pro, 229 PPI)</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Native screen dimensions</td>
+                      <td className="px-3.5 py-2.5">157 × 209 mm (rM2, 226 PPI) / 179 × 238 mm (Pro, 229 PPI) / Move 954 × 1696 px ready</td>
                       <td className="px-3.5 py-2.5">Often generic Letter/A4 (side bars)</td>
                       <td className="px-3.5 py-2.5">Native 3:4</td>
                     </tr>

@@ -100,6 +100,10 @@ export const STYLES: StyleDefinition[] = [
         q: 'How do I prevent a 4% shrink error when printing or photocopying coordinate grids?',
         a: 'Every exported PDF embeds ISO /PrintScaling /None and includes an optional 50 mm / 1 in physical check bar. Choose Actual Size (100%) in your print dialog so 1/4-inch or 1 cm squares measure accurately for geometry and slope labs.',
       },
+      {
+        q: 'Should beginners use a -5 to 5 or -10 to 10 coordinate plane grid?',
+        a: 'For 5th and 6th graders first learning ordered pairs, a roomy -5 to 5 layout (~8.2 mm / 0.32 in squares on US Letter) gives plenty of space for integer labels. Standard Algebra homework fits neatly on -10 to 10 (1/4 in / 6.35 mm squares), while multi-problem warm-ups save copy paper with 4-up or 6-up grids per sheet.',
+      },
     ],
   },
   {
