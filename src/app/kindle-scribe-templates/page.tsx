@@ -125,6 +125,53 @@ export default function KindleScribeTemplatesPage() {
               </li>
             </ol>
 
+            <div className="mt-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[20px] font-extrabold tracking-tight text-slate-900">
+                  Kindle Scribe Screen Dimensions &amp; Send to Kindle Specs
+                </h2>
+                <span className="text-[12px] font-medium text-slate-500">Specs verified December 2026</span>
+              </div>
+              <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
+                To use a free tabbed grid or Cornell PDF on Kindle Scribe with working stylus ink, generate a native 3:4
+                vector PDF (~100 KB) and upload it through Amazon&apos;s Send to Kindle uploader instead of copying over
+                USB, because USB transfer disables direct pen writing while Send to Kindle wraps the file as a writable
+                Print Replica with active hyperlinks.
+              </p>
+              <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full border-collapse text-left text-[13.5px]">
+                  <thead className="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Model / Transfer Method</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Resolution / Density</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">PDF Canvas Size</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Pen Ink + Clickable Tabs</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-600">
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Kindle Scribe 10.2&Prime; (via Send to Kindle)</td>
+                      <td className="px-3.5 py-2.5">1860 &times; 2480 px (300 PPI)</td>
+                      <td className="px-3.5 py-2.5">155 &times; 207 mm (native 3:4)</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">Both enabled (~100 KB vector)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Kindle Scribe 11&Prime; / Colorsoft (2025+)</td>
+                      <td className="px-3.5 py-2.5">1980 &times; 2640 px (300 PPI)</td>
+                      <td className="px-3.5 py-2.5">168 &times; 224 mm (native 3:4)</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-emerald-700">Both enabled (edge-to-edge 3:4)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2.5 font-semibold text-slate-900">Direct USB Side-Loaded PDF</td>
+                      <td className="px-3.5 py-2.5">Any</td>
+                      <td className="px-3.5 py-2.5">Letter / A4 (often letterboxed)</td>
+                      <td className="px-3.5 py-2.5">Tabs only (stylus ink blocked)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <h2 className="mt-9 text-[20px] font-extrabold tracking-tight text-slate-900">Kindle Scribe Template FAQ</h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               {SCRIBE_FAQ.map((f) => (

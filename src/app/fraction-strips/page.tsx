@@ -114,6 +114,64 @@ export default function FractionStripsPage() {
               </figure>
             </div>
 
+            <div className="mt-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[20px] font-extrabold tracking-tight text-slate-900">
+                  Exact 240.00 mm Fraction Wall Dimensions (Zero Rounding Drift)
+                </h2>
+                <span className="text-[12px] font-medium text-slate-500">Specs verified December 2026</span>
+              </div>
+              <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
+                Because 240.00 mm equals 2 &times; LCM(1, 2, 3, 4, 5, 6, 8, 10, 12), every printable fraction bar divides
+                into an exact integer number of millimeters, so cut-out thirds, sixths, and twelfths align flush under 1
+                Whole on both US Letter and DIN A4 landscape sheets.
+              </p>
+              <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full border-collapse text-left text-[13.5px]">
+                  <thead className="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Fraction Strip</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Tiles / Row</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Exact Width per Tile</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Decimal &amp; Percentage Equivalent</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-600">
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-slate-900">1 Whole</td>
+                      <td className="px-3.5 py-2">1</td>
+                      <td className="px-3.5 py-2 font-semibold text-emerald-700">240 mm</td>
+                      <td className="px-3.5 py-2">1.00 = 100%</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-slate-900">1/2 &amp; 1/3</td>
+                      <td className="px-3.5 py-2">2 &middot; 3</td>
+                      <td className="px-3.5 py-2 font-semibold text-emerald-700">120 mm &middot; 80 mm</td>
+                      <td className="px-3.5 py-2">0.50 (50%) &middot; 0.333 (33.3%)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-slate-900">1/4 &amp; 1/5</td>
+                      <td className="px-3.5 py-2">4 &middot; 5</td>
+                      <td className="px-3.5 py-2 font-semibold text-emerald-700">60 mm &middot; 48 mm</td>
+                      <td className="px-3.5 py-2">0.25 (25%) &middot; 0.20 (20%)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-slate-900">1/6 &amp; 1/8</td>
+                      <td className="px-3.5 py-2">6 &middot; 8</td>
+                      <td className="px-3.5 py-2 font-semibold text-emerald-700">40 mm &middot; 30 mm</td>
+                      <td className="px-3.5 py-2">0.167 (16.7%) &middot; 0.125 (12.5%)</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-slate-900">1/10 &amp; 1/12</td>
+                      <td className="px-3.5 py-2">10 &middot; 12</td>
+                      <td className="px-3.5 py-2 font-semibold text-emerald-700">24 mm &middot; 20 mm</td>
+                      <td className="px-3.5 py-2">0.10 (10%) &middot; 0.083 (8.3%)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <h2 className="mt-8 text-[20px] font-extrabold tracking-tight text-slate-900">
               Printable Fraction Strips FAQ
             </h2>

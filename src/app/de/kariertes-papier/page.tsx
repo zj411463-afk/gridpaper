@@ -137,6 +137,48 @@ export default function GermanGraphPaperPage() {
                 </figcaption>
               </figure>
             </div>
+            <div className="mt-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[20px] font-extrabold tracking-tight text-slate-900">
+                  DIN A4 Karopapier &amp; Lineatur im Vergleich
+                </h2>
+                <span className="text-[12px] font-medium text-slate-500">Stand: 2026-12 (100 % Vektor)</span>
+              </div>
+              <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
+                Alle deutschen DIN-A4-PDFs (210 &times; 297 mm) betten automatisch <code>/PrintScaling /None</code> und eine
+                optionale 50-mm-Kontrollskala ein, damit 5-mm-Rechenk&auml;stchen und 10-mm-K&auml;stchen beim Ausdruck ohne
+                Druckerverkleinerung exakt stimmen.
+              </p>
+              <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full border-collapse text-left text-[13.5px]">
+                  <thead className="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Variante</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">K&auml;stchengr&ouml;&szlig;e</th>
+                      <th className="border-b border-slate-200 px-3.5 py-2.5 font-bold">Schulstandard / Einsatz</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-600">
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-slate-900">Rechenk&auml;stchen Standard</td>
+                      <td className="px-3.5 py-2 font-semibold text-emerald-700">5 mm &times; 5 mm</td>
+                      <td className="px-3.5 py-2">Lineatur 26 (ohne Rand) &amp; Lineatur 28 (mit Rand), Sekundarstufe &amp; Studium</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-slate-900">Grundschul-Karopapier</td>
+                      <td className="px-3.5 py-2 font-semibold text-emerald-700">10 mm &times; 10 mm (1 cm)</td>
+                      <td className="px-3.5 py-2">1.&ndash;2. Klasse, Stellenwerttafeln &amp; erste Rechenaufgaben</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-slate-900">Millimeterpapier</td>
+                      <td className="px-3.5 py-2 font-semibold text-emerald-700">1 mm / 2 mm (1 cm fett)</td>
+                      <td className="px-3.5 py-2">Physik-Praktikum, technische Skizzen &amp; Funktionsgraphen</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {DE_FAQ.map((f) => (
                 <div key={f.q} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
